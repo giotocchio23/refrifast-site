@@ -2,7 +2,12 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8" />
-  <title>Sensor de monitoramento RefrifastGo</title>
+  <title>Manutenção de Câmara Fria e Refrigeração Comercial em Goiás e Brasília | RefrifastGo</title>
+  <meta name="description" content="Manutenção preventiva e corretiva de câmaras frias, racks e refrigeração comercial em todo Goiás e Brasília. Contratos recorrentes, instalação e atendimento de urgência. WhatsApp (62) 99485-9256." />
+  <meta name="keywords" content="manutenção câmara fria, refrigeração comercial, manutenção preventiva, rack de refrigeração, Goiás, Brasília, Anápolis, Goiânia" />
+  <meta property="og:title" content="RefrifastGo — Refrigeração Comercial em Goiás e Brasília" />
+  <meta property="og:description" content="Sua urgência, é nossa prioridade. Manutenção de câmaras frias e contratos preventivos em todo Goiás e Brasília." />
+  <meta property="og:type" content="website" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +23,7 @@
       --blue-main:      #0f9cf5;
       --blue-light:     #38bdf8;
       --blue-deep:      #0b4fd8;
-      --green:          #22c55e;
+      --green:          #41B6E6;
       --text-main:      #e5e7eb;
       --text-muted:     #9ca3af;
       --text-softer:    #93b4e8;
@@ -95,7 +100,7 @@
       transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s;
       white-space: nowrap;
     }
-    .btn-header::before { content: "🌡"; font-size: 0.9rem; }
+    .btn-header::before { content: "📲"; font-size: 0.9rem; }
     .btn-header:hover { transform: translateY(-1px); opacity: 0.96; }
 
     @media (max-width: 720px) {
@@ -183,6 +188,12 @@
     .btn-secondary:hover { background: rgba(15,23,42,1); color: #e5f0ff; border-color: var(--blue-main); }
 
     .hero-note { font-size: 0.8rem; color: var(--text-muted); }
+    .google-badge { display:inline-flex; align-items:center; gap:8px; margin:14px 0 4px; padding:8px 14px; border-radius:999px; border:1px solid rgba(65,182,230,0.45); background:rgba(4,13,37,0.9); font-size:0.85rem; color:#e5f0ff; }
+    .google-badge .stars { color:#41B6E6; letter-spacing:2px; }
+    .btn-whatsapp { padding:13px 24px; border-radius:999px; background:linear-gradient(90deg,#41B6E6,#0f9cf5); color:#001A4D; font-size:1rem; font-weight:800; display:inline-flex; align-items:center; gap:8px; box-shadow:0 14px 34px rgba(65,182,230,0.35); }
+    .btn-whatsapp:hover { transform:translateY(-1px); }
+    .contrato-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:24px; }
+    @media (max-width:800px){ .contrato-grid{grid-template-columns:1fr;} }
 
     /* ===== CARD AO VIVO ===== */
     .card-ao-vivo {
@@ -203,9 +214,9 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(34,197,94,0.15);
+      background: rgba(65,182,230,0.15);
       color: var(--green);
-      border: 1px solid rgba(34,197,94,0.4);
+      border: 1px solid rgba(65,182,230,0.4);
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -499,141 +510,6 @@
       font-weight: 700;
     }
 
-    /* ===== MONITORAMENTO INTELIGENTE ===== */
-    .sec-monitor {
-      background: linear-gradient(180deg, rgba(4,16,40,0.7) 0%, rgba(2,6,23,0.95) 100%);
-      border-top: 1px solid rgba(56,189,248,0.1);
-      border-bottom: 1px solid rgba(56,189,248,0.1);
-      padding: 56px 0 40px;
-    }
-
-    .monitor-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 18px;
-    }
-
-    .monitor-numbers {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0,1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    @media (max-width: 600px) {
-      .monitor-numbers { grid-template-columns: 1fr; }
-    }
-
-    .monitor-number-item {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(4,16,40,0.9);
-      border: 1px solid rgba(56,189,248,0.1);
-    }
-
-    .monitor-number {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #e5f0ff;
-      margin-bottom: 4px;
-    }
-
-    .monitor-number-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .monitor-list {
-      display: grid;
-      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-      gap: 12px 16px;
-      margin-bottom: 24px;
-    }
-
-    @media (max-width: 700px) {
-      .monitor-list { grid-template-columns: 1fr; }
-    }
-
-    .monitor-item {
-      display: flex;
-      gap: 12px;
-      padding: 14px 14px;
-      border-radius: 14px;
-      background: rgba(4,16,40,0.9);
-      border: 1px solid rgba(15,23,42,0.9);
-      align-items: flex-start;
-    }
-
-    .monitor-icon {
-      width: 38px; height: 38px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 0 0, #38bdf8, #0b4fd8);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem;
-      flex-shrink: 0;
-    }
-
-    .monitor-item-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #f9fafb;
-      margin-bottom: 4px;
-    }
-
-    .monitor-item-desc {
-      font-size: 0.82rem;
-      color: var(--text-softer);
-      line-height: 1.55;
-    }
-
-    .monitor-cta { margin-top: 8px; }
-
-    .btn-monitor {
-      padding: 12px 28px;
-      border-radius: 999px;
-      border: none;
-      background: linear-gradient(90deg, #0ea5e9, #2563eb);
-      color: #f9fafb;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 16px 40px rgba(15,23,42,0.9);
-      transition: transform 0.1s, opacity 0.15s;
-    }
-
-    .btn-monitor:hover { transform: translateY(-1px); opacity: 0.96; }
-
-    .monitor-faq {
-      margin-top: 28px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(56,189,248,0.1);
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0,1fr));
-      gap: 14px 20px;
-    }
-
-    @media (max-width: 700px) {
-      .monitor-faq { grid-template-columns: 1fr; }
-    }
-
-    .monitor-faq-item h3 {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #e5f0ff;
-      margin-bottom: 5px;
-    }
-
-    .monitor-faq-item p {
-      font-size: 0.81rem;
-      color: var(--text-softer);
-      line-height: 1.55;
-    }
-
     /* ===== GALERIA ===== */
     .galeria-grid {
       display: grid;
@@ -821,22 +697,21 @@
       <img src="logo-refrifast.png" alt="RefrifastGo" class="logo-img" />
       <div class="logo-text">
         <span class="logo-main">RefrifastGo</span>
-        <span class="logo-sub">Monitoramento</span>
+        <span class="logo-sub">Refrigeração Comercial</span>
       </div>
     </a>
 
     <nav>
       <ul>
         <li><a href="#sobre">Sobre</a></li>
-        <li><a href="#monitoramento">Monitoramento</a></li>
+        <li><a href="#contrato">Contrato Preventivo</a></li>
+        <li><a href="#sobre">Serviços</a></li>
         <li><a href="#galeria">Galeria</a></li>
         <li><a href="#contato">Contato</a></li>
       </ul>
     </nav>
 
-    <button class="btn-header" onclick="window.location.href='monitoramento.html'">
-      ACESSAR PAINEL
-    </button>
+    <a class="btn-header" href="https://wa.me/5562994859256" target="_blank" rel="noopener">WhatsApp (62) 99485-9256</a>
   </div>
 </header>
 
@@ -848,64 +723,47 @@
       <!-- Texto esquerdo -->
       <div>
         <h1 class="hero-title">
-          Sensor de <span>monitoramento</span><br>de temperatura
+          Manutenção de <span>câmara fria</span> e refrigeração comercial em Goiás e Brasília
         </h1>
         <p class="hero-sub">
-          Acompanhe a temperatura das suas câmaras frias, expositores e chillers
-          em tempo real, de qualquer lugar. Alertas automáticos no WhatsApp quando
-          algo sair da faixa configurada.
+          Câmara fria, rack ou balcão com problema? A RefrifastGo resolve: manutenção
+          preventiva programada, corretiva de urgência, instalação e contratos recorrentes
+          para supermercados e comércios — em todo Goiás e Brasília.
         </p>
         <div class="hero-chips">
-          <span class="hero-chip">📡 Monitoramento 24/7</span>
-          <span class="hero-chip">📲 Alertas no WhatsApp</span>
-          <span class="hero-chip">📈 Histórico 30 dias</span>
-          <span class="hero-chip">🔐 Acesso por cliente</span>
+          <span class="hero-chip">🛡️ Manutenção preventiva</span>
+          <span class="hero-chip">🚨 Corretiva de urgência</span>
+          <span class="hero-chip">❄️ Câmara fria e rack</span>
+          <span class="hero-chip">📍 Goiás e Brasília</span>
         </div>
         <div class="hero-actions">
-          <button class="btn-primary" onclick="window.location.href='monitoramento.html'">
-            🌡 Acessar painel
-          </button>
-          <button class="btn-secondary" onclick="document.getElementById('contato').scrollIntoView({behavior:'smooth'})">
-            Solicitar orçamento
-          </button>
+          <a class="btn-whatsapp" href="https://wa.me/5562994859256?text=Ol%C3%A1!%20Preciso%20de%20atendimento%20de%20refrigera%C3%A7%C3%A3o%20comercial." target="_blank" rel="noopener">
+            📲 Chamar no WhatsApp (62) 99485-9256
+          </a>
+          <a class="btn-secondary" href="#contrato">Ver contrato preventivo</a>
         </div>
-        <p class="hero-note">Sua necessidade é nossa urgência.</p>
+        <div class="google-badge"><span class="stars">★★★★★</span> <strong>5,0 no Google</strong> · 13 avaliações de clientes</div>
+        <p class="hero-note">Sua urgência, é nossa prioridade.</p>
       </div>
 
-      <!-- Card ao vivo -->
+      <!-- Card preventiva -->
       <aside class="card-ao-vivo">
         <div class="cav-topo">
           <div>
-            <div class="cav-label">Câmara fria — Loja 01</div>
-            <div class="cav-sublabel">Sensor de temperatura</div>
+            <div class="cav-label">Manutenção preventiva RefrifastGo</div>
+            <div class="cav-sublabel">Visitas programadas, medições registradas</div>
           </div>
-          <span class="cav-badge-live">AO VIVO</span>
+          <span class="cav-badge-live">CONTRATO</span>
         </div>
-
         <div>
-          <div class="cav-temp">-2.4 °C</div>
-          <div class="cav-status">✅ Dentro da faixa de segurança</div>
-          <div class="cav-faixa">Faixa configurada: -5 °C a 0 °C</div>
+          <div class="cav-temp" style="font-size:1.6rem;line-height:1.3;">Menos parada.<br>Menos prejuízo.</div>
+          <div class="cav-status" style="color:#41B6E6;">✅ Falha encontrada antes da emergência</div>
+          <div class="cav-faixa">Câmara fria · rack · expositores · balcões</div>
         </div>
-
-        <div class="cav-bars-wrap">
-          <div class="cav-bars-label">Histórico — últimas horas</div>
-          <div class="cav-bars" id="cavBars"></div>
-        </div>
-
         <div class="cav-stats">
-          <div class="cav-stat">
-            <div class="cav-stat-label">MÁXIMA 24H</div>
-            <div class="cav-stat-value">-1.2 °C</div>
-          </div>
-          <div class="cav-stat">
-            <div class="cav-stat-label">MÍNIMA 24H</div>
-            <div class="cav-stat-value">-3.8 °C</div>
-          </div>
-          <div class="cav-stat">
-            <div class="cav-stat-label">MÉDIA 24H</div>
-            <div class="cav-stat-value">-2.5 °C</div>
-          </div>
+          <div class="cav-stat"><div class="cav-stat-label">PREVENTIVA</div><div class="cav-stat-value">Programada</div></div>
+          <div class="cav-stat"><div class="cav-stat-label">CORRETIVA</div><div class="cav-stat-value">Urgência</div></div>
+          <div class="cav-stat"><div class="cav-stat-label">ÁREA</div><div class="cav-stat-value">GO + DF</div></div>
         </div>
       </aside>
     </div>
@@ -958,8 +816,8 @@
         <div style="display:flex; flex-direction:column; gap:14px;">
           <div class="sobre-numeros" style="grid-template-columns:1fr 1fr; margin-bottom:0;">
             <div class="sobre-numero-card">
-              <div class="sobre-numero-valor">24/7</div>
-              <div class="sobre-numero-label">Monitoramento contínuo dos equipamentos</div>
+              <div class="sobre-numero-valor">🛡️</div>
+              <div class="sobre-numero-label">Contratos de manutenção preventiva</div>
             </div>
             <div class="sobre-numero-card">
               <div class="sobre-numero-valor">🌍</div>
@@ -1021,13 +879,14 @@
           </div>
         </div>
         <div class="servico-card">
-          <div class="servico-icon">🌡️</div>
-          <div class="servico-title">Monitoramento RefrifastGo</div>
+          <div class="servico-icon">🎛️</div>
+          <div class="servico-title">Balanceamento e Carga de Gás</div>
           <div class="servico-desc">
-            Sensor próprio de monitoramento contínuo de temperatura, com alertas automáticos no
-            WhatsApp e painel online exclusivo por cliente.
+            Ajuste fino do sistema, vácuo, carga de fluido refrigerante e medições finais
+            registradas — equipamento gelando certo e consumindo menos.
           </div>
         </div>
+      </div>
       </div>
 
       <!-- Equipamentos atendidos -->
@@ -1055,96 +914,35 @@
     </div>
   </section>
 
-  <!-- ===== MONITORAMENTO INTELIGENTE ===== -->
-  <section id="monitoramento" class="sec-monitor">
-    <div class="monitor-inner">
-      <div class="sec-tag">Tecnologia própria</div>
-      <h2 class="sec-title">Monitoramento <span>inteligente</span></h2>
+  <!-- ===== CONTRATO PREVENTIVO ===== -->
+  <section id="contrato">
+    <div class="sec">
+      <div class="sec-tag">Contrato de manutenção preventiva</div>
+      <h2 class="sec-title">Sua refrigeração cuidada <span>todo mês</span>, sem surpresa</h2>
       <div class="sec-divider"></div>
       <p class="sec-desc">
-        Sistema próprio de monitoramento contínuo de temperatura, integrado ao seu equipamento.
-        Alertas automáticos no WhatsApp sempre que a temperatura sair da faixa configurada.
-        Tudo pensado para evitar perda de estoque e garantir que a cadeia de frio seja respeitada.
+        Com o contrato preventivo da RefrifastGo, supermercados, distribuidoras e comércios
+        de todo Goiás e Brasília têm inspeções programadas, medições registradas e prioridade
+        no atendimento — pagando um valor mensal previsível, sem depender de emergência.
       </p>
-
-      <div class="monitor-numbers">
-        <div class="monitor-number-item">
-          <div class="monitor-number">24/7</div>
-          <div class="monitor-number-label">Monitoramento contínuo, sem interrupção</div>
+      <div class="contrato-grid">
+        <div class="servico-card">
+          <div class="servico-icon">🛡️</div>
+          <div class="servico-title">Menos parada, menos prejuízo</div>
+          <div class="servico-desc">Falhas são encontradas antes de virar emergência e colocar seu estoque em risco.</div>
         </div>
-        <div class="monitor-number-item">
-          <div class="monitor-number">3 períodos</div>
-          <div class="monitor-number-label">Histórico de 24h, 7 dias e 30 dias</div>
+        <div class="servico-card">
+          <div class="servico-icon">⚡</div>
+          <div class="servico-title">Conta de energia sob controle</div>
+          <div class="servico-desc">Equipamento limpo, balanceado e medido trabalha menos e consome menos.</div>
         </div>
-        <div class="monitor-number-item">
-          <div class="monitor-number">WhatsApp</div>
-          <div class="monitor-number-label">Alertas direto no seu celular</div>
-        </div>
-      </div>
-
-      <div class="monitor-list">
-        <div class="monitor-item">
-          <div class="monitor-icon">📡</div>
-          <div>
-            <div class="monitor-item-title">Leitura em tempo real</div>
-            <div class="monitor-item-desc">
-              Temperatura monitorada continuamente via ESP32, com envio automático para o painel online.
-              Cada leitura é gravada com data e hora para análise completa.
-            </div>
-          </div>
-        </div>
-        <div class="monitor-item">
-          <div class="monitor-icon">📲</div>
-          <div>
-            <div class="monitor-item-title">Alertas automáticos no WhatsApp</div>
-            <div class="monitor-item-desc">
-              Notificação imediata com emoji de alerta, nome do sensor e temperatura registrada
-              quando a faixa configurada for ultrapassada.
-            </div>
-          </div>
-        </div>
-        <div class="monitor-item">
-          <div class="monitor-icon">📈</div>
-          <div>
-            <div class="monitor-item-title">Histórico completo</div>
-            <div class="monitor-item-desc">
-              Gráficos detalhados com leituras das últimas 24h, 7 e 30 dias, com indicação visual
-              de variações fora da faixa segura.
-            </div>
-          </div>
-        </div>
-        <div class="monitor-item">
-          <div class="monitor-icon">🔐</div>
-          <div>
-            <div class="monitor-item-title">Painel exclusivo por cliente</div>
-            <div class="monitor-item-desc">
-              Acesso seguro com login individual para cada cliente, e acesso geral para supervisão
-              de todos os sensores cadastrados.
-            </div>
-          </div>
+        <div class="servico-card">
+          <div class="servico-icon">📋</div>
+          <div class="servico-title">Custo previsível todo mês</div>
+          <div class="servico-desc">Valor mensal fechado, visitas programadas e relatório do serviço — sem gasto inesperado.</div>
         </div>
       </div>
-
-      <div class="monitor-cta">
-        <button class="btn-monitor" onclick="window.location.href='monitoramento.html'">
-          🌡 ACESSAR PAINEL DE MONITORAMENTO
-        </button>
-      </div>
-
-      <div class="monitor-faq">
-        <div class="monitor-faq-item">
-          <h3>Como recebo os alertas?</h3>
-          <p>Os alertas chegam direto no seu WhatsApp, com o nome do sensor, a temperatura registrada e um emoji de alerta para fácil identificação.</p>
-        </div>
-        <div class="monitor-faq-item">
-          <h3>Preciso instalar algum aplicativo?</h3>
-          <p>Não. O painel funciona direto no navegador do celular ou computador, sem necessidade de instalar nada.</p>
-        </div>
-        <div class="monitor-faq-item">
-          <h3>Cada cliente tem acesso separado?</h3>
-          <p>Sim. Cada cliente possui login e senha próprios, acessando apenas os seus sensores. A RefrifastGo tem acesso geral para supervisão.</p>
-        </div>
-      </div>
+      <a class="btn-whatsapp" href="https://wa.me/5562994859256?text=Ol%C3%A1!%20Quero%20saber%20sobre%20o%20contrato%20de%20manuten%C3%A7%C3%A3o%20preventiva." target="_blank" rel="noopener">📲 Pedir proposta de contrato no WhatsApp</a>
     </div>
   </section>
 
@@ -1165,7 +963,7 @@
             <img src="galeria/foto1.jpg" alt="Câmara fria" loading="lazy" />
             <div class="galeria-overlay"><span>Instalação de câmara fria</span></div>
           </div>
-          <div class="galeria-caption">Câmara fria monitorada com RefrifastGo</div>
+          <div class="galeria-caption">Câmara fria instalada pela RefrifastGo</div>
         </div>
         <div class="galeria-item">
           <div class="galeria-img-wrap">
@@ -1200,7 +998,7 @@
       <div class="sec-divider"></div>
       <p class="sec-desc">
         Entre em contato para solicitar orçamento, esclarecer dúvidas ou agendar uma visita técnica.
-        Sua necessidade é nossa urgência.
+        Sua urgência, é nossa prioridade.
       </p>
 
       <div class="contato-inner">
@@ -1208,11 +1006,11 @@
           <div class="sec-tag">Informações</div>
           <ul>
             <li>📞 <strong>Telefone / WhatsApp:</strong>&nbsp;(62) 9 9485-9256</li>
-            <li>📍 <strong>Cidade:</strong>&nbsp;Anápolis — GO</li>
+            <li>📍 <strong>Área de atendimento:</strong>&nbsp;Todo Goiás e Brasília</li>
             <li>🕐 <strong>Atendimento:</strong>&nbsp;Segunda a sábado</li>
           </ul>
           <p style="font-size:0.82rem; color:var(--text-softer); line-height:1.6;">
-            Atendemos todo o setor comercial e supermercadista. Câmaras frias, expositores, chillers,
+            Atendemos todo Goiás e Brasília, o setor comercial e supermercadista. Câmaras frias, expositores, chillers,
             racks e sistemas centralizados.
           </p>
         </div>
@@ -1246,10 +1044,10 @@
   <div class="footer-inner">
     <div class="footer-brand">
       <img src="logo-refrifast.png" alt="RefrifastGo" />
-      <span>RefrifastGo • Sensor de monitoramento de temperatura</span>
+      <span>RefrifastGo • Refrigeração comercial em Goiás e Brasília</span>
     </div>
     <div class="footer-right">
-      <span>&copy; <span id="anoAtual"></span> • Sua necessidade é nossa urgência.</span>
+      <span>&copy; <span id="anoAtual"></span> • Sua urgência, é nossa prioridade.</span>
     </div>
   </div>
 </footer>
@@ -1257,18 +1055,6 @@
 <script>
   document.getElementById("anoAtual").textContent = new Date().getFullYear();
 
-  // Gera barras do card ao vivo
-  (function gerarBarras() {
-    const container = document.getElementById("cavBars");
-    if (!container) return;
-    const alturas = [55, 70, 60, 85, 75, 65, 80, 70, 60, 75, 65, 72];
-    alturas.forEach(h => {
-      const bar = document.createElement("div");
-      bar.className = "cav-bar";
-      bar.style.height = h + "%";
-      container.appendChild(bar);
-    });
-  })();
 
   // WhatsApp
   function abrirWhatsapp(e) {
