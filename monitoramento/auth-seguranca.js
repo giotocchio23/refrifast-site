@@ -7,9 +7,9 @@
 // assinatura WebAuthn no servidor nem emitir token do Firebase; a passkey
 // aqui desbloqueia a sessao salva neste aparelho. Se a sessao expirar, o
 // fallback e a senha (nenhuma senha e guardada no aparelho).
-import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, updatePassword, reauthenticateWithCredential, EmailAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, updatePassword, reauthenticateWithCredential, EmailAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const CHAVE_LOCAL = "refrifast_passkey_v1";
 const $ = (id) => document.getElementById(id);
