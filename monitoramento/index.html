@@ -560,8 +560,8 @@ function ouvirDevices(acesso = acessoAtual) {
           </div>
           <div class="grid">
             <label>Setpoint de trabalho (°C)<input id="cad-setpointC-${id}" type="number" step="0.5" placeholder="Ex.: -18" value="${esc(cadVal(d,'setpointC'))}"></label>
-            <label>Degelos programados por dia<input id="cad-degelosDia-${id}" type="number" min="0" max="24" step="1" value="${esc(cadVal(d,'degelosDia'))}"></label>
-            <label>Tarifa de energia (R$/kWh)<input id="cad-tarifaKwh-${id}" type="number" min="0" step="0.01" value="${esc(cadVal(d,'tarifaKwh',1.23))}"></label>
+            <label>Degelos programados por dia<input id="cad-degelosDia-${id}" type="number" min="0" max="24" step="1" value="${esc(cadVal(d,'degelosDia',4))}"></label>
+            <label>Resistência de degelo (kW)<input id="cad-degeloPotenciaKw-${id}" type="number" min="0" step="0.01" placeholder="Ex.: 1.2" value="${esc(cadVal(d,'degeloPotenciaKw',1.2))}"></label><label>Duração de cada degelo (min)<input id="cad-degeloMinutos-${id}" type="number" min="0" step="1" placeholder="Ex.: 30" value="${esc(cadVal(d,'degeloMinutos',30))}"></label><label>Tarifa de energia (R$/kWh)<input id="cad-tarifaKwh-${id}" type="number" min="0" step="0.01" value="${esc(cadVal(d,'tarifaKwh',1.23))}"></label>
             <label>Ciclo ligado manual (%) — opcional<input id="cad-cicloManualPct-${id}" type="number" min="0" max="100" step="1" placeholder="Só se já mediu" value="${esc(cadVal(d,'cicloManualPct'))}"></label>
           </div>
           <p class="nota">Tarifa padrão: R$ 1,23/kWh (Equatorial Goiás, com impostos, referência 2026). Confira na fatura e ajuste — bandeira, impostos e classe tarifária mudam o valor.</p>
@@ -603,7 +603,7 @@ function ouvirDevices(acesso = acessoAtual) {
           evaporador: txt('evaporador') || null, isolamento: txt('isolamento') || null,
           larguraM: numero('larguraM'), comprimentoM: numero('comprimentoM'), alturaM: numero('alturaM'),
           setpointC: numero('setpointC'), degelosDia: numero('degelosDia'),
-          tarifaKwh: numero('tarifaKwh') ?? 1.23, cicloManualPct: numero('cicloManualPct')
+          tarifaKwh: numero('tarifaKwh') ?? 1.23, cicloManualPct: numero('cicloManualPct'), degeloPotenciaKw:numero('degeloPotenciaKw') ?? 1.2, degeloMinutos:numero('degeloMinutos') ?? 30
         };
         if (cadastro.tarifaKwh <= 0) { msg.textContent='A tarifa deve ser maior que zero.'; return; }
         if (cadastro.degelosDia != null && (cadastro.degelosDia < 0 || cadastro.degelosDia > 24)) { msg.textContent='Degelos por dia deve ficar entre 0 e 24.'; return; }
@@ -952,10 +952,10 @@ function dadosCadastro(d){
     evaporador:cadVal(d,'evaporador'), isolamento:cadVal(d,'isolamento'),
     larguraM:n('larguraM'), comprimentoM:n('comprimentoM'), alturaM:n('alturaM'),
     setpointC:n('setpointC'), degelosDia:n('degelosDia'),
-    tarifaKwh:n('tarifaKwh') ?? 1.23, cicloManualPct:n('cicloManualPct')
+    tarifaKwh:n('tarifaKwh') ?? 1.23, cicloManualPct:n('cicloManualPct'), degeloPotenciaKw:n('degeloPotenciaKw') ?? 1.2, degeloMinutos:n('degeloMinutos') ?? 30
   };
 }
-function potenciaMotor(cad){
+function degeloDia(cad){const kw=cad.degeloPotenciaKw??1.2,vezes=cad.degelosDia??4,min=cad.degeloMinutos??30;return{kw,vezes,min,kwh:Math.max(0,kw)*Math.max(0,vezes)*Math.max(0,min)/60};} function potenciaMotor(cad){
   if(cad.potenciaKw>0) return {kw:cad.potenciaKw, fonte:'potência elétrica informada no cadastro'};
   const volts=parseFloat(String(cad.tensao||'').replace(',','.'));
   if(cad.correnteA>0 && volts>0){
@@ -966,7 +966,7 @@ function potenciaMotor(cad){
   }
   if(cad.hp>0) return {kw:cad.hp*0.746*1.15,
     fonte:'estimada de '+cad.hp+' HP (1 HP = 0,746 kW, +15% de perdas do motor)'};
-  return {kw:null, fonte:'preencha potência (kW), corrente + tensão, ou HP no cadastro'};
+  return {kw:2.06, fonte:'padrão de teste 2,06 kW; para usar o cadastro, preencha potência (kW), corrente + tensão, ou HP no cadastro'};
 }
 function analisarCiclo(ents,cad,dev){
   const comData=ents.filter(e=>e.ts).sort((a,b)=>a.ts-b.ts);
@@ -1109,7 +1109,7 @@ function renderConsumoIA(id,d,ents){
   const cad=dadosCadastro(d), pot=potenciaMotor(cad), an=analisarCiclo(ents,cad,d);
   const tarifa=cad.tarifaKwh>0?cad.tarifaKwh:1.23;
   const horasDia=an.duty*24;
-  const kwhDia=pot.kw?pot.kw*horasDia:null;
+  const deg=degeloDia(cad); const kwhMotorDia=pot.kw?pot.kw*horasDia:null; const kwhDia=kwhMotorDia!=null?kwhMotorDia+deg.kwh:null;
   const custoDia=kwhDia!=null?kwhDia*tarifa:null;
   const custoMes=custoDia!=null?custoDia*30:null;
   const volume=(cad.larguraM&&cad.comprimentoM&&cad.alturaM)
@@ -1122,12 +1122,12 @@ function renderConsumoIA(id,d,ents){
       '<div class="kpi"><span>Potência considerada</span><b>'+pot.kw.toFixed(2)+' kW</b></div>'+
       '<div class="kpi"><span>Ciclo ligado estimado</span><b>'+Math.round(an.duty*100)+'%</b></div>'+
       '<div class="kpi"><span>Horas ligado/dia</span><b>'+horasDia.toFixed(1)+' h</b></div>'+
-      '<div class="kpi"><span>Consumo estimado</span><b>'+kwhDia.toFixed(1)+' kWh/dia</b></div>'+
+      '<div class="kpi"><span>Consumo por dia</span><b>'+kwhDia.toFixed(1)+' kWh</b></div>'+'<div class="kpi"><span>Consumo por semana</span><b>'+(kwhDia*7).toFixed(1)+' kWh</b></div>'+'<div class="kpi"><span>Consumo por mês (30 dias)</span><b>'+(kwhDia*30).toFixed(1)+' kWh</b></div>'+'<div class="kpi"><span>Degelo incluído</span><b>'+deg.kwh.toFixed(1)+' kWh/dia</b></div>'+
       '<div class="kpi"><span>Custo por dia</span><b>'+fmtBRL(custoDia)+'</b></div>'+
       '<div class="kpi"><span>Custo por semana</span><b>'+fmtBRL(custoDia*7)+'</b></div>'+
       '<div class="kpi"><span>Custo por mês (30 dias)</span><b>'+fmtBRL(custoMes)+'</b></div>'+
       (volume?'<div class="kpi"><span>Volume da câmara</span><b>'+volume.toFixed(1)+' m³</b></div>':'')+
-      '</div><p class="nota"><b>Estimativa, não medição:</b> '+esc(pot.fonte)+'. Ciclo ligado inferido das descidas/subidas de temperatura dos últimos 7 dias com leitura ('+an.confianca+'; '+an.obsHoras.toFixed(1)+' h observadas). Tarifa usada: '+fmtBRL(tarifa)+'/kWh. Não inclui resistência de degelo nem ventiladores, salvo se a potência informada já for a total. Para confirmar, medidor de energia no quadro.</p>';
+      '</div><p class="nota"><b>Estimativa, não medição:</b> '+esc(pot.fonte)+'. Ciclo ligado inferido das descidas/subidas de temperatura dos últimos 7 dias com leitura ('+an.confianca+'; '+an.obsHoras.toFixed(1)+' h observadas). Tarifa usada: '+fmtBRL(tarifa)+'/kWh. Inclui motor ('+kwhMotorDia.toFixed(1)+' kWh/dia) + resistência de degelo '+deg.kw.toFixed(2)+' kW, '+deg.vezes+'×'+deg.min+' min/dia ('+deg.kwh.toFixed(1)+' kWh/dia). Não inclui ventiladores, salvo se já estiverem na potência informada. Para confirmar, medidor de energia no quadro.</p>';
   }
   desenharCusto(id,an,pot.kw,tarifa);
   const recs=gerarRecomendacoes(d,cad,an,custoMes);
