@@ -26,7 +26,12 @@ details{margin:14px 0}summary{cursor:pointer;color:#41B6E6;font-weight:700;font-
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.kpi{background:rgba(2,12,31,.55);border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#41B6E6;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
 canvas.custo{height:170px}.ia{background:linear-gradient(160deg,rgba(11,79,216,.55),rgba(2,12,31,.75));border:1px solid #41B6E6;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#41B6E6}.rec{background:rgba(2,12,31,.55);border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:rgba(2,12,31,.55);border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#41B6E6}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#41B6E6;border-color:rgba(65,182,230,.55)}
-@media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}}
+.wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(720px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(2,12,31,.96);border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.bottom-nav button{width:100%;padding:8px 2px;background:transparent;color:#9fd8f2;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15}
+.bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
+@media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}.bottom-nav button{font-size:11px}}
 </style>
 </head>
 <body>
@@ -45,6 +50,12 @@ canvas.custo{height:170px}.ia{background:linear-gradient(160deg,rgba(11,79,216,.
 <section id="painel" hidden>
 <div class="row"><h2>Suas câmaras</h2><button class="ghost" id="btnSair">Sair</button></div>
 <div id="devices"></div>
+<nav class="bottom-nav" aria-label="Seções do monitoramento">
+<button type="button" data-aba="principal" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg>Principal</button>
+<button type="button" data-aba="historico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>Histórico</button>
+<button type="button" data-aba="cadastro"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>Cadastro</button>
+<button type="button" data-aba="energia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h5l-1 9 8-11h-5z"/></svg>Energia e IA</button>
+</nav>
 </section>
 </div>
 
@@ -108,6 +119,21 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const cadVal = (d,campo,padrao='') => (d.cadastro && d.cadastro[campo] != null && d.cadastro[campo] !== '') ? d.cadastro[campo] : (d[campo] ?? padrao);
 const fmtBRL = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
+
+let abaAtual = 'principal';
+function aplicarAba(aba) {
+  abaAtual = aba;
+  document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== aba; });
+  document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
+    const ativa = b.dataset.aba === aba;
+    b.classList.toggle('on', ativa);
+    b.setAttribute('aria-current', ativa ? 'page' : 'false');
+  });
+}
+document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
+  b.onclick = () => { aplicarAba(b.dataset.aba); window.scrollTo({top:0, behavior:'smooth'}); };
+});
+
 function ouvirDevices() {
   onValue(ref(db, 'devices'), snap => {
     const box = document.getElementById('devices');
@@ -118,19 +144,29 @@ function ouvirDevices() {
       const [cls, txt] = statusLeitura(d);
       const el = document.createElement('div');
       el.className = 'card';
-      el.innerHTML = `<div class="row"><strong>${esc(d.name || id)}</strong><span class="${cls}">${txt}</span></div>
+`<div class="row"><strong>${esc(d.name || id)}</strong><span class="${cls}">${txt}</span></div>
         <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(1) + ' °C' : '—'}</div>
         <div class="muted">${d.humidity != null ? 'Umidade ' + d.humidity + '% · ' : ''}
         ${d.lastUpdated ? 'Atualizado ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : ''}</div>
+        <section class="tab-panel" data-panel="principal">
         <h3>Últimos alertas</h3>
         <div class="alert-list" data-alertas-device="${esc(id)}"><p class="muted">Carregando alertas…</p></div>
         <h3>Temperatura ao longo do dia</h3>
         <canvas class="dia" id="dia-${id}" width="640" height="190"></canvas>
         <div class="legenda muted">— temperatura · <span style="color:#ffb020">● provável degelo (subida rápida ou sinal do equipamento)</span> · Máx/Mín marcados</div>
         <div class="stats muted" id="dia-stats-${id}"></div>
-        <h3>Análise por parte do dia</h3>
-        <div class="periodos" id="periodos-${id}"></div>
-        <p class="muted" id="insight-${id}"></p>
+        </section>
+        <section class="tab-panel" data-panel="historico" hidden>
+        <h3>Histórico</h3>
+        <div class="tabs" id="tabs-${id}">
+          <button data-dias="7" class="on">Semanal</button><button data-dias="30">Mensal</button><button data-dias="90">Trimestral</button>
+        </div>
+        <canvas id="hist-${id}" width="640" height="120"></canvas>
+        <div class="stats muted" id="stats-${id}"></div>
+        <div class="btns"><button id="pdf-${id}">Baixar PDF</button>
+        <button id="wa-${id}">Enviar p/ WhatsApp</button></div>
+        </section>
+        <section class="tab-panel" data-panel="cadastro" hidden>
         <details ${cadVal(d,'potenciaKw')||cadVal(d,'hp')||cadVal(d,'correnteA')?'':'open'}>
           <summary>Cadastro da câmara e do motor</summary>
           <p class="nota">Dados da placa do equipamento e da câmara. São usados para estimar consumo e gerar recomendações de economia. Ficam salvos no Firebase, em <b>devices/${esc(id)}/cadastro</b>.</p>
@@ -162,25 +198,23 @@ function ouvirDevices() {
           <p class="nota">Tarifa padrão: R$ 1,23/kWh (Equatorial Goiás, com impostos, referência 2026). Confira na fatura e ajuste — bandeira, impostos e classe tarifária mudam o valor.</p>
           <button id="salvar-cadastro-${id}">Salvar cadastro</button><p class="muted" id="msg-cadastro-${id}"></p>
         </details>
-        <h3>Consumo e custo estimados</h3>
-        <div id="consumo-${id}"><p class="muted">Calculando a partir do ciclo de temperatura…</p></div>
-        <canvas class="custo" id="custo-${id}" width="640" height="170"></canvas>
-        <div class="legenda muted">Custo estimado por parte do dia (projeção de um dia típico)</div>
-        <div class="ia" id="ia-${id}"><h3>IA de melhorias RefrifastGo</h3><p class="muted">Analisando temperatura, degelos, movimento e consumo…</p></div>
         <h3>Temperaturas de alerta</h3>
         <div class="grid">
           <label>Alerta abaixo de (°C)<input id="min-${id}" type="number" step="0.5" value="${d.minTemp ?? ''}"></label>
           <label>Alerta acima de (°C)<input id="max-${id}" type="number" step="0.5" value="${d.maxTemp ?? ''}"></label>
         </div>
         <button id="salvar-${id}">Salvar alertas</button><p class="muted" id="msg-${id}"></p>
-        <h3>Histórico</h3>
-        <div class="tabs" id="tabs-${id}">
-          <button data-dias="7" class="on">Semanal</button><button data-dias="30">Mensal</button><button data-dias="90">Trimestral</button>
-        </div>
-        <canvas id="hist-${id}" width="640" height="120"></canvas>
-        <div class="stats muted" id="stats-${id}"></div>
-        <div class="btns"><button id="pdf-${id}">Baixar PDF</button>
-        <button id="wa-${id}">Enviar p/ WhatsApp</button></div>`;
+        </section>
+        <section class="tab-panel" data-panel="energia" hidden>
+        <h3>Análise por parte do dia</h3>
+        <div class="periodos" id="periodos-${id}"></div>
+        <p class="muted" id="insight-${id}"></p>
+        <h3>Consumo e custo estimados</h3>
+        <div id="consumo-${id}"><p class="muted">Calculando a partir do ciclo de temperatura…</p></div>
+        <canvas class="custo" id="custo-${id}" width="640" height="170"></canvas>
+        <div class="legenda muted">Custo estimado por parte do dia (projeção de um dia típico)</div>
+        <div class="ia" id="ia-${id}"><h3>IA de melhorias RefrifastGo</h3><p class="muted">Analisando temperatura, degelos, movimento e consumo…</p></div>
+        </section>`;
       box.appendChild(el);
       el.querySelector('#salvar-'+CSS.escape(id)).onclick = async () => {
         const minTemp = parseFloat(el.querySelector('#min-'+CSS.escape(id)).value);
@@ -221,6 +255,7 @@ function ouvirDevices() {
         window.open('https://wa.me/?text='+t,'_blank'); };
       desenharHistorico(id,dias,d); desenharDia(id,d); atualizarConsumoIA(id,d);
     }
+    aplicarAba(abaAtual);
     ouvirAlertas(); renderAlertas();
   }, e => { document.getElementById('devices').innerHTML =
     '<div class="card">Sem permissão de leitura. Confira as regras do Realtime Database.</div>'; });
