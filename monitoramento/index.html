@@ -69,7 +69,7 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
 <p id="erro"></p>
 <button id="btnEntrar">Entrar</button>
-<p class="muted">Acesso do cliente ao monitoramento da câmara fria.</p>
+<p class="muted">Acesso do cliente ao monitoramento da câmara fria.</p><button id="btnAbrirCadastro" type="button" class="ghost" style="width:100%;margin-top:10px">Criar conta cliente</button></section><section id="cadastroCliente" class="card" hidden><h2>Criar conta cliente</h2><input id="cadastro-nome" type="text" placeholder="Nome" autocomplete="name"><input id="cadastro-empresa" type="text" placeholder="Empresa" autocomplete="organization"><input id="cadastro-email" type="email" placeholder="E-mail" autocomplete="username"><input id="cadastro-senha" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password"><p id="erroCadastro" style="color:#ffb020;min-height:20px"></p><button id="btnCriarConta" type="button">Criar conta</button><button id="btnVoltarLogin" type="button" class="ghost" style="width:100%;margin-top:10px">Já tenho conta</button><p class="muted">Crie sua conta para acompanhar suas câmaras frias.</p>
 </section>
 
 <section id="painel" hidden>
@@ -137,7 +137,7 @@ const firebaseConfig = {
 // ============================================================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, equalTo }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
@@ -158,7 +158,7 @@ document.getElementById('btnEntrar').onclick = async () => {
       document.getElementById('senha').value);
   } catch (e) { erro.textContent = 'Não foi possível entrar. Confira e-mail e senha.'; }
 };
-document.getElementById('btnSair').onclick = () => signOut(auth);
+document.getElementById('btnSair').onclick = () => signOut(auth);const cadastroCliente=document.getElementById('cadastroCliente');document.getElementById('btnAbrirCadastro').onclick=()=>{document.getElementById('login').hidden=true;cadastroCliente.hidden=false;};document.getElementById('btnVoltarLogin').onclick=()=>{cadastroCliente.hidden=true;document.getElementById('login').hidden=false;};document.getElementById('btnCriarConta').onclick=async()=>{const erroCadastro=document.getElementById('erroCadastro');erroCadastro.textContent='';const nome=document.getElementById('cadastro-nome').value.trim(),empresa=document.getElementById('cadastro-empresa').value.trim(),email=document.getElementById('cadastro-email').value.trim().toLowerCase(),senha=document.getElementById('cadastro-senha').value;if(!nome||!empresa||!email||!senha){erroCadastro.textContent='Preencha nome, empresa, e-mail e senha.';return;}if(senha.length<6){erroCadastro.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}const btn=document.getElementById('btnCriarConta');btn.disabled=true;try{const cred=await createUserWithEmailAndPassword(auth,email,senha);await set(ref(db,'users/'+cred.user.uid),{nome,empresa,email,role:'cliente'});cadastroCliente.hidden=true;}catch(e){console.error('Erro ao criar conta:',e);erroCadastro.textContent=e.code==='auth/email-already-in-use'?'Este e-mail já tem conta. Faça login.':e.code==='auth/invalid-email'?'Confira o e-mail informado.':e.code==='auth/weak-password'?'A senha precisa ter pelo menos 6 caracteres.':'Não foi possível criar a conta. Tente novamente.';}finally{btn.disabled=false;}};
 
 // ============================================================
 // CONTROLE DE ACESSO
