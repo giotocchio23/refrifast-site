@@ -35,7 +35,7 @@ li::before{content:'✓ ';color:#38bdf8;font-weight:900}
 .card .btn{margin-top:auto}
 .nota{max-width:900px;margin:0 auto 70px;padding:0 20px;text-align:center;color:#9fc6e6}
 footer{border-top:1px solid rgba(56,189,248,.25);padding:28px 20px;text-align:center;color:#8fb8d8}
-@media(max-width:640px){.menu{gap:14px;font-size:14px}.hero{padding-top:48px}}
+.mobile-tabs{display:none}@media(max-width:760px){html,body{overflow-x:hidden}.menu{display:none}.nav{padding:12px 16px;flex-wrap:nowrap}.logo{font-size:22px}body{padding-bottom:78px}.planos{grid-template-columns:1fr;padding:20px 16px 40px}.card{padding:26px 20px}.card .btn{width:100%;padding:15px 16px;white-space:normal}.hero{padding:44px 16px 20px}.mobile-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:200;background:rgba(2,7,24,.98);border-top:1px solid rgba(56,189,248,.4);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}.mobile-tabs a{flex:1;text-align:center;padding:7px 1px;border-radius:12px;font-size:.7rem;font-weight:700;color:#cfe9ff;line-height:1.25}.mobile-tabs a span{display:block;font-size:1.05rem}.mobile-tabs a.ativo{background:rgba(56,189,248,.2);color:#38bdf8}.mobile-tabs a.whats{color:#4ade80}}
 </style>
 </head>
 <body>
@@ -98,6 +98,6 @@ footer{border-top:1px solid rgba(56,189,248,.25);padding:28px 20px;text-align:ce
 </section>
 <p class="nota">Não sabe qual plano escolher? Chame no WhatsApp <strong>(62) 99485-9256</strong> e conte como é a sua operação — indicamos a opção mais adequada.</p>
 </main>
-<footer>© RefrifastGo — Monitoramento e refrigeração comercial em Goiás e Brasília.</footer>
+<footer>© RefrifastGo — Monitoramento e refrigeração comercial em Goiás e Brasília.</footer><nav class="mobile-tabs" aria-label="Acesso rápido"><a href="index.html"><span>🏠</span>Início</a><a class="ativo" href="planos.html"><span>💳</span>Planos</a><a href="/monitoramento/"><span>🌡️</span>Monitoramento</a><a href="index.html#contato"><span>✉️</span>Contato</a><a class="whats" target="_blank" rel="noopener" href="https://wa.me/5562994859256"><span>💬</span>WhatsApp</a></nav>
 </body>
 </html>
