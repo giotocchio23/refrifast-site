@@ -1266,6 +1266,58 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
   verificar();
   setInterval(verificar,2000);
   new MutationObserver(verificar).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  /* Sirene bem barulhenta: dois tons (700/1200 Hz) alternando sem parar
+     enquanto houver câmara fora da faixa, com vibração em loop.
+     O banner piscando é o de verificar() (animation:piscar). */
+  var sireneOsc=null, sireneGain=null, sireneTimer=null, vibraTimer=null;
+  function iniciarSirene(){
+    if(!ativado||sireneOsc) return;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+      sireneOsc=ctx.createOscillator();
+      sireneGain=ctx.createGain();
+      sireneOsc.type='square';
+      sireneOsc.frequency.value=700;
+      sireneGain.gain.value=0.5;
+      sireneOsc.connect(sireneGain);
+      sireneGain.connect(ctx.destination);
+      sireneOsc.start();
+      var tomAlto=false;
+      sireneTimer=setInterval(function(){
+        tomAlto=!tomAlto;
+        if(sireneOsc) sireneOsc.frequency.setValueAtTime(tomAlto?1200:700,ctx.currentTime);
+      },400);
+    }catch(e){ sireneOsc=null; }
+    if(navigator.vibrate&&!vibraTimer){
+      var vibrar=function(){ try{ navigator.vibrate([400,200,400,200]); }catch(e){} };
+      vibrar();
+      vibraTimer=setInterval(vibrar,1200);
+    }
+  }
+  function pararSirene(){
+    if(sireneTimer){ clearInterval(sireneTimer); sireneTimer=null; }
+    if(sireneOsc){ try{ sireneOsc.stop(); }catch(e){} try{ sireneOsc.disconnect(); }catch(e){} sireneOsc=null; }
+    if(sireneGain){ try{ sireneGain.disconnect(); }catch(e){} sireneGain=null; }
+    if(vibraTimer){ clearInterval(vibraTimer); vibraTimer=null; }
+    if(navigator.vibrate){ try{ navigator.vibrate(0); }catch(e){} }
+  }
+  /* disparar() passa a ligar a sirene contínua (sem o beep por cima);
+     a notificação continua repetindo a cada 30 s pelo timer de verificar(). */
+  disparar=function(qtd){ iniciarSirene(); notificar(qtd); };
+  /* Liga enquanto fora da faixa e desliga ao voltar para a faixa. */
+  setInterval(function(){
+    if(ativado&&emAlerta) iniciarSirene(); else pararSirene();
+  },500);
+  /* Botão Ativar alertas desbloqueia o áudio (gesto do usuário):
+     cria/retoma o AudioContext e, se já estiver fora da faixa, a sirene começa na hora. */
+  btn.addEventListener('click',function(){
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+    }catch(e){}
+    if(emAlerta) iniciarSirene();
+  });
 })();
 </script>
 </body>
