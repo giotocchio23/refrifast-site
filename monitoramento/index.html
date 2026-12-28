@@ -25,6 +25,7 @@ canvas.dia{height:190px}.periodos{display:grid;grid-template-columns:repeat(auto
 details{margin:14px 0}summary{cursor:pointer;color:#41B6E6;font-weight:700;font-size:18px;padding:8px 0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 label{font-size:14px;color:#41B6E6}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.kpi{background:rgba(2,12,31,.55);border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#41B6E6;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
 canvas.custo{height:170px}.ia{background:linear-gradient(160deg,rgba(11,79,216,.55),rgba(2,12,31,.75));border:1px solid #41B6E6;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#41B6E6}.rec{background:rgba(2,12,31,.55);border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
+.alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:rgba(2,12,31,.55);border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#41B6E6}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#41B6E6;border-color:rgba(65,182,230,.55)}
 @media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}}
 </style>
 </head>
@@ -121,6 +122,8 @@ function ouvirDevices() {
         <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(1) + ' °C' : '—'}</div>
         <div class="muted">${d.humidity != null ? 'Umidade ' + d.humidity + '% · ' : ''}
         ${d.lastUpdated ? 'Atualizado ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : ''}</div>
+        <h3>Últimos alertas</h3>
+        <div class="alert-list" data-alertas-device="${esc(id)}"><p class="muted">Carregando alertas…</p></div>
         <h3>Temperatura ao longo do dia</h3>
         <canvas class="dia" id="dia-${id}" width="640" height="190"></canvas>
         <div class="legenda muted">— temperatura · <span style="color:#ffb020">● provável degelo (subida rápida ou sinal do equipamento)</span> · Máx/Mín marcados</div>
@@ -218,10 +221,95 @@ function ouvirDevices() {
         window.open('https://wa.me/?text='+t,'_blank'); };
       desenharHistorico(id,dias,d); desenharDia(id,d); atualizarConsumoIA(id,d);
     }
+    ouvirAlertas(); renderAlertas();
   }, e => { document.getElementById('devices').innerHTML =
     '<div class="card">Sem permissão de leitura. Confira as regras do Realtime Database.</div>'; });
 }
 
+
+
+// ============================================================
+// ÚLTIMOS ALERTAS (nó alerts do Firebase)
+// Aceita alerts/{id:{...}} e alerts/{deviceId}/{id:{...}}.
+// Se os registros tiverem campo de device, filtra por câmara;
+// se nenhum tiver, mostra todos em cada câmara.
+// ============================================================
+let alertasCache = null, alertasErro = false, ouvindoAlertas = false;
+
+function campoAlerta(a, nomes) {
+  for (const n of nomes) if (a && a[n] != null && a[n] !== '') return a[n];
+  return null;
+}
+function achatarAlertas(valor, pai = null, saida = []) {
+  if (!valor || typeof valor !== 'object') return saida;
+  const ehAlerta = ['type','tipo','event','evento','temperature','currentTemp','temp','timestamp','createdAt','resolved','resolvido']
+    .some(k => valor[k] != null);
+  if (ehAlerta) { saida.push({...valor, _pai: pai}); return saida; }
+  for (const [k, v] of Object.entries(valor)) achatarAlertas(v, pai ?? k, saida);
+  return saida;
+}
+function normalizarAlerta(a) {
+  const deviceRef = campoAlerta(a, ['deviceId','device_id','device','equipamentoId','equipamento','monitorId','cameraId','camaraId'])
+    || (a._pai && /^device/i.test(a._pai) ? a._pai : null);
+  let ts = campoAlerta(a, ['timestamp','createdAt','created_at','time','ts','date','data','dataHora','occurredAt']);
+  if (typeof ts === 'string' && !/^\d+$/.test(ts)) ts = Date.parse(ts);
+  ts = Number(ts);
+  if (isFinite(ts) && ts > 0 && ts < 1e12) ts *= 1000; // segundos -> ms
+  const tempBruta = campoAlerta(a, ['temperature','currentTemp','temp','valor','value','temperatura']);
+  const resolvidoBruto = campoAlerta(a, ['resolved','resolvido','isResolved']);
+  const status = String(campoAlerta(a, ['status','situacao','state']) || '').toLowerCase();
+  const resolvido = resolvidoBruto === true || resolvidoBruto === 'true'
+    || !!campoAlerta(a, ['resolvedAt','resolved_at','resolvidoEm'])
+    || /resolv|closed|encerrad|ok/.test(status);
+  const tipoBruto = String(campoAlerta(a, ['type','tipo','event','evento','alertType','nome']) || 'alerta');
+  const tipos = {
+    temperature_high: 'Temperatura acima do limite', temp_high: 'Temperatura acima do limite',
+    high_temperature: 'Temperatura acima do limite', temperatura_alta: 'Temperatura acima do limite',
+    temperature_low: 'Temperatura abaixo do limite', temp_low: 'Temperatura abaixo do limite',
+    low_temperature: 'Temperatura abaixo do limite', temperatura_baixa: 'Temperatura abaixo do limite',
+    offline: 'Monitor offline', device_offline: 'Monitor offline', sem_conexao: 'Monitor sem conexão',
+    sensor_error: 'Erro no sensor', erro_sensor: 'Erro no sensor'
+  };
+  return {
+    deviceRef: deviceRef ? String(deviceRef) : null,
+    pai: a._pai ? String(a._pai) : null,
+    tipo: tipos[tipoBruto.toLowerCase()] || tipoBruto.replace(/_/g, ' '),
+    temp: tempBruta != null && isFinite(Number(tempBruta)) ? Number(tempBruta) : null,
+    ts: isFinite(ts) && ts > 0 ? ts : null,
+    resolvido
+  };
+}
+function ouvirAlertas() {
+  if (ouvindoAlertas) return;
+  ouvindoAlertas = true;
+  onValue(query(ref(db, 'alerts'), limitToLast(200)), snap => {
+    alertasErro = false;
+    alertasCache = achatarAlertas(snap.val()).map(normalizarAlerta)
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    renderAlertas();
+  }, () => { alertasErro = true; alertasCache = []; renderAlertas(); });
+}
+function renderAlertas() {
+  document.querySelectorAll('[data-alertas-device]').forEach(box => {
+    const id = box.getAttribute('data-alertas-device');
+    if (alertasCache === null) { box.innerHTML = '<p class="muted">Carregando alertas…</p>'; return; }
+    if (alertasErro) { box.innerHTML = '<p class="muted">Sem permissão para ler os alertas. Confira as regras do banco.</p>'; return; }
+    const doDevice = alertasCache.filter(a => a.deviceRef === id || a.pai === id);
+    const identificados = alertasCache.filter(a => a.deviceRef);
+    const lista = (doDevice.length ? doDevice
+      : identificados.length ? []
+      : alertasCache).slice(0, 10);
+    if (!lista.length) { box.innerHTML = '<p class="muted">Nenhum alerta registrado para esta câmara.</p>'; return; }
+    box.innerHTML = lista.map(a => `
+      <div class="alert-item ${a.resolvido ? 'resolvido' : ''}">
+        <div><b>${esc(a.tipo)}</b>
+          <div class="alert-meta">${a.ts ? new Date(a.ts).toLocaleString('pt-BR') : 'Sem data registrada'}</div>
+          <span class="badge ${a.resolvido ? 'ok' : ''}">${a.resolvido ? 'Resolvido' : 'Ativo'}</span>
+        </div>
+        ${a.temp != null ? `<div class="alert-temp">${a.temp.toFixed(1)} °C</div>` : ''}
+      </div>`).join('');
+  });
+}
 
 const cacheHist = {};
 const ouvintesConsumo = {};
