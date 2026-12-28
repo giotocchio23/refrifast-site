@@ -27,7 +27,7 @@ details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-
 canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
 .wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
 .bottom-nav button{width:100%;padding:8px 2px;background:transparent;color:#cfe9ff;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15}
 .bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottom-nav button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
@@ -48,6 +48,11 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 .resumo h3{margin:0 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#e5f0ff}
 .resumo p{font-size:14px;line-height:1.55;color:#e5f0ff;margin:8px 0}
 .resumo b{color:#fff}
+.selo-acesso{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 12px;border:1px solid rgba(65,182,230,.65);color:#41B6E6;background:rgba(65,182,230,.10);white-space:nowrap}
+.selo-acesso.admin{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
+.lista-cadastradas{display:grid;gap:8px;margin:10px 0}.item-cadastrada{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#020c1f;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:11px 12px}.item-cadastrada b{display:block}.item-cadastrada .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.item-cadastrada{align-items:flex-start;flex-direction:column}.item-cadastrada .acoes{justify-content:flex-start}}
+.titulo-camaras{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sensor-tag{float:right;font-size:11px;letter-spacing:.1em;border:1px solid rgba(207,233,255,.5);color:#cfe9ff;border-radius:999px;padding:3px 10px;text-transform:uppercase}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 @media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}.bottom-nav button{font-size:11px}.mini-cards{grid-template-columns:1fr 1fr 1fr;gap:7px}.mini{padding:9px}}
@@ -67,12 +72,47 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 </section>
 
 <section id="painel" hidden>
-<div class="row"><h2>Suas câmaras</h2><button class="ghost" id="btnSair">Sair</button></div>
+<div class="row"><div class="titulo-camaras"><h2 id="tituloCamaras">Suas câmaras</h2><span id="seloAcesso" class="selo-acesso" hidden></span></div><button class="ghost" id="btnSair">Sair</button></div>
+<p class="muted" id="acessoInfo"></p>
 <div id="devices"><div class="card" role="status">Carregando câmaras do Firebase…</div></div>
+
+<section id="cadastrarPanel" class="card tab-panel" data-panel="cadastrar" hidden>
+<h2 style="margin-top:0">Cadastrar sensor e câmara fria</h2>
+<p class="muted" id="cadastrarInfo">Cadastre cada câmara separadamente. Um estabelecimento pode ter 11, 15, 20 ou mais câmaras ligadas à mesma conta.</p>
+<div class="grid">
+<label>Nome da câmara *<input id="novo-nome" type="text" placeholder="Ex.: Câmara de congelados 01"></label>
+<label>Cliente / estabelecimento<input id="novo-cliente" type="text" placeholder="Ex.: Supermercado Exemplo — Anápolis"></label>
+<label id="campo-owner-email">E-mail do cliente<input id="novo-owner-email" type="email" placeholder="cliente@exemplo.com"></label>
+<label id="campo-owner-uid">UID do cliente (ownerUid)<input id="novo-owner-uid" type="text" placeholder="UID do Authentication"></label>
+<label>ID do sensor<input id="novo-id" type="text" placeholder="Deixe vazio para gerar automaticamente"></label>
+<label>Tipo de câmara<select id="novo-tipo"><option value="">Selecione</option><option>Congelados</option><option>Resfriados</option><option>Expositor</option><option>Câmara de gelo</option><option>Outro</option></select></label>
+<label>Alerta abaixo de (°C)<input id="novo-min" type="number" step="0.5" placeholder="Ex.: -25"></label>
+<label>Alerta acima de (°C)<input id="novo-max" type="number" step="0.5" placeholder="Ex.: -15"></label>
+</div>
+<details>
+<summary>Dados básicos do motor (opcional)</summary>
+<div class="grid">
+<label>Modelo do motor/compressor<input id="novo-motor" type="text" placeholder="Ex.: Bitzer 4TES-9Y"></label>
+<label>Potência (HP)<input id="novo-hp" type="number" min="0" step="0.1"></label>
+<label>Tensão<select id="novo-tensao"><option value="">Selecione</option><option>127 V monofásico</option><option>220 V monofásico</option><option>220 V trifásico</option><option>380 V trifásico</option><option>440 V trifásico</option></select></label>
+<label>Corrente nominal (A)<input id="novo-corrente" type="number" min="0" step="0.1"></label>
+<label>Potência elétrica (kW)<input id="novo-potencia" type="number" min="0" step="0.01"></label>
+<label>Gás refrigerante<input id="novo-gas" type="text" placeholder="Ex.: R404A"></label>
+<label>Setpoint de trabalho (°C)<input id="novo-setpoint" type="number" step="0.5" placeholder="Ex.: -18"></label>
+</div>
+</details>
+<p class="nota" id="cadastrarNota"></p>
+<div class="btns"><button id="btnCadastrarDevice" type="button">Salvar câmara</button><button id="btnLimparCadastro" type="button" class="ghost" style="width:100%;padding:14px">Limpar / nova câmara</button></div>
+<p class="muted" id="msgCadastrar" role="status"></p>
+<h3>Câmaras cadastradas <span class="muted" id="totalCadastradas"></span></h3>
+<input id="buscaCadastradas" type="search" placeholder="Buscar por câmara, cliente ou ID do sensor">
+<div class="lista-cadastradas" id="listaCadastradas"><p class="muted">Carregando…</p></div>
+</section>
 <nav class="bottom-nav" aria-label="Seções do monitoramento">
 <button type="button" data-aba="principal" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg>Principal</button>
 <button type="button" data-aba="historico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>Histórico</button>
 <button type="button" data-aba="cadastro"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>Cadastro</button>
+<button type="button" data-aba="cadastrar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Cadastrar</button>
 <button type="button" data-aba="energia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h5l-1 9 8-11h-5z"/></svg>Energia e IA</button>
 </nav>
 </section>
@@ -98,7 +138,7 @@ const firebaseConfig = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, onValue, query, limitToLast, update, get }
+import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, equalTo }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const erro = document.getElementById('erro');
@@ -119,10 +159,87 @@ document.getElementById('btnEntrar').onclick = async () => {
 };
 document.getElementById('btnSair').onclick = () => signOut(auth);
 
-onAuthStateChanged(auth, user => {
+// ============================================================
+// CONTROLE DE ACESSO
+// - Cliente: vê somente devices com ownerUid == uid logado
+//   (todas as câmaras do estabelecimento dele, nenhuma de outro).
+// - Administrador: vê todas as câmaras. É admin quem tiver
+//   e-mail em ADMIN_EMAILS OU users/<uid>/role == "admin".
+// O filtro abaixo é aplicado na tela E na consulta (cliente já
+// consulta só ownerUid == uid). A trava de verdade são as regras
+// do RTDB — ver README, seção "Controle de acesso".
+// ============================================================
+const ADMIN_EMAILS = ['giotocchio23@gmail.com'];
+let acessoAtual = null;
+let authSeq = 0;
+
+function ehEmailAdmin(email) {
+  return ADMIN_EMAILS.includes(String(email || '').trim().toLowerCase());
+}
+function filtrarDevices(devices, acesso) {
+  const entries = Object.entries(devices || {});
+  if (acesso && acesso.isAdmin) return entries;
+  if (!acesso || !acesso.uid) return [];
+  return entries.filter(([, d]) => d && typeof d === 'object' && d.ownerUid === acesso.uid);
+}
+async function determinarAcesso(user) {
+  const email = String(user.email || '').trim().toLowerCase();
+  if (ehEmailAdmin(email))
+    return {uid: user.uid, email, isAdmin: true, role: 'admin'};
+  let role = null;
+  try {
+    const snap = await get(ref(db, 'users/' + user.uid));
+    const dados = snap.val();
+    role = dados && typeof dados === 'object' ? dados.role : null;
+  } catch (e) {
+    // Sem permissão/registro em users/: trata como cliente comum.
+    console.warn('Não foi possível ler users/' + user.uid, e);
+  }
+  const isAdmin = role === 'admin';
+  return {uid: user.uid, email, isAdmin, role: isAdmin ? 'admin' : 'cliente'};
+}
+function mostrarSeloAcesso(acesso) {
+  const selo = document.getElementById('seloAcesso');
+  const info = document.getElementById('acessoInfo');
+  const titulo = document.getElementById('tituloCamaras');
+  if (!acesso) {
+    selo.hidden = true; selo.textContent = '';
+    info.textContent = ''; titulo.textContent = 'Suas câmaras';
+    return;
+  }
+  selo.hidden = false;
+  selo.textContent = acesso.isAdmin ? 'Administrador' : 'Cliente';
+  selo.classList.toggle('admin', acesso.isAdmin);
+  titulo.textContent = acesso.isAdmin ? 'Todas as câmaras' : 'Suas câmaras';
+  info.textContent = acesso.isAdmin
+    ? 'Acesso de administrador' + (acesso.email ? ' (' + acesso.email + ')' : '') + ': você vê as câmaras de todos os clientes.'
+    : 'Acesso de cliente' + (acesso.email ? ' (' + acesso.email + ')' : '') + ': você vê somente as câmaras do seu estabelecimento.';
+}
+
+onAuthStateChanged(auth, async user => {
+  const seq = ++authSeq;
   document.getElementById('login').hidden = !!user;
   document.getElementById('painel').hidden = !user;
-  if (user) ouvirDevices();
+  if (!user) {
+    acessoAtual = null;
+    mostrarSeloAcesso(null);
+    if (unsubDevices) { unsubDevices(); unsubDevices = null; }
+    ouvindoDevices = false;
+    if (unsubAlertas) { unsubAlertas(); unsubAlertas = null; }
+    ouvindoAlertas = false;
+    alertasCache = null; alertasErro = false;
+    devicesVisiveisCache = []; renderListaCadastradas();
+    return;
+  }
+  const selo = document.getElementById('seloAcesso');
+  selo.hidden = false; selo.textContent = 'Verificando acesso…';
+  selo.classList.remove('admin');
+  const acesso = await determinarAcesso(user);
+  if (seq !== authSeq) return; // trocou de conta durante a verificação
+  acessoAtual = acesso;
+  mostrarSeloAcesso(acesso);
+  configurarFormularioCadastro(acesso);
+  ouvirDevices(acesso);
 });
 
 function statusLeitura(d) {
@@ -143,6 +260,8 @@ let abaAtual = 'principal';
 function aplicarAba(aba) {
   abaAtual = aba;
   document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== aba; });
+  const boxDevices = document.getElementById('devices');
+  if (boxDevices) boxDevices.hidden = aba === 'cadastrar';
   document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
     const ativa = b.dataset.aba === aba;
     b.classList.toggle('on', ativa);
@@ -153,8 +272,174 @@ document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
   b.onclick = () => { aplicarAba(b.dataset.aba); window.scrollTo({top:0, behavior:'smooth'}); };
 });
 
+
+// ============================================================
+// CADASTRAR SENSOR / CÂMARA FRIA
+// Admin cadastra para qualquer cliente (informa ownerUid/e-mail).
+// Cliente cadastra as próprias: ownerUid é forçado para o uid
+// logado, sem campo editável — base do auto-cadastro futuro.
+// Cada câmara é um devices/<id>; várias câmaras do mesmo
+// estabelecimento compartilham o mesmo ownerUid.
+// ============================================================
+let editandoDeviceId = null;
+const campoNovo = id => document.getElementById('novo-' + id);
+function configurarFormularioCadastro(acesso) {
+  const admin = !!(acesso && acesso.isAdmin);
+  document.getElementById('campo-owner-uid').hidden = !admin;
+  document.getElementById('campo-owner-email').hidden = !admin;
+  document.getElementById('cadastrarInfo').textContent = admin
+    ? 'Administrador: cadastre câmaras para qualquer cliente. Informe o UID do cliente para ele enxergar a câmara ao entrar; só o e-mail deixa o vínculo pendente.'
+    : 'Cadastre as câmaras do seu estabelecimento. Elas ficam vinculadas automaticamente à sua conta e só você (e a RefrifastGo) enxerga.';
+  document.getElementById('cadastrarNota').textContent = admin
+    ? 'Para o cliente ver a câmara, o ownerUid precisa ser o UID dele no Firebase Authentication. Se informar só o e-mail, a câmara fica salva como pendente de vínculo.'
+    : 'Depois de salvar, instale/ligue o sensor com o ID gerado. A temperatura aparece na aba Principal quando o sensor enviar a primeira leitura.';
+  if (!admin && acesso) {
+    campoNovo('owner-uid').value = acesso.uid;
+    campoNovo('owner-email').value = acesso.email || '';
+  }
+}
+function gerarIdSensor(nome) {
+  const base = String(nome || 'camara').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,28) || 'camara';
+  return base + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+function limparFormularioCadastro() {
+  editandoDeviceId = null;
+  ['nome','cliente','id','tipo','min','max','motor','hp','tensao','corrente','potencia','gas','setpoint']
+    .forEach(c => { campoNovo(c).value = ''; });
+  campoNovo('id').disabled = false;
+  if (acessoAtual && acessoAtual.isAdmin) { campoNovo('owner-uid').value=''; campoNovo('owner-email').value=''; }
+  document.getElementById('btnCadastrarDevice').textContent = 'Salvar câmara';
+  document.getElementById('msgCadastrar').textContent = '';
+}
+function preencherFormularioCadastro(id, d) {
+  editandoDeviceId = id;
+  const cad = (d && d.cadastro) || {};
+  campoNovo('nome').value = d.name || '';
+  campoNovo('cliente').value = d.client || d.estabelecimento || '';
+  campoNovo('owner-email').value = d.ownerEmail || '';
+  campoNovo('owner-uid').value = d.ownerUid || '';
+  campoNovo('id').value = id; campoNovo('id').disabled = true;
+  campoNovo('tipo').value = d.tipo || '';
+  campoNovo('min').value = d.minTemp ?? ''; campoNovo('max').value = d.maxTemp ?? '';
+  campoNovo('motor').value = cad.motorModelo || ''; campoNovo('hp').value = cad.hp ?? '';
+  campoNovo('tensao').value = cad.tensao || ''; campoNovo('corrente').value = cad.correnteA ?? '';
+  campoNovo('potencia').value = cad.potenciaKw ?? ''; campoNovo('gas').value = cad.gas || '';
+  campoNovo('setpoint').value = cad.setpointC ?? '';
+  document.getElementById('btnCadastrarDevice').textContent = 'Salvar alterações';
+  document.getElementById('msgCadastrar').textContent = 'Editando ' + (d.name || id) + ' (' + id + ').';
+  aplicarAba('cadastrar'); window.scrollTo({top:0, behavior:'smooth'});
+}
+function renderListaCadastradas() {
+  const lista = document.getElementById('listaCadastradas');
+  if (!lista) return;
+  const busca = String(document.getElementById('buscaCadastradas').value || '').toLowerCase();
+  const itens = devicesVisiveisCache.filter(([id,d]) => !busca ||
+    [id, d && d.name, d && d.client, d && d.estabelecimento, d && d.ownerEmail].join(' ').toLowerCase().includes(busca));
+  document.getElementById('totalCadastradas').textContent =
+    devicesVisiveisCache.length ? '(' + devicesVisiveisCache.length + ')' : '';
+  if (!itens.length) {
+    lista.innerHTML = '<p class="muted">' + (devicesVisiveisCache.length
+      ? 'Nenhuma câmara encontrada nessa busca.'
+      : 'Nenhuma câmara cadastrada ainda. Use o formulário acima para cadastrar a primeira.') + '</p>';
+    return;
+  }
+  lista.innerHTML = '';
+  for (const [id, dBruto] of itens) {
+    const d = (dBruto && typeof dBruto === 'object') ? dBruto : {};
+    const [, status] = statusLeitura(d);
+    const item = document.createElement('div');
+    item.className = 'item-cadastrada';
+    item.innerHTML = `<div><b>${esc(d.name || id)}</b>
+      <span class="muted">${esc(d.client || d.estabelecimento || 'Sem cliente informado')} · ID: ${esc(id)}${d.ownerEmail ? ' · ' + esc(d.ownerEmail) : ''}${!d.ownerUid ? ' · <span class="alerta">pendente de vínculo (sem ownerUid)</span>' : ''}</span><br>
+      <span class="muted">${esc(status)}${d.minTemp != null && d.maxTemp != null ? ' · faixa ' + esc(d.minTemp) + '°C a ' + esc(d.maxTemp) + '°C' : ''}</span></div>
+      <div class="acoes"><button type="button" class="ghost" data-ver>Ver</button><button type="button" class="ghost" data-editar>Editar</button></div>`;
+    item.querySelector('[data-ver]').onclick = () => { aplicarAba('principal'); window.scrollTo({top:0, behavior:'smooth'}); };
+    item.querySelector('[data-editar]').onclick = () => preencherFormularioCadastro(id, d);
+    lista.appendChild(item);
+  }
+}
+document.getElementById('buscaCadastradas').addEventListener('input', renderListaCadastradas);
+document.getElementById('btnLimparCadastro').onclick = limparFormularioCadastro;
+document.getElementById('btnCadastrarDevice').onclick = async () => {
+  const msg = document.getElementById('msgCadastrar');
+  if (!acessoAtual) { msg.textContent = 'Entre na sua conta para cadastrar.'; return; }
+  const texto = c => campoNovo(c).value.trim();
+  const numero = c => { const v = parseFloat(texto(c).replace(',','.')); return isFinite(v) ? v : null; };
+  const nome = texto('nome');
+  if (!nome) { msg.textContent = 'Informe o nome da câmara.'; campoNovo('nome').focus(); return; }
+  const minTemp = numero('min'), maxTemp = numero('max');
+  if ((minTemp == null) !== (maxTemp == null) || (minTemp != null && minTemp >= maxTemp)) {
+    msg.textContent = 'Confira os limites: alerta abaixo deve ser menor que alerta acima.'; return;
+  }
+  let id = editandoDeviceId || texto('id').toLowerCase();
+  if (id && !/^[a-z0-9][a-z0-9_-]*$/.test(id)) {
+    msg.textContent = 'ID do sensor: use só letras minúsculas, números, hífen ou underline.'; return;
+  }
+  if (!id) id = gerarIdSensor(nome);
+  // Cliente: ownerUid sempre o próprio (auto-cadastro). Admin: o informado.
+  const ownerUid = acessoAtual.isAdmin ? (texto('owner-uid') || null) : acessoAtual.uid;
+  const ownerEmail = acessoAtual.isAdmin ? (texto('owner-email').toLowerCase() || null) : (acessoAtual.email || null);
+  if (ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) {
+    msg.textContent = 'Confira o e-mail do cliente.'; return;
+  }
+  const cadastroMotor = {
+    motorModelo: texto('motor') || null, hp: numero('hp'), tensao: texto('tensao') || null,
+    correnteA: numero('corrente'), potenciaKw: numero('potencia'), gas: texto('gas') || null,
+    setpointC: numero('setpoint')
+  };
+  const dados = {
+    name: nome,
+    client: texto('cliente') || null,
+    estabelecimento: texto('cliente') || null,
+    tipo: texto('tipo') || null,
+    ownerUid, ownerEmail,
+    minTemp, maxTemp,
+    cadastro: cadastroMotor,
+    updatedAt: Date.now()
+  };
+  const btn = document.getElementById('btnCadastrarDevice');
+  btn.disabled = true; msg.textContent = 'Salvando no Firebase…';
+  try {
+    if (editandoDeviceId) {
+      const atual = devicesVisiveisCache.find(([x]) => x === id);
+      const cadAtual = (atual && atual[1] && atual[1].cadastro) || {};
+      await update(ref(db, 'devices/' + id), {...dados, cadastro: {...cadAtual, ...cadastroMotor}});
+      msg.textContent = 'Câmara atualizada: ' + nome + ' (' + id + ').';
+    } else {
+      const existente = await get(ref(db, 'devices/' + id));
+      if (existente.exists()) {
+        msg.textContent = 'Já existe um sensor com o ID ' + id + '. Use outro ID ou edite o existente na lista.';
+        return;
+      }
+      await set(ref(db, 'devices/' + id), {...dados, currentTemp: null, lastUpdated: null, createdAt: Date.now(), createdBy: acessoAtual.uid});
+      // Admin vinculando cliente: cria users/<uid> se ainda não existir
+      // (nunca sobrescreve role existente).
+      if (acessoAtual.isAdmin && ownerUid) {
+        try {
+          const u = await get(ref(db, 'users/' + ownerUid));
+          if (!u.exists()) await set(ref(db, 'users/' + ownerUid), {
+            nome: texto('cliente') || null, email: ownerEmail,
+            estabelecimento: texto('cliente') || null, role: 'cliente', createdAt: Date.now()
+          });
+        } catch (e) { console.warn('Não foi possível criar users/' + ownerUid, e); }
+      }
+      msg.textContent = 'Câmara cadastrada: ' + nome + ' · ID do sensor: ' + id +
+        (ownerUid ? '. Já aparece para o cliente ao entrar.' : '. Pendente: informe o UID do cliente para ele enxergar.');
+      limparFormularioCadastro();
+      document.getElementById('msgCadastrar').textContent = msg.textContent;
+    }
+  } catch (e) {
+    console.error('Erro ao cadastrar device:', e);
+    msg.textContent = 'Não foi possível salvar. Confira a conexão e as regras do banco (cliente só grava câmara com o próprio ownerUid).';
+  } finally { btn.disabled = false; }
+};
+
+let devicesVisiveisCache=[];
 let ouvindoDevices=false;
-function ouvirDevices() {
+let unsubDevices=null;
+function ouvirDevices(acesso = acessoAtual) {
+  if (!acesso) return;
   const boxInicial=document.getElementById('devices');
   if(boxInicial) boxInicial.innerHTML='<div class="card" role="status">Carregando câmaras do Firebase…</div>';
   if(ouvindoDevices) return;
@@ -163,13 +448,23 @@ function ouvirDevices() {
     const b=document.getElementById('devices');
     if(b && b.textContent.includes('Carregando câmaras')) b.innerHTML='<div class="card" role="alert">Ainda sem resposta do Firebase. Confira a conexão e recarregue a página. Se continuar, verifique as regras do Realtime Database.</div>';
   },15000);
-  onValue(ref(db, 'devices'), snap => {
+  // Cliente já consulta só as próprias câmaras; admin consulta todas.
+  // filtrarDevices reaplica o filtro na tela (defesa em profundidade).
+  const fonteDevices = acesso.isAdmin
+    ? ref(db, 'devices')
+    : query(ref(db, 'devices'), orderByChild('ownerUid'), equalTo(acesso.uid));
+  unsubDevices = onValue(fonteDevices, snap => {
     clearTimeout(timeout);
     const box = document.getElementById('devices');
     box.innerHTML = '';
     const devices = snap.val() || {};
-    if (!Object.keys(devices).length) box.innerHTML = '<div class="card">Nenhum monitor cadastrado.</div>';
-    for (const [id, dBruto] of Object.entries(devices)) {
+    const visiveis = filtrarDevices(devices, acesso);
+    devicesVisiveisCache = visiveis;
+    renderListaCadastradas();
+    if (!visiveis.length) box.innerHTML = acesso.isAdmin
+      ? '<div class="card">Nenhum monitor cadastrado.</div>'
+      : '<div class="card">Nenhuma câmara vinculada à sua conta ainda. Fale com a RefrifastGo para vincular o seu estabelecimento.</div>';
+    for (const [id, dBruto] of visiveis) {
       const d = (dBruto && typeof dBruto==='object') ? dBruto : {};
       const [cls, txt] = statusLeitura(d);
       const el = document.createElement('div');
@@ -309,7 +604,7 @@ function ouvirDevices() {
     }
     aplicarAba(abaAtual);
     ouvirAlertas(); renderAlertas();
-  }, e => { clearTimeout(timeout); ouvindoDevices=false;
+  }, e => { clearTimeout(timeout); ouvindoDevices=false; unsubDevices=null;
     console.error('Erro ao ler devices:', e);
     document.getElementById('devices').innerHTML =
     '<div class="card" role="alert"><strong>Erro ao carregar as câmaras.</strong><br>Sem permissão de leitura ou falha de conexão com o Firebase. Confira as regras do Realtime Database e recarregue a página.<br><span class="muted">'+esc(e && e.message ? e.message : e)+'</span></div>'; });
@@ -320,10 +615,20 @@ function ouvirDevices() {
 // ============================================================
 // ÚLTIMOS ALERTAS (nó alerts do Firebase)
 // Aceita alerts/{id:{...}} e alerts/{deviceId}/{id:{...}}.
-// Se os registros tiverem campo de device, filtra por câmara;
-// se nenhum tiver, mostra todos em cada câmara.
+// Filtra por câmara (deviceId/campo equivalente ou chave pai).
+// Alerta sem identificação só aparece para o administrador.
 // ============================================================
-let alertasCache = null, alertasErro = false, ouvindoAlertas = false;
+let alertasCache = null, alertasErro = false, ouvindoAlertas = false, unsubAlertas = null;
+function selecionarAlertas(alertas, deviceId, isAdmin) {
+  const lista = alertas || [];
+  const doDevice = lista.filter(a => a.deviceRef === deviceId || a.pai === deviceId);
+  if (doDevice.length) return doDevice.slice(0, 10);
+  // Alerta sem identificação de câmara: só o administrador vê
+  // (legado). Cliente nunca recebe alerta de outra câmara.
+  const identificados = lista.filter(a => a.deviceRef);
+  if (!isAdmin || identificados.length) return [];
+  return lista.slice(0, 10);
+}
 
 function campoAlerta(a, nomes) {
   for (const n of nomes) if (a && a[n] != null && a[n] !== '') return a[n];
@@ -371,7 +676,7 @@ function normalizarAlerta(a) {
 function ouvirAlertas() {
   if (ouvindoAlertas) return;
   ouvindoAlertas = true;
-  onValue(query(ref(db, 'alerts'), limitToLast(200)), snap => {
+  unsubAlertas = onValue(query(ref(db, 'alerts'), limitToLast(200)), snap => {
     alertasErro = false;
     alertasCache = achatarAlertas(snap.val()).map(normalizarAlerta)
       .sort((a, b) => (b.ts || 0) - (a.ts || 0));
@@ -383,11 +688,7 @@ function renderAlertas() {
     const id = box.getAttribute('data-alertas-device');
     if (alertasCache === null) { box.innerHTML = '<p class="muted">Carregando alertas…</p>'; return; }
     if (alertasErro) { box.innerHTML = '<p class="muted">Sem permissão para ler os alertas. Confira as regras do banco.</p>'; return; }
-    const doDevice = alertasCache.filter(a => a.deviceRef === id || a.pai === id);
-    const identificados = alertasCache.filter(a => a.deviceRef);
-    const lista = (doDevice.length ? doDevice
-      : identificados.length ? []
-      : alertasCache).slice(0, 10);
+    const lista = selecionarAlertas(alertasCache, id, !!(acessoAtual && acessoAtual.isAdmin));
     if (!lista.length) { box.innerHTML = '<p class="muted">Nenhum alerta registrado para esta câmara.</p>'; return; }
     box.innerHTML = lista.map(a => `
       <div class="alert-item ${a.resolvido ? 'resolvido' : ''}">
