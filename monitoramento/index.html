@@ -1172,5 +1172,101 @@ async function gerarPDF(id,dev,dias){
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', {updateViaCache:'none'}).catch(() => {});
 </script>
+<script>
+// Alerta no app: quando algum dispositivo está com status "alerta" (fora da faixa,
+// pill .pill.alerta renderizado pela lista), mostra banner vermelho piscando no topo,
+// toca beep via WebAudio a cada 30s e envia Notification (se permitida).
+// O som só toca após o usuário clicar em "Ativar alertas" (política de autoplay do navegador).
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#bannerAlerta{position:sticky;top:0;z-index:9999;background:#c0392b;color:#fff;font-weight:800;text-align:center;padding:14px 16px;margin:0 0 16px;border-radius:0 0 12px 12px;box-shadow:0 4px 16px rgba(192,57,43,.45);animation:piscarAlerta 1s steps(2,start) infinite}@keyframes piscarAlerta{50%{background:#ff3b30;opacity:.55}}#bannerAlerta[hidden]{display:none}';
+  document.head.appendChild(st);
+
+  var banner=document.createElement('div');
+  banner.id='bannerAlerta';
+  banner.setAttribute('role','alert');
+  banner.hidden=true;
+  banner.textContent='⚠️ ALERTA: temperatura fora da faixa!';
+  var wrap=document.querySelector('.wrap');
+  if(wrap) wrap.prepend(banner); else document.body.prepend(banner);
+
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='ghost'; btn.id='btnAlertas';
+  btn.textContent='Ativar alertas';
+  var sair=document.getElementById('btnSair');
+  if(sair&&sair.parentNode) sair.parentNode.insertBefore(btn,sair);
+  else if(wrap) wrap.appendChild(btn);
+
+  var ctx=null, ativado=false, emAlerta=false, timer=null;
+
+  function beep(){
+    if(!ativado) return;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=880;
+      g.gain.setValueAtTime(.25,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.6);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime+.65);
+    }catch(e){}
+  }
+
+  function notificar(qtd){
+    if('Notification' in window && Notification.permission==='granted'){
+      try{
+        new Notification('⚠️ Refrifast: fora da faixa',{
+          body:qtd>1 ? qtd+' câmaras fora da faixa de temperatura.' : 'Uma câmara está fora da faixa de temperatura.',
+          tag:'refrifast-alerta'
+        });
+      }catch(e){}
+    }
+  }
+
+  function disparar(qtd){ beep(); notificar(qtd); }
+  function qtdAlerta(){ return document.querySelectorAll('.pill.alerta').length; }
+
+  function verificar(){
+    var qtd=qtdAlerta(), agora=qtd>0;
+    if(banner.hidden===agora) banner.hidden=!agora;
+    if(agora){
+      var txt='⚠️ ALERTA: '+(qtd>1 ? qtd+' câmaras fora da faixa de temperatura!' : 'temperatura fora da faixa!');
+      if(banner.textContent!==txt) banner.textContent=txt;
+    }
+    if(agora&&!emAlerta){
+      emAlerta=true;
+      disparar(qtd);
+      clearInterval(timer);
+      timer=setInterval(function(){ disparar(qtdAlerta()||qtd); },30000);
+    }else if(!agora&&emAlerta){
+      emAlerta=false;
+      clearInterval(timer); timer=null;
+    }
+  }
+
+  btn.addEventListener('click',function(){
+    ativado=true;
+    beep(); // desbloqueia o AudioContext neste gesto e confirma o som
+    function concluir(perm){
+      btn.textContent=perm==='granted' ? 'Alertas ativados ✓'
+        : perm==='denied' ? 'Alertas sonoros ativados (notificações negadas)'
+        : 'Alertas sonoros ativados';
+      if(emAlerta) disparar(qtdAlerta());
+    }
+    if('Notification' in window){
+      try{
+        var p=Notification.requestPermission();
+        if(p&&p.then) p.then(concluir).catch(function(){ concluir(Notification.permission); });
+        else concluir(Notification.permission);
+      }catch(e){ concluir(Notification.permission); }
+    }else concluir('unsupported');
+  });
+
+  verificar();
+  setInterval(verificar,2000);
+  new MutationObserver(verificar).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
