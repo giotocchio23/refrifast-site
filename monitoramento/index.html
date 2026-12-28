@@ -244,11 +244,11 @@ onAuthStateChanged(auth, async user => {
 });
 
 function statusLeitura(d) {
+  if (d.currentTemp != null && (d.currentTemp < d.minTemp || d.currentTemp > d.maxTemp))
+    return ['alerta', '⚠ Fora da faixa (' + d.minTemp + '°C a ' + d.maxTemp + '°C)'];
   if (!d.lastUpdated) return ['offline', 'Sem leitura registrada'];
   const idadeMin = (Date.now() - d.lastUpdated) / 60000;
   if (idadeMin > 30) return ['offline', 'Offline — última leitura ' + new Date(d.lastUpdated).toLocaleString('pt-BR')];
-  if (d.currentTemp != null && (d.currentTemp < d.minTemp || d.currentTemp > d.maxTemp))
-    return ['alerta', '⚠ Fora da faixa (' + d.minTemp + '°C a ' + d.maxTemp + '°C)'];
   return ['ok', 'Online, dentro da faixa'];
 }
 
