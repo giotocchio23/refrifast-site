@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RefrifastGo Monitoramento</title>
+<meta name="theme-color" content="#001A4D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="urso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#003087,#001A4D);color:#fff;min-height:100vh}
+.wrap{max-width:720px;margin:auto;padding:20px}
+header{text-align:center;padding:16px 0}header img{width:84px}h1{margin:8px 0 2px;font-size:24px}.sub{color:#41B6E6;font-style:italic}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(65,182,230,.45);border-radius:14px;padding:18px;margin:14px 0}
+input{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #41B6E6;background:#001A4D;color:#fff;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#41B6E6;color:#001A4D;font-weight:700;font-size:16px;cursor:pointer}
+button.ghost{background:transparent;color:#41B6E6;border:1px solid #41B6E6;width:auto;padding:8px 14px}
+.temp{font-size:44px;font-weight:800}.ok{color:#41B6E6}.alerta{color:#ffb020}.offline{color:#ff6b6b}
+.muted{opacity:.75;font-size:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+canvas{width:100%;height:120px;background:rgba(0,0,0,.25);border-radius:9px}
+#erro{color:#ffb020;min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="urso.png" alt="RefrifastGo"><h1>RefrifastGo Monitoramento</h1><div class="sub">Sua urgência, é nossa prioridade.</div></header>
+
+<section id="login" class="card">
+<h2>Entrar</h2>
+<input id="email" type="email" placeholder="E-mail" autocomplete="username">
+<input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
+<p id="erro"></p>
+<button id="btnEntrar">Entrar</button>
+<p class="muted">Acesso do cliente ao monitoramento da câmara fria.</p>
+</section>
+
+<section id="painel" hidden>
+<div class="row"><h2>Suas câmaras</h2><button class="ghost" id="btnSair">Sair</button></div>
+<div id="devices"></div>
+</section>
+</div>
+
+<script type="module">
+// ============================================================
+// CONFIG FIREBASE — EDITAR AQUI
+// Pegue em: console.firebase.google.com → projeto refrifastgo
+// → Configurações do projeto → Seus apps → app Web (paniel-web)
+// → Configuração do SDK. Cole a apiKey real abaixo.
+// A apiKey do Firebase NÃO é segredo, mas não inventamos uma.
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDjwnOHvLDI1R-x28wnwMweiMNfl9celwY",
+  authDomain: "refrifastgo.firebaseapp.com",
+  databaseURL: "https://refrifastgo-default-rtdb.firebaseio.com",
+  projectId: "refrifastgo"
+};
+// ============================================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, onValue, query, limitToLast }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const erro = document.getElementById('erro');
+if (firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
+  erro.textContent = 'Protótipo: falta colar a apiKey do app Web no topo do index.html (ver README).';
+}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+document.getElementById('btnEntrar').onclick = async () => {
+  erro.textContent = '';
+  try {
+    await signInWithEmailAndPassword(auth,
+      document.getElementById('email').value.trim(),
+      document.getElementById('senha').value);
+  } catch (e) { erro.textContent = 'Não foi possível entrar. Confira e-mail e senha.'; }
+};
+document.getElementById('btnSair').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  document.getElementById('login').hidden = !!user;
+  document.getElementById('painel').hidden = !user;
+  if (user) ouvirDevices();
+});
+
+function statusLeitura(d) {
+  if (!d.lastUpdated) return ['offline', 'Sem leitura registrada'];
+  const idadeMin = (Date.now() - d.lastUpdated) / 60000;
+  if (idadeMin > 30) return ['offline', 'Offline — última leitura ' + new Date(d.lastUpdated).toLocaleString('pt-BR')];
+  if (d.currentTemp != null && (d.currentTemp < d.minTemp || d.currentTemp > d.maxTemp))
+    return ['alerta', '⚠ Fora da faixa (' + d.minTemp + '°C a ' + d.maxTemp + '°C)'];
+  return ['ok', 'Online, dentro da faixa'];
+}
+
+function ouvirDevices() {
+  onValue(ref(db, 'devices'), snap => {
+    const box = document.getElementById('devices');
+    box.innerHTML = '';
+    const devices = snap.val() || {};
+    if (!Object.keys(devices).length) box.innerHTML = '<div class="card">Nenhum monitor cadastrado.</div>';
+    for (const [id, d] of Object.entries(devices)) {
+      const [cls, txt] = statusLeitura(d);
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = `<div class="row"><strong>${d.name || id}</strong><span class="${cls}">${txt}</span></div>
+        <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(1) + ' °C' : '—'}</div>
+        <div class="muted">Limites: ${d.minTemp ?? '—'}°C a ${d.maxTemp ?? '—'}°C
+        ${d.humidity != null ? ' · Umidade ' + d.humidity + '%' : ''}
+        ${d.lastUpdated ? ' · Atualizado ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : ''}</div>
+        <canvas id="hist-${id}" width="640" height="120"></canvas>
+        <div class="muted">Histórico recente</div>`;
+      box.appendChild(el);
+      desenharHistorico(id);
+    }
+  }, e => { document.getElementById('devices').innerHTML =
+    '<div class="card">Sem permissão de leitura. Confira as regras do Realtime Database.</div>'; });
+}
+
+function desenharHistorico(id) {
+  onValue(query(ref(db, 'temp_history/' + id), limitToLast(120)), snap => {
+    const cv = document.getElementById('hist-' + id);
+    if (!cv) return;
+    const vals = Object.values(snap.val() || {})
+      .map(v => typeof v === 'number' ? v : v?.temp).filter(v => typeof v === 'number');
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (vals.length < 2) { ctx.fillStyle = '#fff'; ctx.fillText('Sem histórico', 10, 20); return; }
+    const min = Math.min(...vals), max = Math.max(...vals), rg = (max - min) || 1;
+    ctx.strokeStyle = '#41B6E6'; ctx.lineWidth = 2; ctx.beginPath();
+    vals.forEach((v, i) => {
+      const x = i / (vals.length - 1) * (cv.width - 20) + 10;
+      const y = cv.height - 12 - (v - min) / rg * (cv.height - 24);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '13px Arial';
+    ctx.fillText(max.toFixed(1) + '°C', 10, 16);
+    ctx.fillText(min.toFixed(1) + '°C', 10, cv.height - 6);
+  });
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
