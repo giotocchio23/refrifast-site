@@ -12,7 +12,7 @@
 .wrap{max-width:720px;margin:auto;padding:20px}
 header{text-align:center;padding:16px 0}header img{width:84px}h1{margin:8px 0 2px;font-size:24px}.sub{color:#41B6E6;font-style:italic}
 .card{background:rgba(255,255,255,.08);border:1px solid rgba(65,182,230,.45);border-radius:14px;padding:18px;margin:14px 0}
-input{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #41B6E6;background:#020c1f;color:#fff;font-size:16px}
+input,select{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #41B6E6;background:#020c1f;color:#fff;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:9px;background:#41B6E6;color:#020c1f;font-weight:700;font-size:16px;cursor:pointer}
 button.ghost{background:transparent;color:#41B6E6;border:1px solid #41B6E6;width:auto;padding:8px 14px}
 .temp{font-size:44px;font-weight:800}.ok{color:#41B6E6}.alerta{color:#ffb020}.offline{color:#ff6b6b}
@@ -22,6 +22,10 @@ canvas{width:100%;height:120px;background:rgba(0,0,0,.25);border-radius:9px}
 .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{width:auto;padding:9px 14px;background:transparent;color:#41B6E6;border:1px solid #41B6E6}.tabs button.on{background:#41B6E6;color:#020c1f}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:14px;color:#41B6E6}
 canvas.dia{height:190px}.periodos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.periodo{background:rgba(2,12,31,.55);border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.periodo b{color:#41B6E6}.legenda{font-size:13px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+details{margin:14px 0}summary{cursor:pointer;color:#41B6E6;font-weight:700;font-size:18px;padding:8px 0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 label{font-size:14px;color:#41B6E6}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.kpi{background:rgba(2,12,31,.55);border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#41B6E6;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
+canvas.custo{height:170px}.ia{background:linear-gradient(160deg,rgba(11,79,216,.55),rgba(2,12,31,.75));border:1px solid #41B6E6;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#41B6E6}.rec{background:rgba(2,12,31,.55);border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
+@media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -99,6 +103,10 @@ function statusLeitura(d) {
   return ['ok', 'Online, dentro da faixa'];
 }
 
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cadVal = (d,campo,padrao='') => (d.cadastro && d.cadastro[campo] != null && d.cadastro[campo] !== '') ? d.cadastro[campo] : (d[campo] ?? padrao);
+const fmtBRL = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
 function ouvirDevices() {
   onValue(ref(db, 'devices'), snap => {
     const box = document.getElementById('devices');
@@ -109,7 +117,7 @@ function ouvirDevices() {
       const [cls, txt] = statusLeitura(d);
       const el = document.createElement('div');
       el.className = 'card';
-      el.innerHTML = `<div class="row"><strong>${d.name || id}</strong><span class="${cls}">${txt}</span></div>
+      el.innerHTML = `<div class="row"><strong>${esc(d.name || id)}</strong><span class="${cls}">${txt}</span></div>
         <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(1) + ' °C' : '—'}</div>
         <div class="muted">${d.humidity != null ? 'Umidade ' + d.humidity + '% · ' : ''}
         ${d.lastUpdated ? 'Atualizado ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : ''}</div>
@@ -120,6 +128,42 @@ function ouvirDevices() {
         <h3>Análise por parte do dia</h3>
         <div class="periodos" id="periodos-${id}"></div>
         <p class="muted" id="insight-${id}"></p>
+        <details ${cadVal(d,'potenciaKw')||cadVal(d,'hp')||cadVal(d,'correnteA')?'':'open'}>
+          <summary>Cadastro da câmara e do motor</summary>
+          <p class="nota">Dados da placa do equipamento e da câmara. São usados para estimar consumo e gerar recomendações de economia. Ficam salvos no Firebase, em <b>devices/${esc(id)}/cadastro</b>.</p>
+          <div class="grid">
+            <label>Modelo do motor/compressor<input id="cad-motorModelo-${id}" type="text" placeholder="Ex.: Bitzer 4TES-9Y" value="${esc(cadVal(d,'motorModelo'))}"></label>
+            <label>Potência do motor (HP)<input id="cad-hp-${id}" type="number" min="0" step="0.1" placeholder="Ex.: 7,5" value="${esc(cadVal(d,'hp'))}"></label>
+            <label>Tensão<select id="cad-tensao-${id}">
+              <option value="">Selecione</option>
+              ${['127 V monofásico','220 V monofásico','220 V trifásico','380 V trifásico','440 V trifásico'].map(v=>`<option ${cadVal(d,'tensao')===v?'selected':''}>${v}</option>`).join('')}
+            </select></label>
+            <label>Corrente nominal (A)<input id="cad-correnteA-${id}" type="number" min="0" step="0.1" placeholder="Da placa do motor" value="${esc(cadVal(d,'correnteA'))}"></label>
+            <label>Potência elétrica total (kW)<input id="cad-potenciaKw-${id}" type="number" min="0" step="0.01" placeholder="Se souber; senão calculamos" value="${esc(cadVal(d,'potenciaKw'))}"></label>
+            <label>Gás refrigerante<input id="cad-gas-${id}" type="text" placeholder="Ex.: R404A, R22, R134a" value="${esc(cadVal(d,'gas'))}"></label>
+            <label>Evaporador (modelo/capacidade)<input id="cad-evaporador-${id}" type="text" placeholder="Ex.: Elgin FBA4160" value="${esc(cadVal(d,'evaporador'))}"></label>
+            <label>Isolamento (tipo e espessura)<input id="cad-isolamento-${id}" type="text" placeholder="Ex.: PU 100 mm / EPS 150 mm" value="${esc(cadVal(d,'isolamento'))}"></label>
+          </div>
+          <p class="muted">Dimensões internas da câmara (metros)</p>
+          <div class="grid3">
+            <label>Largura<input id="cad-larguraM-${id}" type="number" min="0" step="0.1" value="${esc(cadVal(d,'larguraM'))}"></label>
+            <label>Comprimento<input id="cad-comprimentoM-${id}" type="number" min="0" step="0.1" value="${esc(cadVal(d,'comprimentoM'))}"></label>
+            <label>Altura<input id="cad-alturaM-${id}" type="number" min="0" step="0.1" value="${esc(cadVal(d,'alturaM'))}"></label>
+          </div>
+          <div class="grid">
+            <label>Setpoint de trabalho (°C)<input id="cad-setpointC-${id}" type="number" step="0.5" placeholder="Ex.: -18" value="${esc(cadVal(d,'setpointC'))}"></label>
+            <label>Degelos programados por dia<input id="cad-degelosDia-${id}" type="number" min="0" max="24" step="1" value="${esc(cadVal(d,'degelosDia'))}"></label>
+            <label>Tarifa de energia (R$/kWh)<input id="cad-tarifaKwh-${id}" type="number" min="0" step="0.01" value="${esc(cadVal(d,'tarifaKwh',1.23))}"></label>
+            <label>Ciclo ligado manual (%) — opcional<input id="cad-cicloManualPct-${id}" type="number" min="0" max="100" step="1" placeholder="Só se já mediu" value="${esc(cadVal(d,'cicloManualPct'))}"></label>
+          </div>
+          <p class="nota">Tarifa padrão: R$ 1,23/kWh (Equatorial Goiás, com impostos, referência 2026). Confira na fatura e ajuste — bandeira, impostos e classe tarifária mudam o valor.</p>
+          <button id="salvar-cadastro-${id}">Salvar cadastro</button><p class="muted" id="msg-cadastro-${id}"></p>
+        </details>
+        <h3>Consumo e custo estimados</h3>
+        <div id="consumo-${id}"><p class="muted">Calculando a partir do ciclo de temperatura…</p></div>
+        <canvas class="custo" id="custo-${id}" width="640" height="170"></canvas>
+        <div class="legenda muted">Custo estimado por parte do dia (projeção de um dia típico)</div>
+        <div class="ia" id="ia-${id}"><h3>IA de melhorias RefrifastGo</h3><p class="muted">Analisando temperatura, degelos, movimento e consumo…</p></div>
         <h3>Temperaturas de alerta</h3>
         <div class="grid">
           <label>Alerta abaixo de (°C)<input id="min-${id}" type="number" step="0.5" value="${d.minTemp ?? ''}"></label>
@@ -143,6 +187,27 @@ function ouvirDevices() {
         try{ await update(ref(db,'devices/'+id),{minTemp,maxTemp}); msg.textContent='Alertas salvos: abaixo de '+minTemp+'°C e acima de '+maxTemp+'°C.'; }
         catch(e){ msg.textContent='Sem permissão para salvar. Confira as regras do banco.'; }
       };
+      el.querySelector('#salvar-cadastro-'+CSS.escape(id)).onclick = async () => {
+        const msg = el.querySelector('#msg-cadastro-'+CSS.escape(id));
+        const txt = campo => el.querySelector('#cad-'+campo+'-'+CSS.escape(id)).value.trim();
+        const numero = campo => { const v=parseFloat(txt(campo).replace(',','.')); return isFinite(v)?v:null; };
+        const cadastro = {
+          motorModelo: txt('motorModelo') || null, hp: numero('hp'), tensao: txt('tensao') || null,
+          correnteA: numero('correnteA'), potenciaKw: numero('potenciaKw'), gas: txt('gas') || null,
+          evaporador: txt('evaporador') || null, isolamento: txt('isolamento') || null,
+          larguraM: numero('larguraM'), comprimentoM: numero('comprimentoM'), alturaM: numero('alturaM'),
+          setpointC: numero('setpointC'), degelosDia: numero('degelosDia'),
+          tarifaKwh: numero('tarifaKwh') ?? 1.23, cicloManualPct: numero('cicloManualPct')
+        };
+        if (cadastro.tarifaKwh <= 0) { msg.textContent='A tarifa deve ser maior que zero.'; return; }
+        if (cadastro.degelosDia != null && (cadastro.degelosDia < 0 || cadastro.degelosDia > 24)) { msg.textContent='Degelos por dia deve ficar entre 0 e 24.'; return; }
+        if (cadastro.cicloManualPct != null && (cadastro.cicloManualPct < 0 || cadastro.cicloManualPct > 100)) { msg.textContent='Ciclo manual deve ficar entre 0% e 100%.'; return; }
+        try {
+          await update(ref(db,'devices/'+id), {cadastro});
+          msg.textContent='Cadastro salvo. Recalculando consumo e recomendações…';
+          atualizarConsumoIA(id, {...d, cadastro});
+        } catch(e) { msg.textContent='Sem permissão para salvar o cadastro. Confira as regras do banco.'; }
+      };
       let dias = 7;
       const tabs = el.querySelector('#tabs-'+CSS.escape(id));
       tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{dias=+b.dataset.dias;
@@ -151,7 +216,7 @@ function ouvirDevices() {
       el.querySelector('#wa-'+CSS.escape(id)).onclick=async()=>{ await gerarPDF(id,d,dias);
         const t=encodeURIComponent('Olá! Segue o histórico de temperatura da câmara '+(d.name||id)+' (RefrifastGo). Baixei o PDF aqui, anexo na conversa.');
         window.open('https://wa.me/?text='+t,'_blank'); };
-      desenharHistorico(id,dias,d); desenharDia(id,d);
+      desenharHistorico(id,dias,d); desenharDia(id,d); atualizarConsumoIA(id,d);
     }
   }, e => { document.getElementById('devices').innerHTML =
     '<div class="card">Sem permissão de leitura. Confira as regras do Realtime Database.</div>'; });
@@ -159,6 +224,7 @@ function ouvirDevices() {
 
 
 const cacheHist = {};
+const ouvintesConsumo = {};
 function entradas(snapVal){
   // aceita: numero puro (antigo, sem timestamp), {temp,ts|timestamp|time}, chave=timestamp
   return Object.entries(snapVal||{}).map(([k,v])=>{
@@ -279,6 +345,229 @@ function desenharDia(id,dev={}){
       (degelos.length?'Degelo provável detectado por subida rápida — confirme com o horário programado do equipamento.':'Nenhum degelo provável detectado neste dia.');
   });
 }
+// ============================================================
+// CADASTRO, CONSUMO ESTIMADO E IA DE MELHORIAS (por regras)
+// Estimativa transparente: potência (informada ou derivada da
+// placa) x ciclo ligado inferido das descidas/subidas de
+// temperatura. Não é medição elétrica — medidor de energia
+// no quadro é a forma de confirmar.
+// ============================================================
+function dadosCadastro(d){
+  const n=campo=>{const v=Number(cadVal(d,campo));return isFinite(v)&&cadVal(d,campo)!==''?v:null;};
+  return {
+    motorModelo:cadVal(d,'motorModelo'), hp:n('hp'), tensao:cadVal(d,'tensao'),
+    correnteA:n('correnteA'), potenciaKw:n('potenciaKw'), gas:cadVal(d,'gas'),
+    evaporador:cadVal(d,'evaporador'), isolamento:cadVal(d,'isolamento'),
+    larguraM:n('larguraM'), comprimentoM:n('comprimentoM'), alturaM:n('alturaM'),
+    setpointC:n('setpointC'), degelosDia:n('degelosDia'),
+    tarifaKwh:n('tarifaKwh') ?? 1.23, cicloManualPct:n('cicloManualPct')
+  };
+}
+function potenciaMotor(cad){
+  if(cad.potenciaKw>0) return {kw:cad.potenciaKw, fonte:'potência elétrica informada no cadastro'};
+  const volts=parseFloat(String(cad.tensao||'').replace(',','.'));
+  if(cad.correnteA>0 && volts>0){
+    const trifasico=/trif/i.test(cad.tensao||'') || volts>=380;
+    // FP 0,85 assumido; corrente de placa é nominal, uso real varia com carga/pressões
+    return {kw:(trifasico?Math.sqrt(3):1)*volts*cad.correnteA*0.85/1000,
+      fonte:'estimada da placa: '+volts+' V × '+cad.correnteA+' A'+(trifasico?' trifásico':'')+', fator de potência 0,85 assumido'};
+  }
+  if(cad.hp>0) return {kw:cad.hp*0.746*1.15,
+    fonte:'estimada de '+cad.hp+' HP (1 HP = 0,746 kW, +15% de perdas do motor)'};
+  return {kw:null, fonte:'preencha potência (kW), corrente + tensão, ou HP no cadastro'};
+}
+function analisarCiclo(ents,cad,dev){
+  const comData=ents.filter(e=>e.ts).sort((a,b)=>a.ts-b.ts);
+  const setpoint=cad.setpointC ?? ((dev.minTemp!=null&&dev.maxTemp!=null)?(Number(dev.minTemp)+Number(dev.maxTemp))/2:null);
+  const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]]
+    .map(([nome,h1,h2])=>({nome,h1,h2,obsMin:0,onMin:0,subida:0,temps:[],max:null}));
+  let obsMin=0,onMin=0,lista=[];
+  if(comData.length>=2){
+    const fim=comData[comData.length-1].ts, corte=fim-7*864e5;
+    lista=comData.filter(e=>e.ts>=corte);
+    for(let i=1;i<lista.length;i++){
+      const a=lista[i-1], b=lista[i], dtMin=(b.ts-a.ts)/60000;
+      if(!(dtMin>0&&dtMin<=60)) continue;
+      const taxa=(b.temp-a.temp)/(dtMin/60); // °C/h
+      let fracaoLigado;
+      if(b.defrost || taxa>1.5) fracaoLigado=0;            // degelo: compressor parado
+      else if(taxa<-0.1) fracaoLigado=1;                    // descendo: resfriando
+      else if(taxa>0.1) fracaoLigado=0;                     // subindo: parado/porta/carga
+      else fracaoLigado=(setpoint!=null && b.temp>setpoint+0.5)?0.7:0.3; // estável
+      obsMin+=dtMin; onMin+=dtMin*fracaoLigado;
+      const h=new Date(a.ts).getHours();
+      const p=partes.find(x=>h>=x.h1&&h<x.h2);
+      if(p){p.obsMin+=dtMin;p.onMin+=dtMin*fracaoLigado;
+        if(b.temp>a.temp)p.subida+=b.temp-a.temp;}
+    }
+    lista.forEach(e=>{const h=new Date(e.ts).getHours();
+      const p=partes.find(x=>h>=x.h1&&h<x.h2);
+      if(p){p.temps.push(e.temp);p.max=p.max==null?e.temp:Math.max(p.max,e.temp);}});
+  }
+  const inferido=obsMin>=60?onMin/obsMin:null;
+  const manual=cad.cicloManualPct!=null?Math.min(100,Math.max(0,cad.cicloManualPct))/100:null;
+  const duty=manual ?? inferido ?? 0.6;
+  const spanDias=lista.length>=2?Math.max(1,Math.min(7,(lista[lista.length-1].ts-lista[0].ts)/864e5)):1;
+  const degelosDetectados=lista.length?detectarDegelo(lista).length/spanDias:null;
+  const vals=lista.map(e=>e.temp);
+  return {
+    duty, inferido, manual, obsHoras:obsMin/60, lista, partes, setpoint,
+    confianca: manual!=null?'ciclo informado manualmente'
+      : inferido==null?'sem histórico com horário — assumido 60% ligado'
+      : obsMin>=24*60?'boa (mais de 24 h de leituras nos últimos 7 dias)'
+      : 'baixa (poucas horas de leitura) — melhora com o monitor rodando',
+    degelosDetectados,
+    media:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,
+    min:vals.length?Math.min(...vals):null, max:vals.length?Math.max(...vals):null,
+    acimaFaixa:dev.maxTemp!=null&&vals.length?vals.filter(v=>v>Number(dev.maxTemp)).length/vals.length:null
+  };
+}
+function gerarRecomendacoes(d,cad,an,custoMes){
+  const recs=[];
+  const eco=(p1,p2)=>custoMes?('Economia estimada: '+fmtBRL(custoMes*p1)+' a '+fmtBRL(custoMes*p2)+'/mês')
+    :'Economia a quantificar depois de cadastrar a potência do motor.';
+  const add=(prioridade,titulo,evidencia,acao,p1,p2)=>recs.push({prioridade,titulo,evidencia,acao,economia:eco(p1,p2)});
+  const porNome=nome=>an.partes.find(p=>p.nome===nome);
+  const tarde=porNome('Tarde'), madrugada=porNome('Madrugada');
+  const taxaSubida=p=>p&&p.obsMin>=60?p.subida/(p.obsMin/60):null;
+  if(tarde&&taxaSubida(tarde)!=null){
+    const outras=an.partes.filter(p=>p.nome!=='Tarde').map(taxaSubida).filter(v=>v!=null);
+    if(outras.length&&taxaSubida(tarde)>Math.max(...outras)*1.3&&taxaSubida(tarde)>0.15)
+      add(2,'Reduzir abertura de porta e carga quente à tarde',
+        'A temperatura sobe mais rápido à tarde ('+taxaSubida(tarde).toFixed(2)+' °C/h de subidas somadas) que nos outros períodos — sinal de porta aberta, entrada de mercadoria quente ou movimento maior.',
+        'Organizar reposição para concentrar aberturas, conferir vedação/borracha, avaliar cortina de PVC e pré-resfriar mercadoria antes de guardar.',0.05,0.10);
+  }
+  const degelosRef=cad.degelosDia;
+  if(an.degelosDetectados!=null&&an.degelosDetectados>=1&&
+     ((degelosRef!=null&&an.degelosDetectados>degelosRef+1)||an.degelosDetectados>4))
+    add(2,'Revisar programação e duração do degelo',
+      'Detectamos cerca de '+an.degelosDetectados.toFixed(1)+' degelos/dia por subida rápida'+(degelosRef!=null?' contra '+degelosRef+' programados':'')+'. Degelo a mais esquenta a câmara e o motor trabalha dobrado para recuperar.',
+      'Conferir relógio de degelo, tempo máximo e sensor de fim de degelo; ajustar para o mínimo que mantém o evaporador limpo.',0.03,0.08);
+  else if(degelosRef!=null&&degelosRef>=6)
+    add(3,'Avaliar reduzir degelos programados',
+      'Cadastro indica '+degelosRef+' degelos/dia. Em muitas câmaras, menos degelos bem ajustados mantêm o evaporador limpo gastando menos.',
+      'Testar reduzir 1 degelo/dia acompanhando gelo no evaporador e temperatura, com acompanhamento técnico.',0.02,0.05);
+  if(an.setpoint!=null&&an.media!=null&&an.media<an.setpoint-2)
+    add(1,'Câmara trabalhando mais fria que o setpoint',
+      'Média de '+an.media.toFixed(1)+'°C contra setpoint de '+an.setpoint+'°C. Frio além do necessário é energia jogada fora e força o compressor.',
+      'Calibrar sensor/termostato e conferir diferencial (histerese) do controlador.',0.04,0.10);
+  else if(cad.setpointC!=null&&cad.setpointC<=-23)
+    add(3,'Testar setpoint 1 °C mais alto, se o produto permitir',
+      'Setpoint em '+cad.setpointC+'°C. Cada 1 °C a menos costuma custar cerca de 2–4% a mais de energia.',
+      'Se a especificação do produto e a vigilância sanitária permitirem, testar +1 °C monitorando pelo painel. Nunca comprometer a segurança do alimento.',0.02,0.04);
+  if(an.inferido!=null&&an.duty>=0.75&&an.setpoint!=null&&an.media!=null&&(an.media>an.setpoint+1||(an.acimaFaixa||0)>0.15))
+    add(1,'Condensador sujo ou ventilação prejudicada (suspeita)',
+      'Motor ligado cerca de '+Math.round(an.duty*100)+'% do tempo e mesmo assim a média fica em '+an.media.toFixed(1)+'°C (setpoint '+an.setpoint+'°C). Esforço alto sem entregar frio é sinal clássico de condensador sujo, ventilador fraco ou carga de gás fora do ponto.',
+      'Limpeza do condensador, conferir ventiladores e espaço de ventilação; técnico confere pressões e carga de gás.',0.05,0.15);
+  const taxaMadrugada=taxaSubida(madrugada);
+  if((taxaMadrugada!=null&&taxaMadrugada>0.3)||(an.min!=null&&an.max!=null&&an.max-an.min>9))
+    add(2,'Vedação, infiltração ou isolamento',
+      (taxaMadrugada!=null&&taxaMadrugada>0.3
+        ?'Mesmo de madrugada, com a loja fechada, a temperatura sobe '+taxaMadrugada.toFixed(2)+' °C/h em subidas somadas.'
+        :'Amplitude térmica alta no período: de '+an.min.toFixed(1)+'°C a '+an.max.toFixed(1)+'°C.'),
+      'Conferir borracha e alinhamento da porta, soleira, passagens de tubulação e pontos de gelo/condensação no isolamento.',0.05,0.12);
+  const espessura=parseFloat(String(cad.isolamento||'').match(/(\d+(?:[.,]\d+)?)\s*mm/i)?.[1]?.replace(',','.'));
+  if(isFinite(espessura)&&espessura<80&&cad.setpointC!=null&&cad.setpointC<-15)
+    add(3,'Isolamento fino para congelados',
+      'Cadastro indica isolamento de '+espessura+' mm para setpoint de '+cad.setpointC+'°C — parede fina perde frio o dia todo.',
+      'Avaliar reforço de isolamento nas paredes/teto mais expostos ao sol; comparar custo da obra com a economia mensal estimada.',0.05,0.12);
+  if(an.inferido!=null&&an.obsHoras>=12&&an.duty>=0.88)
+    add(2,'Motor no limite — conferir dimensionamento e carga',
+      'Ciclo ligado estimado em '+Math.round(an.duty*100)+'%. Sem folga, qualquer dia quente vira alerta e o desgaste acelera.',
+      'Revisão completa (limpeza, gás, válvula de expansão) e, se persistir, cálculo de carga térmica para redimensionar.',0.03,0.10);
+  else if(an.inferido!=null&&an.obsHoras>=12&&an.duty<=0.30)
+    add(4,'Ciclo curto — possível motor superdimensionado',
+      'Ciclo ligado estimado em apenas '+Math.round(an.duty*100)+'%. Partidas frequentes gastam e desgastam.',
+      'Conferir diferencial do controlador e, numa troca futura, dimensionar pela carga real registrada aqui.',0.02,0.06);
+  if(!cad.motorModelo||!cad.gas||!cad.evaporador)
+    add(4,'Completar o cadastro técnico',
+      'Faltam dados ('+[!cad.motorModelo&&'modelo do motor',!cad.gas&&'gás',!cad.evaporador&&'evaporador'].filter(Boolean).join(', ')+'). Com a placa completa, a estimativa e o diagnóstico ficam precisos.',
+      'Fotografar a placa do compressor e preencher o cadastro acima.',0,0);
+  if(!recs.length)
+    add(4,'Manter a preventiva em dia',
+      'Nenhum sinal forte de desperdício nos dados atuais: ciclo, degelos e movimento dentro do esperado.',
+      'Limpeza periódica do condensador, conferência de vedação e revisão programada mantêm esse desempenho.',0.01,0.03);
+  return recs.sort((a,b)=>a.prioridade-b.prioridade).slice(0,5);
+}
+function desenharCusto(id,an,kw,tarifa){
+  const cv=document.getElementById('custo-'+id); if(!cv)return;
+  const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#cfe9ff'; ctx.font='13px Arial';
+  if(!kw){ctx.fillText('Cadastre HP, corrente ou potência para ver o custo por parte do dia',10,24);return;}
+  const custos=an.partes.map(p=>{
+    const dutyP=p.obsMin>=30?p.onMin/p.obsMin:an.duty;
+    return {nome:p.nome,valor:kw*6*dutyP*tarifa,duty:dutyP,medido:p.obsMin>=30};
+  });
+  const max=Math.max(...custos.map(c=>c.valor),0.01);
+  const W=cv.width,H=cv.height,base=H-34,topo=26,larg=(W-60)/4;
+  custos.forEach((c,i)=>{
+    const h=(base-topo)*c.valor/max, x=34+i*larg, y=base-h;
+    ctx.fillStyle=c.medido?'#41B6E6':'rgba(65,182,230,.45)';
+    ctx.fillRect(x,y,larg-18,h);
+    ctx.fillStyle='#fff'; ctx.font='bold 13px Arial';
+    ctx.fillText(fmtBRL(c.valor),x,Math.max(14,y-6));
+    ctx.font='12px Arial'; ctx.fillStyle='#cfe9ff';
+    ctx.fillText(c.nome,x,H-18);
+    ctx.fillText(Math.round(c.duty*100)+'% ligado',x,H-4);
+  });
+}
+function renderConsumoIA(id,d,ents){
+  const box=document.getElementById('consumo-'+id), ia=document.getElementById('ia-'+id);
+  if(!box||!ia)return;
+  const cad=dadosCadastro(d), pot=potenciaMotor(cad), an=analisarCiclo(ents,cad,d);
+  const tarifa=cad.tarifaKwh>0?cad.tarifaKwh:1.23;
+  const horasDia=an.duty*24;
+  const kwhDia=pot.kw?pot.kw*horasDia:null;
+  const custoDia=kwhDia!=null?kwhDia*tarifa:null;
+  const custoMes=custoDia!=null?custoDia*30:null;
+  const volume=(cad.larguraM&&cad.comprimentoM&&cad.alturaM)
+    ?cad.larguraM*cad.comprimentoM*cad.alturaM:null;
+  if(!pot.kw){
+    box.innerHTML='<p class="muted">Para calcular, preencha no cadastro acima a <b>potência (kW)</b>, ou <b>corrente + tensão</b>, ou os <b>HP</b> da placa do motor.</p>'+
+      '<p class="nota">Ciclo ligado estimado pelo histórico: <b>'+Math.round(an.duty*100)+'%</b> ('+an.confianca+').</p>';
+  } else {
+    box.innerHTML='<div class="kpis">'+
+      '<div class="kpi"><span>Potência considerada</span><b>'+pot.kw.toFixed(2)+' kW</b></div>'+
+      '<div class="kpi"><span>Ciclo ligado estimado</span><b>'+Math.round(an.duty*100)+'%</b></div>'+
+      '<div class="kpi"><span>Horas ligado/dia</span><b>'+horasDia.toFixed(1)+' h</b></div>'+
+      '<div class="kpi"><span>Consumo estimado</span><b>'+kwhDia.toFixed(1)+' kWh/dia</b></div>'+
+      '<div class="kpi"><span>Custo por dia</span><b>'+fmtBRL(custoDia)+'</b></div>'+
+      '<div class="kpi"><span>Custo por semana</span><b>'+fmtBRL(custoDia*7)+'</b></div>'+
+      '<div class="kpi"><span>Custo por mês (30 dias)</span><b>'+fmtBRL(custoMes)+'</b></div>'+
+      (volume?'<div class="kpi"><span>Volume da câmara</span><b>'+volume.toFixed(1)+' m³</b></div>':'')+
+      '</div><p class="nota"><b>Estimativa, não medição:</b> '+esc(pot.fonte)+'. Ciclo ligado inferido das descidas/subidas de temperatura dos últimos 7 dias com leitura ('+an.confianca+'; '+an.obsHoras.toFixed(1)+' h observadas). Tarifa usada: '+fmtBRL(tarifa)+'/kWh. Não inclui resistência de degelo nem ventiladores, salvo se a potência informada já for a total. Para confirmar, medidor de energia no quadro.</p>';
+  }
+  desenharCusto(id,an,pot.kw,tarifa);
+  const recs=gerarRecomendacoes(d,cad,an,custoMes);
+  ia.innerHTML='<h3>IA de melhorias RefrifastGo</h3>'+
+    '<p class="nota">Análise automática a partir dos dados desta câmara (temperatura, degelos, movimento, ciclo e cadastro). Economias são estimativas por item — não some todas integralmente, pois uma melhoria afeta a outra. Não substitui visita técnica.</p>'+
+    recs.map(r=>'<div class="rec"><b>'+esc(r.titulo)+'</b><br>'+esc(r.evidencia)+
+      '<br><span class="muted">O que fazer: '+esc(r.acao)+'</span>'+
+      '<br><span class="eco">'+esc(r.economia)+'</span></div>').join('')+
+    '<button id="ia-wa-'+id+'">Pedir análise da RefrifastGo no WhatsApp</button>';
+  const btn=document.getElementById('ia-wa-'+id);
+  if(btn)btn.onclick=()=>{
+    const linhas=['Olá, Giovanni! Quero uma análise de economia da câmara '+(d.name||id)+' pelo painel RefrifastGo.'];
+    if(custoMes)linhas.push('Custo estimado atual: '+fmtBRL(custoMes)+'/mês ('+kwhDia.toFixed(1)+' kWh/dia, ciclo '+Math.round(an.duty*100)+'% ligado).');
+    linhas.push('Principais pontos da IA: '+recs.slice(0,3).map(r=>r.titulo).join('; ')+'.');
+    window.open('https://wa.me/5562994859256?text='+encodeURIComponent(linhas.join('\n')),'_blank');
+  };
+}
+function atualizarConsumoIA(id,d){
+  if(ouvintesConsumo[id]){
+    ouvintesConsumo[id].dev=d;
+    if(ouvintesConsumo[id].ents)renderConsumoIA(id,d,ouvintesConsumo[id].ents);
+    return;
+  }
+  ouvintesConsumo[id]={dev:d,ents:null};
+  onValue(query(ref(db,'temp_history/'+id),limitToLast(5000)),snap=>{
+    const ents=entradas(snap.val());
+    ouvintesConsumo[id].ents=ents;
+    renderConsumoIA(id,ouvintesConsumo[id].dev,ents);
+  },()=>{const ia=document.getElementById('ia-'+id);
+    if(ia)ia.innerHTML='<h3>IA de melhorias RefrifastGo</h3><p class="muted">Sem permissão para ler o histórico desta câmara.</p>';});
+}
+
 async function gerarPDF(id,dev,dias){
   let ents=cacheHist[id];
   if(!ents){ const snap=await get(query(ref(db,'temp_history/'+id),limitToLast(5000))); ents=entradas(snap.val()); }
