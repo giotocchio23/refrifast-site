@@ -1225,7 +1225,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
   }
 
   function disparar(qtd){ beep(); notificar(qtd); }
-  function qtdAlerta(){ return document.querySelectorAll('.pill.alerta').length; }
+  var foraDesde={}; function qtdAlerta(){try{var agora=Date.now(),vistos={},cont={},qtd=0;document.querySelectorAll('.pill').forEach(function(p,i){var card=p.closest('.card'),nome=card?card.querySelector('strong'):null,base=(nome?nome.textContent.trim():'')||('camara-'+i);cont[base]=(cont[base]||0)+1;var chave=base+'#'+cont[base];vistos[chave]=1;if(p.classList.contains('alerta')){if(!foraDesde[chave])foraDesde[chave]=agora;if(agora-foraDesde[chave]>=40*60*1000)qtd++;}else{delete foraDesde[chave];}});Object.keys(foraDesde).forEach(function(k){if(!vistos[k])delete foraDesde[k];});return qtd;}catch(e){return 0;}} // Degelo: sirene/banner/notificacao so apos 40min continuos fora da faixa; antes, so a cor vermelha. Timer por camara, reseta ao voltar a faixa.
 
   function verificar(){
     var qtd=qtdAlerta(), agora=qtd>0;
