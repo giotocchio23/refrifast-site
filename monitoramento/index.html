@@ -4,21 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RefrifastGo Monitoramento</title>
-<meta name="theme-color" content="#001A4D">
+<meta name="theme-color" content="#020c1f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="urso.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#003087,#001A4D);color:#fff;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(160deg,#0b4fd8,#020c1f);color:#fff;min-height:100vh}
 .wrap{max-width:720px;margin:auto;padding:20px}
 header{text-align:center;padding:16px 0}header img{width:84px}h1{margin:8px 0 2px;font-size:24px}.sub{color:#41B6E6;font-style:italic}
 .card{background:rgba(255,255,255,.08);border:1px solid rgba(65,182,230,.45);border-radius:14px;padding:18px;margin:14px 0}
-input{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #41B6E6;background:#001A4D;color:#fff;font-size:16px}
-button{width:100%;padding:14px;border:0;border-radius:9px;background:#41B6E6;color:#001A4D;font-weight:700;font-size:16px;cursor:pointer}
+input{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #41B6E6;background:#020c1f;color:#fff;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#41B6E6;color:#020c1f;font-weight:700;font-size:16px;cursor:pointer}
 button.ghost{background:transparent;color:#41B6E6;border:1px solid #41B6E6;width:auto;padding:8px 14px}
 .temp{font-size:44px;font-weight:800}.ok{color:#41B6E6}.alerta{color:#ffb020}.offline{color:#ff6b6b}
 .muted{opacity:.75;font-size:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 canvas{width:100%;height:120px;background:rgba(0,0,0,.25);border-radius:9px}
 #erro{color:#ffb020;min-height:20px}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{width:auto;padding:9px 14px;background:transparent;color:#41B6E6;border:1px solid #41B6E6}.tabs button.on{background:#41B6E6;color:#020c1f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:14px;color:#41B6E6}
+canvas.dia{height:190px}.periodos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.periodo{background:rgba(2,12,31,.55);border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.periodo b{color:#41B6E6}.legenda{font-size:13px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -40,6 +43,7 @@ canvas{width:100%;height:120px;background:rgba(0,0,0,.25);border-radius:9px}
 </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
 // ============================================================
 // CONFIG FIREBASE — EDITAR AQUI
@@ -59,7 +63,7 @@ const firebaseConfig = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, onValue, query, limitToLast }
+import { getDatabase, ref, onValue, query, limitToLast, update, get }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const erro = document.getElementById('erro');
@@ -107,27 +111,88 @@ function ouvirDevices() {
       el.className = 'card';
       el.innerHTML = `<div class="row"><strong>${d.name || id}</strong><span class="${cls}">${txt}</span></div>
         <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(1) + ' °C' : '—'}</div>
-        <div class="muted">Limites: ${d.minTemp ?? '—'}°C a ${d.maxTemp ?? '—'}°C
-        ${d.humidity != null ? ' · Umidade ' + d.humidity + '%' : ''}
-        ${d.lastUpdated ? ' · Atualizado ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : ''}</div>
+        <div class="muted">${d.humidity != null ? 'Umidade ' + d.humidity + '% · ' : ''}
+        ${d.lastUpdated ? 'Atualizado ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : ''}</div>
+        <h3>Temperatura ao longo do dia</h3>
+        <canvas class="dia" id="dia-${id}" width="640" height="190"></canvas>
+        <div class="legenda muted">— temperatura · <span style="color:#ffb020">● provável degelo (subida rápida ou sinal do equipamento)</span> · Máx/Mín marcados</div>
+        <div class="stats muted" id="dia-stats-${id}"></div>
+        <h3>Análise por parte do dia</h3>
+        <div class="periodos" id="periodos-${id}"></div>
+        <p class="muted" id="insight-${id}"></p>
+        <h3>Temperaturas de alerta</h3>
+        <div class="grid">
+          <label>Alerta abaixo de (°C)<input id="min-${id}" type="number" step="0.5" value="${d.minTemp ?? ''}"></label>
+          <label>Alerta acima de (°C)<input id="max-${id}" type="number" step="0.5" value="${d.maxTemp ?? ''}"></label>
+        </div>
+        <button id="salvar-${id}">Salvar alertas</button><p class="muted" id="msg-${id}"></p>
+        <h3>Histórico</h3>
+        <div class="tabs" id="tabs-${id}">
+          <button data-dias="7" class="on">Semanal</button><button data-dias="30">Mensal</button><button data-dias="90">Trimestral</button>
+        </div>
         <canvas id="hist-${id}" width="640" height="120"></canvas>
-        <div class="muted">Histórico recente</div>`;
+        <div class="stats muted" id="stats-${id}"></div>
+        <div class="btns"><button id="pdf-${id}">Baixar PDF</button>
+        <button id="wa-${id}">Enviar p/ WhatsApp</button></div>`;
       box.appendChild(el);
-      desenharHistorico(id);
+      el.querySelector('#salvar-'+CSS.escape(id)).onclick = async () => {
+        const minTemp = parseFloat(el.querySelector('#min-'+CSS.escape(id)).value);
+        const maxTemp = parseFloat(el.querySelector('#max-'+CSS.escape(id)).value);
+        const msg = el.querySelector('#msg-'+CSS.escape(id));
+        if (isNaN(minTemp)||isNaN(maxTemp)||minTemp>=maxTemp){msg.textContent='Confira: mínimo deve ser menor que máximo.';return;}
+        try{ await update(ref(db,'devices/'+id),{minTemp,maxTemp}); msg.textContent='Alertas salvos: abaixo de '+minTemp+'°C e acima de '+maxTemp+'°C.'; }
+        catch(e){ msg.textContent='Sem permissão para salvar. Confira as regras do banco.'; }
+      };
+      let dias = 7;
+      const tabs = el.querySelector('#tabs-'+CSS.escape(id));
+      tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{dias=+b.dataset.dias;
+        tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); desenharHistorico(id,dias,d);});
+      el.querySelector('#pdf-'+CSS.escape(id)).onclick=()=>gerarPDF(id,d,dias);
+      el.querySelector('#wa-'+CSS.escape(id)).onclick=async()=>{ await gerarPDF(id,d,dias);
+        const t=encodeURIComponent('Olá! Segue o histórico de temperatura da câmara '+(d.name||id)+' (RefrifastGo). Baixei o PDF aqui, anexo na conversa.');
+        window.open('https://wa.me/?text='+t,'_blank'); };
+      desenharHistorico(id,dias,d); desenharDia(id,d);
     }
   }, e => { document.getElementById('devices').innerHTML =
     '<div class="card">Sem permissão de leitura. Confira as regras do Realtime Database.</div>'; });
 }
 
-function desenharHistorico(id) {
-  onValue(query(ref(db, 'temp_history/' + id), limitToLast(120)), snap => {
+
+const cacheHist = {};
+function entradas(snapVal){
+  // aceita: numero puro (antigo, sem timestamp), {temp,ts|timestamp|time}, chave=timestamp
+  return Object.entries(snapVal||{}).map(([k,v])=>{
+    let temp, ts=null, defrost=false;
+    if(typeof v==='number'){ temp=v; const kn=Number(k); if(kn>1e12) ts=kn; }
+    else if(v&&typeof v==='object'){ temp=v.temp??v.temperature??v.value; ts=v.ts??v.timestamp??v.time??null; defrost=!!(v.defrost??v.degelo??v.defrosting??v.inDefrost); }
+    return {temp:Number(temp), ts: ts?Number(ts):null, defrost};
+  }).filter(e=>isFinite(e.temp)).sort((a,b)=>(a.ts||0)-(b.ts||0));
+}
+function filtrar(ents,dias){
+  const comData=ents.filter(e=>e.ts);
+  if(!comData.length) return {lista:ents, semData:true};
+  const corte=Date.now()-dias*864e5;
+  return {lista:comData.filter(e=>e.ts>=corte), semData:false};
+}
+function desenharHistorico(id,dias=7,dev={}) {
+  onValue(query(ref(db, 'temp_history/' + id), limitToLast(5000)), snap => {
     const cv = document.getElementById('hist-' + id);
     if (!cv) return;
-    const vals = Object.values(snap.val() || {})
-      .map(v => typeof v === 'number' ? v : v?.temp).filter(v => typeof v === 'number');
+    const ents = entradas(snap.val());
+    cacheHist[id]=ents;
+    const {lista,semData}=filtrar(ents,dias);
+    const vals=lista.map(e=>e.temp);
+    const st=document.getElementById('stats-'+id);
+    if(st){
+      if(vals.length){
+        const min=Math.min(...vals),max=Math.max(...vals),med=vals.reduce((a,b)=>a+b,0)/vals.length;
+        st.innerHTML=`<span>Leituras: <b>${vals.length}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${med.toFixed(1)}°C</b></span>`+
+        (semData?'<span>Histórico antigo sem data — mostrando tudo que há.</span>':'');
+      } else st.textContent='Sem leituras neste período.';
+    }
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, cv.width, cv.height);
-    if (vals.length < 2) { ctx.fillStyle = '#fff'; ctx.fillText('Sem histórico', 10, 20); return; }
+    if (vals.length < 2) { ctx.fillStyle = '#fff'; ctx.fillText('Sem histórico no período', 10, 20); return; }
     const min = Math.min(...vals), max = Math.max(...vals), rg = (max - min) || 1;
     ctx.strokeStyle = '#41B6E6'; ctx.lineWidth = 2; ctx.beginPath();
     vals.forEach((v, i) => {
@@ -140,6 +205,108 @@ function desenharHistorico(id) {
     ctx.fillText(max.toFixed(1) + '°C', 10, 16);
     ctx.fillText(min.toFixed(1) + '°C', 10, cv.height - 6);
   });
+}
+
+function detectarDegelo(lista){
+  const marcas=[];
+  for(let i=0;i<lista.length;i++){
+    const e=lista[i];
+    let degelo=e.defrost;
+    if(!degelo && i>0 && e.ts && lista[i-1].ts){
+      const dtMin=(e.ts-lista[i-1].ts)/60000, subida=e.temp-lista[i-1].temp;
+      // subida rápida típica de degelo: >=1,5°C em até 60 min
+      if(dtMin>0 && dtMin<=60 && subida>=1.5) degelo=true;
+    }
+    if(degelo && (!marcas.length || !e.ts || e.ts-marcas[marcas.length-1].ts>30*60000)) marcas.push(e);
+  }
+  return marcas;
+}
+function desenharDia(id,dev={}){
+  onValue(query(ref(db,'temp_history/'+id),limitToLast(5000)),snap=>{
+    const cv=document.getElementById('dia-'+id); if(!cv) return;
+    const ents=entradas(snap.val()).filter(e=>e.ts);
+    const st=document.getElementById('dia-stats-'+id), per=document.getElementById('periodos-'+id), ins=document.getElementById('insight-'+id);
+    const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+    if(ents.length<2){ctx.fillStyle='#fff';ctx.fillText('Sem leituras com data para o gráfico do dia',10,20);
+      if(st)st.textContent='Quando o monitor voltar a enviar com horário, o gráfico do dia aparece aqui.';
+      if(per)per.innerHTML=''; if(ins)ins.textContent=''; return;}
+    // hoje; se não houver, último dia com leitura
+    const hoje=new Date(); hoje.setHours(0,0,0,0);
+    let inicio=hoje.getTime(), lista=ents.filter(e=>e.ts>=inicio);
+    let rotulo='hoje';
+    if(lista.length<2){ const ultimo=new Date(ents[ents.length-1].ts); ultimo.setHours(0,0,0,0);
+      inicio=ultimo.getTime(); lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
+      rotulo=ultimo.toLocaleDateString('pt-BR'); }
+    const vals=lista.map(e=>e.temp), min=Math.min(...vals), max=Math.max(...vals);
+    const eMin=lista[vals.indexOf(min)], eMax=lista[vals.indexOf(max)];
+    const degelos=detectarDegelo(lista);
+    const padL=44,padR=14,padT=18,padB=26,W=cv.width,H=cv.height;
+    const rg=(max-min)||1, lo=min-rg*.12, hi=max+rg*.12;
+    const X=ts=>padL+(ts-inicio)/864e5*(W-padL-padR);
+    const Y=v=>H-padB-(v-lo)/(hi-lo)*(H-padT-padB);
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.fillStyle='#cfe9ff';ctx.font='12px Arial';
+    [0,6,12,18,24].forEach(h=>{const x=X(inicio+h*36e5);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();ctx.fillText(h+'h',x-8,H-8);});
+    // faixa de alerta
+    if(dev.minTemp!=null&&dev.maxTemp!=null){ctx.fillStyle='rgba(65,182,230,.10)';
+      ctx.fillRect(padL,Y(dev.maxTemp),W-padL-padR,Y(dev.minTemp)-Y(dev.maxTemp));}
+    ctx.strokeStyle='#41B6E6';ctx.lineWidth=2.5;ctx.beginPath();
+    lista.forEach((e,i)=>{const x=X(e.ts),y=Y(e.temp);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    // degelo
+    ctx.fillStyle='#ffb020';
+    degelos.forEach(e=>{ctx.beginPath();ctx.arc(X(e.ts),Y(e.temp),5,0,7);ctx.fill();});
+    // max/min
+    ctx.fillStyle='#fff';ctx.font='bold 13px Arial';
+    ctx.fillText('Máx '+max.toFixed(1)+'°C '+new Date(eMax.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMax.ts),W-150),Math.max(14,Y(max)-8));
+    ctx.fillText('Mín '+min.toFixed(1)+'°C '+new Date(eMin.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMin.ts),W-150),Math.min(H-padB-4,Y(min)+16));
+    const media=vals.reduce((a,b)=>a+b,0)/vals.length;
+    if(st)st.innerHTML=`<span>Dia: <b>${rotulo}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${media.toFixed(1)}°C</b></span><span>Degelos prováveis: <b>${degelos.length}</b>${degelos.length?' ('+degelos.map(e=>new Date(e.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})).join(', ')+')':''}</span>`;
+    // análise por parte do dia
+    const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]];
+    let melhor=null;
+    if(per)per.innerHTML=partes.map(([nome,h1,h2])=>{
+      const l=lista.filter(e=>{const h=new Date(e.ts).getHours();return h>=h1&&h<h2;});
+      if(!l.length)return `<div class="periodo"><b>${nome}</b><br><span class="muted">sem leituras</span></div>`;
+      const v=l.map(e=>e.temp),med=v.reduce((a,b)=>a+b,0)/v.length,mx=Math.max(...v);
+      let maiorSubida=0,horaSubida=null,subidaTotal=0;
+      for(let i=1;i<l.length;i++){const d=l[i].temp-l[i-1].temp;if(d>0)subidaTotal+=d;
+        if(d>maiorSubida){maiorSubida=d;horaSubida=l[i].ts;}}
+      const item={nome,med,mx,maiorSubida,horaSubida,subidaTotal,n:l.length};
+      if(!melhor||subidaTotal>melhor.subidaTotal)melhor=item;
+      return `<div class="periodo"><b>${nome}</b> ${h1}h–${h2}h<br>Média ${med.toFixed(1)}°C<br>Máx ${mx.toFixed(1)}°C<br>Maior subida +${maiorSubida.toFixed(1)}°C${horaSubida?' às '+new Date(horaSubida).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}<br><span class="muted">${l.length} leituras · movimento +${subidaTotal.toFixed(1)}°C</span></div>`;
+    }).join('');
+    if(ins&&melhor)ins.textContent='Maior movimento/volume na câmara: '+melhor.nome.toLowerCase()+
+      ' (subidas somadas +'+melhor.subidaTotal.toFixed(1)+'°C, máxima '+melhor.mx.toFixed(1)+'°C). '+
+      (degelos.length?'Degelo provável detectado por subida rápida — confirme com o horário programado do equipamento.':'Nenhum degelo provável detectado neste dia.');
+  });
+}
+async function gerarPDF(id,dev,dias){
+  let ents=cacheHist[id];
+  if(!ents){ const snap=await get(query(ref(db,'temp_history/'+id),limitToLast(5000))); ents=entradas(snap.val()); }
+  const {lista,semData}=filtrar(ents,dias);
+  const vals=lista.map(e=>e.temp);
+  const rotulo=dias===7?'Semanal':dias===30?'Mensal':'Trimestral';
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF();
+  doc.setFillColor(0,26,77); doc.rect(0,0,210,34,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(18); doc.text('RefrifastGo Monitoramento',14,15);
+  doc.setFontSize(11); doc.setTextColor(65,182,230); doc.text('Sua urgência, é nossa prioridade.',14,23);
+  doc.setTextColor(0,0,0); doc.setFontSize(13);
+  let y=46;
+  doc.text('Câmara: '+(dev.name||id),14,y); y+=8;
+  doc.text('Histórico '+rotulo+' — gerado em '+new Date().toLocaleString('pt-BR'),14,y); y+=8;
+  doc.text('Alertas: abaixo de '+(dev.minTemp??'—')+'°C · acima de '+(dev.maxTemp??'—')+'°C',14,y); y+=10;
+  if(vals.length){
+    const min=Math.min(...vals),max=Math.max(...vals),med=vals.reduce((a,b)=>a+b,0)/vals.length;
+    doc.text(`Leituras: ${vals.length}   Mínima: ${min.toFixed(1)}°C   Máxima: ${max.toFixed(1)}°C   Média: ${med.toFixed(1)}°C`,14,y); y+=10;
+  }
+  if(semData){ doc.text('Obs.: histórico antigo sem registro de data.',14,y); y+=8; }
+  doc.setFontSize(10);
+  const amostra=lista.slice(-60);
+  for(const e of amostra){
+    if(y>282){doc.addPage();y=16;}
+    doc.text((e.ts?new Date(e.ts).toLocaleString('pt-BR'):'sem data')+'   '+e.temp.toFixed(1)+' °C',14,y); y+=6;
+  }
+  doc.save('historico-'+(dev.name||id)+'-'+rotulo.toLowerCase()+'.pdf');
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
