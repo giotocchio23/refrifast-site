@@ -132,7 +132,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyDjwnOHvLDI1R-x28wnwMweiMNfl9celwY",
   authDomain: "refrifastgo.firebaseapp.com",
   databaseURL: "https://refrifastgo-default-rtdb.firebaseio.com",
-  projectId: "refrifastgo"
+  projectId: "refrifastgo", messagingSenderId: "694306247301"
 };
 // ============================================================
 
@@ -140,7 +140,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, equalTo }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
 const erro = document.getElementById('erro');
 if (firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
@@ -148,7 +148,7 @@ if (firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
 }
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getDatabase(app);
+const db = getDatabase(app);document.getElementById('btnAlertas')?.addEventListener('click',async()=>{try{if(!('Notification' in window)||!auth.currentUser)return;if(await Notification.requestPermission()!=='granted')return;const sw=await navigator.serviceWorker.register('firebase-messaging-sw.js',{scope:'firebase-cloud-messaging-push-scope'});const token=await getToken(getMessaging(app),{vapidKey:'BMJRRWplxIdogv6BUEakNvK1S99iZ-HSDaIFjegIdmbbZgXmzAoZhCaPzWvLO1FAuV2IXuoYhDU5IMd4JpNn104',serviceWorkerRegistration:sw});if(token)await update(ref(db,'users/'+auth.currentUser.uid+'/fcmTokens'),{[token]:true});}catch(e){console.error('FCM',e);}});
 
 document.getElementById('btnEntrar').onclick = async () => {
   erro.textContent = '';
