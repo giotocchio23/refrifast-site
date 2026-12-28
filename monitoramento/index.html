@@ -18,6 +18,7 @@ button.ghost{background:#041026;color:#ffffff;border:1px solid #41B6E6;width:aut
 .temp{font-size:44px;font-weight:800;color:#ffffff}.ok{color:#ffffff}.alerta{color:#ffb020}.offline{color:#ff6b6b}
 .muted{color:#cfe9ff;opacity:.9;font-size:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 canvas{width:100%;height:120px;background:#020c1f;border-radius:9px}
+canvas.hist{height:190px;background:transparent;border:1px solid rgba(65,182,230,.18)}
 #erro{color:#ffb020;min-height:20px}
 .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{width:auto;padding:9px 14px;background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.55)}.tabs button.on{background:#41B6E6;color:#020c1f}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:14px;color:#ffffff;font-weight:600}
@@ -508,7 +509,8 @@ function ouvirDevices(acesso = acessoAtual) {
         <div class="tabs" id="tabs-${id}">
           <button data-dias="7" class="on">Semanal</button><button data-dias="30">Mensal</button><button data-dias="90">Trimestral</button>
         </div>
-        <canvas id="hist-${id}" width="640" height="120"></canvas>
+        <canvas class="hist" id="hist-${id}" width="960" height="285" role="img" aria-label="Gráfico do histórico de temperatura"></canvas>
+        <div class="legenda muted">Temperatura (média móvel) · mín. e máx. do período marcados</div>
         <div class="stats muted" id="stats-${id}"></div>
         <div class="btns"><button id="pdf-${id}">Baixar PDF</button>
         <button id="wa-${id}">Enviar p/ WhatsApp</button></div>
@@ -735,19 +737,104 @@ function desenharHistorico(id,dias=7,dev={}) {
       } else st.textContent='Sem leituras neste período.';
     }
     const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (vals.length < 2) { ctx.fillStyle = '#fff'; ctx.fillText('Sem histórico no período', 10, 20); return; }
-    const min = Math.min(...vals), max = Math.max(...vals), rg = (max - min) || 1;
-    ctx.strokeStyle = '#41B6E6'; ctx.lineWidth = 2; ctx.beginPath();
-    vals.forEach((v, i) => {
-      const x = i / (vals.length - 1) * (cv.width - 20) + 10;
-      const y = cv.height - 12 - (v - min) / rg * (cv.height - 24);
-      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    const W=cv.width, H=cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineJoin='round'; ctx.lineCap='round';
+    if (vals.length < 2) {
+      ctx.fillStyle='rgba(207,233,255,.75)'; ctx.font='20px Arial'; ctx.textAlign='center';
+      ctx.fillText('Sem histórico no período', W/2, H/2); ctx.textAlign='left'; return;
+    }
+
+    // --- Série limpa: reduz pontos (média por bloco) e suaviza (média móvel).
+    // As estatísticas e os marcadores mín/máx continuam usando os dados reais.
+    const MAX_PONTOS=160;
+    let serie=lista.map((e,i)=>({temp:e.temp, ts:e.ts, i}));
+    if (serie.length>MAX_PONTOS){
+      const bloco=serie.length/MAX_PONTOS, reduzida=[];
+      for(let b=0;b<MAX_PONTOS;b++){
+        const ini=Math.floor(b*bloco), fim=Math.max(ini+1,Math.floor((b+1)*bloco));
+        const trecho=serie.slice(ini,fim);
+        reduzida.push({
+          temp:trecho.reduce((a,e)=>a+e.temp,0)/trecho.length,
+          ts:trecho[Math.floor(trecho.length/2)].ts,
+          i:trecho[Math.floor(trecho.length/2)].i
+        });
+      }
+      serie=reduzida;
+    }
+    const janela=Math.max(3, Math.min(11, Math.round(serie.length/18)|1));
+    const meia=Math.floor(janela/2);
+    const suave=serie.map((e,i)=>{
+      const trecho=serie.slice(Math.max(0,i-meia), Math.min(serie.length,i+meia+1));
+      return {...e, temp:trecho.reduce((a,x)=>a+x.temp,0)/trecho.length};
     });
-    ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '13px Arial';
-    ctx.fillText(max.toFixed(1) + '°C', 10, 16);
-    ctx.fillText(min.toFixed(1) + '°C', 10, cv.height - 6);
+
+    const min=Math.min(...vals), max=Math.max(...vals);
+    const iMin=vals.indexOf(min), iMax=vals.indexOf(max);
+    const folga=Math.max((max-min)*.14, .6), lo=min-folga, hi=max+folga;
+    const padL=70, padR=26, padT=34, padB=42;
+    const comData=!semData && lista[0].ts && lista[lista.length-1].ts>lista[0].ts;
+    const t0=comData?lista[0].ts:0, t1=comData?lista[lista.length-1].ts:lista.length-1;
+    const X=e=>padL+(((comData&&e.ts)?e.ts:e.i)-t0)/((t1-t0)||1)*(W-padL-padR);
+    const Y=v=>H-padB-(v-lo)/((hi-lo)||1)*(H-padT-padB);
+    const pts=suave.map(e=>({x:X(e), y:Y(e.temp)}));
+
+    // Grade leve: só 3 linhas horizontais, sem moldura pesada.
+    ctx.font='17px Arial'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    [max,(max+min)/2,min].forEach(v=>{
+      const y=Y(v);
+      ctx.strokeStyle='rgba(207,233,255,.10)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+      ctx.fillStyle='rgba(207,233,255,.62)';
+      ctx.fillText(v.toFixed(1)+'°', padL-10, y);
+    });
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+
+    // Curva suave (quadráticas pelos pontos médios).
+    const tracar=()=>{
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for(let i=1;i<pts.length-1;i++){
+        const mx=(pts[i].x+pts[i+1].x)/2, my=(pts[i].y+pts[i+1].y)/2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+    };
+
+    // Área suave sob a linha (transparência baixa, sem preenchimento pesado).
+    const grad=ctx.createLinearGradient(0,padT,0,H-padB);
+    grad.addColorStop(0,'rgba(65,182,230,.16)');
+    grad.addColorStop(1,'rgba(65,182,230,.015)');
+    tracar();
+    ctx.lineTo(pts[pts.length-1].x, H-padB); ctx.lineTo(pts[0].x, H-padB); ctx.closePath();
+    ctx.fillStyle=grad; ctx.fill();
+
+    // Linha fina azul.
+    tracar();
+    ctx.strokeStyle='#41B6E6'; ctx.lineWidth=2.4; ctx.stroke();
+
+    // Mínimo e máximo reais, marcados com ponto e rótulo curto.
+    const marcar=(idx,valor,rotulo,acima)=>{
+      const e={ts:lista[idx].ts, i:idx}, x=X(e), y=Y(valor);
+      ctx.beginPath(); ctx.arc(x,y,5.5,0,7);
+      ctx.fillStyle='#020c1f'; ctx.fill();
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=2.4; ctx.stroke();
+      ctx.font='bold 18px Arial'; ctx.fillStyle='#ffffff';
+      const texto=rotulo+' '+valor.toFixed(1)+'°C';
+      const largura=ctx.measureText(texto).width;
+      const tx=Math.max(padL, Math.min(x-largura/2, W-padR-largura));
+      ctx.fillText(texto, tx, acima?Math.max(20,y-14):Math.min(H-padB+24,y+26));
+    };
+    marcar(iMax,max,'Máx',true);
+    if(iMin!==iMax) marcar(iMin,min,'Mín',false);
+
+    // Poucos rótulos de tempo: só início e fim do período.
+    if(comData){
+      ctx.font='17px Arial'; ctx.fillStyle='rgba(207,233,255,.62)';
+      const fmt=ts=>new Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+      ctx.fillText(fmt(t0), padL, H-12);
+      const fim=fmt(t1);
+      ctx.fillText(fim, W-padR-ctx.measureText(fim).width, H-12);
+    }
   });
 }
 
