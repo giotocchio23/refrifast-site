@@ -1,5 +1,5 @@
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
-firebase.initializeApp({apiKey:"AIzaSyDjwnOHvLDI1R-x28wnwMweiMNfl9celwY",authDomain:"refrifastgo.firebaseapp.com",databaseURL:"https://refrifastgo-default-rtdb.firebaseio.com",projectId:"refrifastgo",messagingSenderId:"694306247301"});
+firebase.initializeApp({apiKey:"AIzaSyDjwnOHvLDI1R-x28wnwMweiMNfl9celwY",authDomain:"refrifastgo.firebaseapp.com",databaseURL:"https://refrifastgo-default-rtdb.firebaseio.com",projectId:"refrifastgo",messagingSenderId:"694306247301",appId:"1:694306247301:web:e544dcdd0d568344338fec"});
 const m=firebase.messaging();
-m.onBackgroundMessage(p=>self.registration.showNotification(p.notification?.title||'RefrifastGo alerta',{body:p.notification?.body||'',requireInteraction:true,vibrate:[400,200,400]}));
+m.onBackgroundMessage(p=>self.registration.showNotification(p.notification?.title||'RefrifastGo alerta',{body:p.notification?.body||'',requireInteraction:true,vibrate:[400,200,400],icon:'/monitoramento/urso.png',badge:'/monitoramento/urso.png',data:{url:'/monitoramento/'}}));self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.includes('/monitoramento/'))return c.focus();}return clients.openWindow('/monitoramento/');}));});
