@@ -28,7 +28,7 @@ details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-
 canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
 .wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
 .bottom-nav button{width:100%;padding:8px 2px;background:transparent;color:#cfe9ff;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15}
 .bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottom-nav button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
@@ -158,7 +158,7 @@ document.getElementById('btnEntrar').onclick = async () => {
       document.getElementById('senha').value);
   } catch (e) { erro.textContent = 'Não foi possível entrar. Confira e-mail e senha.'; }
 };
-document.getElementById('btnSair').onclick = () => signOut(auth);const cadastroCliente=document.getElementById('cadastroCliente');document.getElementById('btnAbrirCadastro').onclick=()=>{document.getElementById('login').hidden=true;cadastroCliente.hidden=false;};document.getElementById('btnVoltarLogin').onclick=()=>{cadastroCliente.hidden=true;document.getElementById('login').hidden=false;};document.getElementById('btnCriarConta').onclick=async()=>{const erroCadastro=document.getElementById('erroCadastro');erroCadastro.textContent='';const nome=document.getElementById('cadastro-nome').value.trim(),empresa=document.getElementById('cadastro-empresa').value.trim(),email=document.getElementById('cadastro-email').value.trim().toLowerCase(),senha=document.getElementById('cadastro-senha').value;if(!nome||!empresa||!email||!senha){erroCadastro.textContent='Preencha nome, empresa, e-mail e senha.';return;}if(senha.length<6){erroCadastro.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}const btn=document.getElementById('btnCriarConta');btn.disabled=true;try{const cred=await createUserWithEmailAndPassword(auth,email,senha);await set(ref(db,'users/'+cred.user.uid),{nome,empresa,email,role:'cliente'});cadastroCliente.hidden=true;}catch(e){console.error('Erro ao criar conta:',e);erroCadastro.textContent=e.code==='auth/email-already-in-use'?'Este e-mail já tem conta. Faça login.':e.code==='auth/invalid-email'?'Confira o e-mail informado.':e.code==='auth/weak-password'?'A senha precisa ter pelo menos 6 caracteres.':'Não foi possível criar a conta. Tente novamente.';}finally{btn.disabled=false;}};
+document.getElementById('btnSair').onclick = () => signOut(auth);document.getElementById('btnAtivarSensor').onclick=async()=>{const msg=document.getElementById('msgAtivacao');msg.textContent='';const codigoBruto=document.getElementById('codigo-ativacao').value.trim();const codigo=codigoBruto.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!auth.currentUser){msg.textContent='Entre na sua conta para ativar o sensor.';return;}if(!codigo){msg.textContent='Informe o código de ativação do sensor.';return;}const btn=document.getElementById('btnAtivarSensor');btn.disabled=true;msg.textContent='Procurando o sensor…';try{let deviceId=null,device=null;try{const snapCodigo=await get(ref(db,'activationCodes/'+codigo));const v=snapCodigo.val();if(v)deviceId=typeof v==='string'?v:v.deviceId;}catch(e){console.warn('activationCodes',e);}if(deviceId){const s=await get(ref(db,'devices/'+deviceId));if(s.exists())device=s.val();else deviceId=null;}if(!deviceId){try{const s=await get(query(ref(db,'devices'),orderByChild('codigoAtivacao'),equalTo(codigo)));if(s.exists()){const entradas=Object.entries(s.val());deviceId=entradas[0][0];device=entradas[0][1];}}catch(e){console.warn('codigoAtivacao',e);}}if(!deviceId){const idTentativa=codigoBruto.toLowerCase();const s=await get(ref(db,'devices/'+idTentativa));if(s.exists()){deviceId=idTentativa;device=s.val();}}if(!deviceId||!device){msg.textContent='Código não encontrado. Confira o código de ativação e tente novamente.';return;}if(device.ownerUid&&device.ownerUid!==auth.currentUser.uid){msg.textContent='Este sensor já está vinculado a outra conta. Fale com a RefrifastGo.';return;}await update(ref(db,'devices/'+deviceId),{ownerUid:auth.currentUser.uid,ownerEmail:auth.currentUser.email||null,ativadoEm:Date.now(),codigoAtivacao:null});try{await update(ref(db,'activationCodes/'+codigo),{deviceId,usadoPor:auth.currentUser.uid,usadoEm:Date.now()});}catch(e){}msg.textContent='Sensor vinculado à sua conta: '+(device.name||deviceId)+'. Ele já aparece na lista de câmaras.';document.getElementById('codigo-ativacao').value='';}catch(e){console.error('Erro ao ativar sensor:',e);msg.textContent='Não foi possível vincular o sensor. Confira o código e tente novamente.';}finally{btn.disabled=false;}};const cadastroCliente=document.getElementById('cadastroCliente');document.getElementById('btnAbrirCadastro').onclick=()=>{document.getElementById('login').hidden=true;cadastroCliente.hidden=false;};document.getElementById('btnVoltarLogin').onclick=()=>{cadastroCliente.hidden=true;document.getElementById('login').hidden=false;};document.getElementById('btnCriarConta').onclick=async()=>{const erroCadastro=document.getElementById('erroCadastro');erroCadastro.textContent='';const nome=document.getElementById('cadastro-nome').value.trim(),empresa=document.getElementById('cadastro-empresa').value.trim(),email=document.getElementById('cadastro-email').value.trim().toLowerCase(),senha=document.getElementById('cadastro-senha').value;if(!nome||!empresa||!email||!senha){erroCadastro.textContent='Preencha nome, empresa, e-mail e senha.';return;}if(senha.length<6){erroCadastro.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}const btn=document.getElementById('btnCriarConta');btn.disabled=true;try{const cred=await createUserWithEmailAndPassword(auth,email,senha);await set(ref(db,'users/'+cred.user.uid),{nome,empresa,email,role:'cliente'});cadastroCliente.hidden=true;}catch(e){console.error('Erro ao criar conta:',e);erroCadastro.textContent=e.code==='auth/email-already-in-use'?'Este e-mail já tem conta. Faça login.':e.code==='auth/invalid-email'?'Confira o e-mail informado.':e.code==='auth/weak-password'?'A senha precisa ter pelo menos 6 caracteres.':'Não foi possível criar a conta. Tente novamente.';}finally{btn.disabled=false;}};
 
 // ============================================================
 // CONTROLE DE ACESSO
@@ -244,11 +244,11 @@ onAuthStateChanged(auth, async user => {
 });
 
 function statusLeitura(d) {
-  if (d.currentTemp != null && (d.currentTemp < d.minTemp || d.currentTemp > d.maxTemp))
+  if (d.lastUpdated && (Date.now() - d.lastUpdated) / 60000 > 15) return ['offline', 'Offline — sem leitura há ' + Math.floor((Date.now() - d.lastUpdated) / 60000) + ' min (última: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') + ')']; if (d.currentTemp != null && (d.currentTemp < d.minTemp || d.currentTemp > d.maxTemp))
     return ['alerta', '⚠ Fora da faixa (' + d.minTemp + '°C a ' + d.maxTemp + '°C)'];
   if (!d.lastUpdated) return ['offline', 'Sem leitura registrada'];
   const idadeMin = (Date.now() - d.lastUpdated) / 60000;
-  if (idadeMin > 30) return ['offline', 'Offline — última leitura ' + new Date(d.lastUpdated).toLocaleString('pt-BR')];
+  if (idadeMin > 15) return ['offline', 'Offline — sem leitura há ' + Math.floor(idadeMin) + ' min (última: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') + ')'];
   return ['ok', 'Online, dentro da faixa'];
 }
 
@@ -262,7 +262,7 @@ function aplicarAba(aba) {
   abaAtual = aba;
   document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== aba; });
   const boxDevices = document.getElementById('devices');
-  if (boxDevices) boxDevices.hidden = aba === 'cadastrar';
+  if (boxDevices) boxDevices.hidden = aba === 'cadastrar' || aba === 'ajuda';
   document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
     const ativa = b.dataset.aba === aba;
     b.classList.toggle('on', ativa);
@@ -413,7 +413,7 @@ document.getElementById('btnCadastrarDevice').onclick = async () => {
         msg.textContent = 'Já existe um sensor com o ID ' + id + '. Use outro ID ou edite o existente na lista.';
         return;
       }
-      await set(ref(db, 'devices/' + id), {...dados, currentTemp: null, lastUpdated: null, createdAt: Date.now(), createdBy: acessoAtual.uid});
+      const codigoAtivacao = Array.from({length: 8}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await set(ref(db, 'devices/' + id), {...dados, codigoAtivacao, currentTemp: null, lastUpdated: null, createdAt: Date.now(), createdBy: acessoAtual.uid}); try { await set(ref(db, 'activationCodes/' + codigoAtivacao), {deviceId: id, criadoEm: Date.now(), criadoPor: acessoAtual.uid}); } catch (e) { console.warn('activationCodes', e); }
       // Admin vinculando cliente: cria users/<uid> se ainda não existir
       // (nunca sobrescreve role existente).
       if (acessoAtual.isAdmin && ownerUid) {
@@ -425,7 +425,7 @@ document.getElementById('btnCadastrarDevice').onclick = async () => {
           });
         } catch (e) { console.warn('Não foi possível criar users/' + ownerUid, e); }
       }
-      msg.textContent = 'Câmara cadastrada: ' + nome + ' · ID do sensor: ' + id +
+      msg.textContent = 'Câmara cadastrada: ' + nome + ' · ID do sensor: ' + id + ' · Código de ativação do cliente: ' + codigoAtivacao +
         (ownerUid ? '. Já aparece para o cliente ao entrar.' : '. Pendente: informe o UID do cliente para ele enxergar.');
       limparFormularioCadastro();
       document.getElementById('msgCadastrar').textContent = msg.textContent;
@@ -1195,7 +1195,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
   btn.textContent='Ativar alertas';
   var sair=document.getElementById('btnSair');
   if(sair&&sair.parentNode) sair.parentNode.insertBefore(btn,sair);
-  else if(wrap) wrap.appendChild(btn);
+  else if(wrap) wrap.appendChild(btn);var btnReconhecer=document.createElement('button');btnReconhecer.type='button';btnReconhecer.className='ghost';btnReconhecer.id='btnReconhecerAlarme';btnReconhecer.textContent='Reconhecer alarme';btnReconhecer.hidden=true;if(sair&&sair.parentNode)sair.parentNode.insertBefore(btnReconhecer,sair);else if(wrap)wrap.appendChild(btnReconhecer);var reconhecidoAte=0,qtdReconhecida=0;btnReconhecer.addEventListener('click',function(){reconhecidoAte=Date.now()+30*60*1000;qtdReconhecida=qtdAlerta();pararSirene();btnReconhecer.textContent='Alarme reconhecido ✓ (repete em 30 min)';});
 
   var ctx=null, ativado=false, emAlerta=false, timer=null;
 
@@ -1225,16 +1225,16 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
   }
 
   function disparar(qtd){ beep(); notificar(qtd); }
-  var foraDesde={}; function qtdAlerta(){try{var agora=Date.now(),vistos={},cont={},qtd=0;document.querySelectorAll('.pill').forEach(function(p,i){var card=p.closest('.card'),nome=card?card.querySelector('strong'):null,base=(nome?nome.textContent.trim():'')||('camara-'+i);cont[base]=(cont[base]||0)+1;var chave=base+'#'+cont[base];vistos[chave]=1;if(p.classList.contains('alerta')){if(!foraDesde[chave])foraDesde[chave]=agora;if(agora-foraDesde[chave]>=40*60*1000)qtd++;}else{delete foraDesde[chave];}});Object.keys(foraDesde).forEach(function(k){if(!vistos[k])delete foraDesde[k];});return qtd;}catch(e){return 0;}} // Degelo: sirene/banner/notificacao so apos 40min continuos fora da faixa; antes, so a cor vermelha. Timer por camara, reseta ao voltar a faixa.
+  var foraDesde={}; function qtdAlerta(){try{var agora=Date.now(),vistos={},cont={},qtd=0;document.querySelectorAll('.pill').forEach(function(p,i){var card=p.closest('.card'),nome=card?card.querySelector('strong'):null,base=(nome?nome.textContent.trim():'')||('camara-'+i);cont[base]=(cont[base]||0)+1;var chave=base+'#'+cont[base];vistos[chave]=1;if(p.classList.contains('alerta')){if(!foraDesde[chave])foraDesde[chave]=agora;if(agora-foraDesde[chave]>=40*60*1000)qtd++;}else if(p.classList.contains('offline')){qtd++;}else{delete foraDesde[chave];}});Object.keys(foraDesde).forEach(function(k){if(!vistos[k])delete foraDesde[k];});return qtd;}catch(e){return 0;}} // Degelo: sirene/banner/notificacao so apos 40min continuos fora da faixa; antes, so a cor vermelha. Timer por camara, reseta ao voltar a faixa.
 
   function verificar(){
-    var qtd=qtdAlerta(), agora=qtd>0;
+    var qtd=qtdAlerta(), agora=qtd>0;var reconhecido=agora&&Date.now()<reconhecidoAte&&qtd<=qtdReconhecida;btnReconhecer.hidden=!agora;if(!reconhecido&&btnReconhecer.textContent!=='Reconhecer alarme')btnReconhecer.textContent='Reconhecer alarme';
     if(banner.hidden===agora) banner.hidden=!agora;
     if(agora){
       var txt='⚠️ ALERTA: '+(qtd>1 ? qtd+' câmaras fora da faixa de temperatura!' : 'temperatura fora da faixa!');
-      if(banner.textContent!==txt) banner.textContent=txt;
+      if(reconhecido)txt+=' (reconhecido — sirene pausada por 30 min)';if(banner.textContent!==txt) banner.textContent=txt;
     }
-    if(agora&&!emAlerta){
+    if(agora&&!emAlerta&&!reconhecido){
       emAlerta=true;
       disparar(qtd);
       clearInterval(timer);
@@ -1304,10 +1304,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
   }
   /* disparar() passa a ligar a sirene contínua (sem o beep por cima);
      a notificação continua repetindo a cada 30 s pelo timer de verificar(). */
-  disparar=function(qtd){ iniciarSirene(); notificar(qtd); };
+  disparar=function(qtd){ if(Date.now()<reconhecidoAte&&qtd<=qtdReconhecida)return; iniciarSirene(); notificar(qtd); };
   /* Liga enquanto fora da faixa e desliga ao voltar para a faixa. */
   setInterval(function(){
-    if(ativado&&emAlerta) iniciarSirene(); else pararSirene();
+    if(ativado&&emAlerta&&!(Date.now()<reconhecidoAte&&qtdAlerta()<=qtdReconhecida)) iniciarSirene(); else pararSirene();
   },500);
   /* Botão Ativar alertas desbloqueia o áudio (gesto do usuário):
      cria/retoma o AudioContext e, se já estiver fora da faixa, a sirene começa na hora. */
