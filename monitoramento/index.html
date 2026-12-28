@@ -9,8 +9,8 @@
 <link rel="icon" href="urso.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(180deg,#041026 0%,#020c1f 45%,#020c1f 100%);color:#ffffff;min-height:100vh}
-.wrap{max-width:720px;margin:auto;padding:20px}
-header{text-align:center;padding:16px 0}header img{width:84px}h1{margin:8px 0 2px;font-size:24px;color:#ffffff;font-weight:800}.sub{color:#cfe9ff;font-style:italic}
+.wrap{max-width:1080px;margin:auto;padding:20px}
+header{text-align:left;padding:18px 4px 8px;display:flex;align-items:center;gap:14px}header img{width:54px}h1{margin:0;font-size:clamp(20px,3.4vw,30px);letter-spacing:.04em;color:#41B6E6;font-weight:800;text-transform:uppercase}.sub{color:#e5f0ff;font-size:14px;margin-top:3px}
 .card{background:#041026;border:1px solid rgba(65,182,230,.35);box-shadow:0 10px 30px rgba(0,0,0,.35);color:#ffffff;border-radius:14px;padding:18px;margin:14px 0}
 input,select{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid rgba(65,182,230,.55);background:#020c1f;color:#ffffff;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:9px;background:#41B6E6;color:#020c1f;font-weight:700;font-size:16px;cursor:pointer}
@@ -27,16 +27,35 @@ details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-
 canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
 .wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(720px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
 .bottom-nav button{width:100%;padding:8px 2px;background:transparent;color:#cfe9ff;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15}
 .bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottom-nav button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
-@media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}.bottom-nav button{font-size:11px}}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,.85fr);gap:16px;margin-top:12px}
+.hero-main,.resumo{background:rgba(2,12,31,.72);border:1px solid rgba(65,182,230,.28);border-radius:12px;padding:18px}
+.eyebrow{font-size:13px;letter-spacing:.14em;font-weight:700;color:#e5f0ff;text-transform:uppercase}
+.temp{font-size:clamp(56px,9vw,84px);line-height:1.05;letter-spacing:-.02em}
+.temp small{font-size:.42em;font-weight:700}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;border:1px solid rgba(255,176,32,.6);color:#ffb020;background:rgba(255,176,32,.10);margin:6px 0}
+.pill.ok{border-color:rgba(65,182,230,.6);color:#41B6E6;background:rgba(65,182,230,.10)}
+.pill.offline{border-color:rgba(255,107,107,.6);color:#ff9b9b;background:rgba(255,107,107,.10)}
+.faixa{color:#e5f0ff;font-size:14px;margin:4px 0 14px}
+.mini-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.mini{background:#020c1f;border:1px solid rgba(65,182,230,.30);border-radius:10px;padding:12px}
+.mini .rot{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfe9ff;font-weight:700}
+.mini .val{font-size:clamp(19px,2.6vw,26px);font-weight:800;color:#fff;margin:4px 0 2px}
+.mini .quando{font-size:12px;color:#cfe9ff;opacity:.85}
+.resumo h3{margin:0 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#e5f0ff}
+.resumo p{font-size:14px;line-height:1.55;color:#e5f0ff;margin:8px 0}
+.resumo b{color:#fff}
+.sensor-tag{float:right;font-size:11px;letter-spacing:.1em;border:1px solid rgba(207,233,255,.5);color:#cfe9ff;border-radius:999px;padding:3px 10px;text-transform:uppercase}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}.bottom-nav button{font-size:11px}.mini-cards{grid-template-columns:1fr 1fr 1fr;gap:7px}.mini{padding:9px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><img src="urso.png" alt="RefrifastGo"><h1>RefrifastGo Monitoramento</h1><div class="sub">Sua urgência, é nossa prioridade.</div></header>
+<header><img src="urso.png" alt="RefrifastGo"><div><h1>Sensor de Monitoramento RefrifastGo</h1><div class="sub">Monitoramento contínuo da temperatura em tempo real via Firebase.</div></div></header>
 
 <section id="login" class="card">
 <h2>Entrar</h2>
@@ -155,17 +174,39 @@ function ouvirDevices() {
       const [cls, txt] = statusLeitura(d);
       const el = document.createElement('div');
       el.className = 'card';
+      const faixaTxt = (d.minTemp != null && d.maxTemp != null) ? Number(d.minTemp).toFixed(1) + ' °C a ' + Number(d.maxTemp).toFixed(1) + ' °C' : 'não configurada';
+      const pillTxt = cls === 'alerta' ? '● Fora da faixa configurada' : cls === 'offline' ? '● Sem leitura recente' : '● Dentro da faixa configurada';
       el.innerHTML = `<div class="row"><strong>${esc(d.name || id)}</strong><span class="${cls}">${txt}</span></div>
-        <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(1) + ' °C' : '—'}</div>
-        <div class="muted">${d.humidity != null ? 'Umidade ' + d.humidity + '% · ' : ''}
-        ${d.lastUpdated ? 'Atualizado ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : ''}</div>
         <section class="tab-panel" data-panel="principal">
+        <div class="hero">
+          <div class="hero-main">
+            <span class="sensor-tag">${esc(id)}</span>
+            <div class="eyebrow">Temperatura atual</div>
+            <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(2) + ' <small>°C</small>' : '—'}</div>
+            <span class="pill ${cls}">${pillTxt}</span>
+            <div class="faixa">Faixa configurada: <b>${faixaTxt}</b></div>
+            <div class="mini-cards">
+              <div class="mini"><div class="rot">Máxima (24h)</div><div class="val" id="max24-${id}">—</div><div class="quando" id="max24-quando-${id}">aguardando leituras</div></div>
+              <div class="mini"><div class="rot">Mínima (24h)</div><div class="val" id="min24-${id}">—</div><div class="quando" id="min24-quando-${id}">aguardando leituras</div></div>
+              <div class="mini"><div class="rot">Média (24h)</div><div class="val" id="med24-${id}">—</div><div class="quando">Base: leituras das últimas 24 horas</div></div>
+            </div>
+            <canvas class="dia" id="dia-${id}" width="640" height="190"></canvas>
+            <div class="legenda muted">— temperatura · <span style="color:#ffb020">● provável degelo (subida rápida ou sinal do equipamento)</span> · Máx/Mín marcados</div>
+            <div class="stats muted" id="dia-stats-${id}"></div>
+            <p class="muted">${d.lastUpdated ? 'Última atualização: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : 'Sem atualização registrada'}</p>
+          </div>
+          <aside class="resumo">
+            <h3>Resumo do dispositivo</h3>
+            <p><b>ID do sensor:</b> ${esc(id)}<br>
+            <b>Câmara:</b> ${esc(d.name || id)}<br>
+            <b>Status de conexão:</b> ${txt}<br>
+            <b>Origem dos dados:</b> Firebase Realtime Database${d.humidity != null ? '<br><b>Umidade:</b> ' + esc(d.humidity) + '%' : ''}</p>
+            <h3 style="margin-top:18px">Janela de monitoramento</h3>
+            <p>Histórico e cálculos baseados nas leituras dos últimos <b>30 dias</b>, com destaque para os últimos 7 dias. Quando a temperatura sai da faixa, alertas são enviados automaticamente por WhatsApp.</p>
+          </aside>
+        </div>
         <h3>Últimos alertas</h3>
         <div class="alert-list" data-alertas-device="${esc(id)}"><p class="muted">Carregando alertas…</p></div>
-        <h3>Temperatura ao longo do dia</h3>
-        <canvas class="dia" id="dia-${id}" width="640" height="190"></canvas>
-        <div class="legenda muted">— temperatura · <span style="color:#ffb020">● provável degelo (subida rápida ou sinal do equipamento)</span> · Máx/Mín marcados</div>
-        <div class="stats muted" id="dia-stats-${id}"></div>
         </section>
         <section class="tab-panel" data-panel="historico" hidden>
         <h3>Histórico</h3>
@@ -461,6 +502,18 @@ function desenharDia(id,dev={}){
     ctx.fillText('Máx '+max.toFixed(1)+'°C '+new Date(eMax.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMax.ts),W-150),Math.max(14,Y(max)-8));
     ctx.fillText('Mín '+min.toFixed(1)+'°C '+new Date(eMin.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMin.ts),W-150),Math.min(H-padB-4,Y(min)+16));
     const media=vals.reduce((a,b)=>a+b,0)/vals.length;
+    // cartões Máxima/Mínima/Média 24h (janela terminando na última leitura)
+    const fim24=ents[ents.length-1].ts, ult24=ents.filter(e=>e.ts>fim24-864e5);
+    if(ult24.length){
+      const v24=ult24.map(e=>e.temp), mx24=Math.max(...v24), mn24=Math.min(...v24);
+      const eMx24=ult24[v24.indexOf(mx24)], eMn24=ult24[v24.indexOf(mn24)];
+      const setTxt=(eid,t)=>{const n=document.getElementById(eid); if(n)n.textContent=t;};
+      setTxt('max24-'+id, mx24.toFixed(2)+' °C');
+      setTxt('min24-'+id, mn24.toFixed(2)+' °C');
+      setTxt('med24-'+id, (v24.reduce((a,b)=>a+b,0)/v24.length).toFixed(2)+' °C');
+      setTxt('max24-quando-'+id, 'Registro: '+new Date(eMx24.ts).toLocaleString('pt-BR'));
+      setTxt('min24-quando-'+id, 'Registro: '+new Date(eMn24.ts).toLocaleString('pt-BR'));
+    }
     if(st)st.innerHTML=`<span>Dia: <b>${rotulo}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${media.toFixed(1)}°C</b></span><span>Degelos prováveis: <b>${degelos.length}</b>${degelos.length?' ('+degelos.map(e=>new Date(e.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})).join(', ')+')':''}</span>`;
     // análise por parte do dia
     const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]];
