@@ -187,17 +187,18 @@ async function determinarAcesso(user) {
   const email = String(user.email || '').trim().toLowerCase();
   if (ehEmailAdmin(email))
     return {uid: user.uid, email, isAdmin: true, role: 'admin'};
-  let role = null;
+  let role = null; let planoStatus = null; let planoVencimento = null;
   try {
     const snap = await get(ref(db, 'users/' + user.uid));
     const dados = snap.val();
-    role = dados && typeof dados === 'object' ? dados.role : null;
+    role = dados && typeof dados === 'object' ? dados.role : null; planoStatus = dados && typeof dados === 'object' ? dados.planoStatus : null; planoVencimento = dados && typeof dados === 'object' ? dados.planoVencimento : null;
   } catch (e) {
     // Sem permissão/registro em users/: trata como cliente comum.
     console.warn('Não foi possível ler users/' + user.uid, e);
   }
   const isAdmin = role === 'admin';
-  return {uid: user.uid, email, isAdmin, role: isAdmin ? 'admin' : 'cliente'};
+  const planoSuspenso = !isAdmin && (planoStatus === 'suspenso' || (planoVencimento && Date.now() > planoVencimento + 7*24*60*60*1000));
+  return {uid: user.uid, email, isAdmin, role: isAdmin ? 'admin' : 'cliente', planoStatus, planoVencimento, planoSuspenso};
 }
 function mostrarSeloAcesso(acesso) {
   const selo = document.getElementById('seloAcesso');
@@ -209,12 +210,28 @@ function mostrarSeloAcesso(acesso) {
     return;
   }
   selo.hidden = false;
-  selo.textContent = acesso.isAdmin ? 'Administrador' : 'Cliente';
+  selo.textContent = acesso.planoSuspenso ? 'Plano suspenso' : (acesso.isAdmin ? 'Administrador' : 'Cliente');
   selo.classList.toggle('admin', acesso.isAdmin);
   titulo.textContent = acesso.isAdmin ? 'Todas as câmaras' : 'Suas câmaras';
-  info.textContent = acesso.isAdmin
+  info.textContent = acesso.planoSuspenso ? '⚠ Plano suspenso por inadimplência. Entre em contato com a Refrifast para regularizar e reativar o monitoramento.' : (acesso.isAdmin
     ? 'Acesso de administrador' + (acesso.email ? ' (' + acesso.email + ')' : '') + ': você vê as câmaras de todos os clientes.'
-    : 'Acesso de cliente' + (acesso.email ? ' (' + acesso.email + ')' : '') + ': você vê somente as câmaras do seu estabelecimento.';
+    : 'Acesso de cliente' + (acesso.email ? ' (' + acesso.email + ')' : '') + ': você vê somente as câmaras do seu estabelecimento.');
+}
+
+function mostrarAvisoSuspenso(acesso){
+  let el=document.getElementById('avisoSuspenso');
+  if(!el){el=document.createElement('div');el.id='avisoSuspenso';el.style.cssText='background:#fff3cd;border:1px solid #e0a800;color:#664d03;padding:16px;border-radius:12px;margin:12px 0;font-weight:600';const painel=document.getElementById('painel');painel.insertBefore(el,painel.children[1]||null);}
+  if(acesso&&acesso.planoSuspenso){el.hidden=false;el.textContent='⚠ Plano suspenso por inadimplência. O monitoramento e os alertas estão bloqueados. Entre em contato com a Refrifast para regularizar o pagamento e reativar o plano.';}else{el.hidden=true;el.textContent='';}
+}
+async function mostrarAdminPlano(acesso){
+  let el=document.getElementById('adminPlano');
+  if(!el){el=document.createElement('section');el.id='adminPlano';el.style.cssText='margin:16px 0;padding:16px;border:1px solid #ddd;border-radius:12px';document.getElementById('painel').appendChild(el);}
+  if(!acesso||!acesso.isAdmin){el.hidden=true;el.innerHTML='';return;}
+  el.hidden=false;el.innerHTML='<h3>Planos dos clientes</h3><p class="muted">Liberar define planoStatus=ativo e vencimento +30 dias. Suspender define planoStatus=suspenso.</p><div id="adminPlanoLista">Carregando…</div>';
+  try{
+    const snap=await get(ref(db,'users'));const users=snap.val()||{};const lista=document.getElementById('adminPlanoLista');lista.innerHTML='';
+    Object.entries(users).forEach(([uid,u])=>{u=u||{};const susp=u.planoStatus==='suspenso'||(u.planoVencimento&&Date.now()>u.planoVencimento+7*24*60*60*1000);const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #eee';const venc=u.planoVencimento?new Date(u.planoVencimento).toLocaleDateString('pt-BR'):'sem vencimento';row.innerHTML='<span style="flex:1;min-width:220px"><strong></strong><br><small></small></span>';row.querySelector('strong').textContent=(u.nome||u.empresa||u.email||uid);row.querySelector('small').textContent=(u.email||uid)+' · '+(susp?'suspenso':(u.planoStatus||'ativo'))+' · vencimento: '+venc;const bL=document.createElement('button');bL.textContent='Liberar +30 dias';bL.onclick=async()=>{bL.disabled=true;await update(ref(db,'users/'+uid),{planoStatus:'ativo',planoVencimento:Date.now()+30*24*60*60*1000});mostrarAdminPlano(acesso);};const bS=document.createElement('button');bS.textContent='Suspender';bS.onclick=async()=>{bS.disabled=true;await update(ref(db,'users/'+uid),{planoStatus:'suspenso'});mostrarAdminPlano(acesso);};row.appendChild(bL);row.appendChild(bS);lista.appendChild(row);});
+  }catch(e){document.getElementById('adminPlanoLista').textContent='Não foi possível carregar os usuários.';console.warn(e);}
 }
 
 onAuthStateChanged(auth, async user => {
@@ -239,6 +256,9 @@ onAuthStateChanged(auth, async user => {
   if (seq !== authSeq) return; // trocou de conta durante a verificação
   acessoAtual = acesso;
   mostrarSeloAcesso(acesso);
+  mostrarAvisoSuspenso(acesso);
+  mostrarAdminPlano(acesso);
+  if (acesso.planoSuspenso) { const d=document.getElementById('devices'); if(d) d.innerHTML='<p class="muted">Monitoramento suspenso. Entre em contato com a Refrifast para reativar.</p>'; return; }
   configurarFormularioCadastro(acesso);
   ouvirDevices(acesso);
 });
