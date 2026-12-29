@@ -273,3 +273,115 @@ exports.revogarTokenPlaca = onCall({ region: REGIAO, invoker: 'public' }, async 
   await db.ref('devices/' + deviceId).update({ online: false, status: 'token revogado' });
   return { ok: true, deviceId };
 });
+
+// ===== Fiscalização automática dos sensores (sem login Google) =====
+// Colar no FIM do functions/index.js JÁ PUBLICADO (o que tem ativação de placa,
+// alertaTemperatura etc.). NÃO substituir o arquivo inteiro.
+// Pressupõe apenas o que o arquivo publicado já tem: admin inicializado e onSchedule importado.
+// Segredo FISCALIZACAO_TOKEN: firebase functions:secrets:set FISCALIZACAO_TOKEN
+const {onRequest: _onRequestFisc} = require('firebase-functions/v2/https');
+const {onSchedule} = require('firebase-functions/v2/scheduler');
+const {defineSecret: _defineSecretFisc} = require('firebase-functions/params');
+const _cryptoFisc = require('crypto');
+const FISCALIZACAO_TOKEN = _defineSecretFisc('FISCALIZACAO_TOKEN');
+
+function _tsMs(v) {
+  if (typeof v === 'number') return v < 1e12 ? v * 1000 : v;
+  const t = Date.parse(v);
+  return Number.isFinite(t) ? t : null;
+}
+
+async function _avaliarSensores() {
+  const db = admin.database();
+  const now = Date.now();
+  const [devSnap, alertSnap] = await Promise.all([
+    db.ref('devices').once('value'),
+    db.ref('alerts').once('value'),
+  ]);
+  const devices = devSnap.val() || {};
+  const alerts = alertSnap.val() || {};
+  const problemas = [];
+  const avisos = [];
+  const lista = [];
+  for (const [id, d] of Object.entries(devices)) {
+    const nome = d.name || id;
+    const temp = typeof d.currentTemp === 'number' ? d.currentTemp : null;
+    const ultima = _tsMs(d.lastUpdated);
+    const idadeMin = ultima ? Math.round((now - ultima) / 60000) : null;
+    lista.push({
+      id, nome, temp, minTemp: d.minTemp ?? null, maxTemp: d.maxTemp ?? null,
+      online: d.online === true, sensorOk: d.sensorOk !== false,
+      ultimaLeituraMin: idadeMin, alarmActive: d.alarmActive === true,
+    });
+    if (d.sensorOk === false) problemas.push({id, nome, tipo: 'sensor', detalhe: 'sensorOk=false'});
+    if (idadeMin === null || idadeMin > 15) {
+      problemas.push({id, nome, tipo: 'offline', detalhe: idadeMin === null ? 'sem lastUpdated' : `sem leitura há ${idadeMin} min`});
+    }
+    if (temp === null && d.sensorOk !== false) {
+      problemas.push({id, nome, tipo: 'sem-temperatura', detalhe: 'currentTemp ausente'});
+    }
+    if (temp !== null && typeof d.minTemp === 'number' && typeof d.maxTemp === 'number' &&
+        (temp < d.minTemp || temp > d.maxTemp)) {
+      const desde = _tsMs(d.outOfRangeSince);
+      const foraMin = desde ? Math.round((now - desde) / 60000) : null;
+      const item = {id, nome, tipo: 'fora-da-faixa', detalhe: `${temp.toFixed(2)}°C fora de ${d.minTemp} a ${d.maxTemp}°C` + (foraMin !== null ? ` há ${foraMin} min` : '')};
+      // Tolerância de degelo do Giovanni: só vira problema após 40 min contínuos.
+      if (foraMin !== null && foraMin >= 40) problemas.push(item); else avisos.push(item);
+    }
+    if (d.alarmActive === true) avisos.push({id, nome, tipo: 'alarme-ativo', detalhe: 'alarmActive=true'});
+    const tipo = String(d.tipo || d.cadastro?.tipo || '');
+    if (/congelad/i.test(tipo) && typeof d.minTemp === 'number' && d.minTemp > -5) {
+      avisos.push({id, nome, tipo: 'faixa-incompativel', detalhe: `tipo ${tipo} com faixa ${d.minTemp} a ${d.maxTemp}°C (teste de bancada?)`});
+    }
+  }
+  const alertasRecentes = Object.values(alerts).filter((a) => {
+    const t = _tsMs(a?.createdAt ?? a?.timestamp ?? a?.ts);
+    return t && now - t < 24 * 3600 * 1000 && a?.resolved !== true && a?.resolvido !== true;
+  }).length;
+  return {geradoEm: new Date(now).toISOString(), problemas, avisos, dispositivos: lista, alertasRecentes};
+}
+
+// Roda sozinha a cada 15 min no servidor (Admin SDK, nenhuma sessão Google).
+exports.fiscalizacaoSensores = onSchedule(
+  {schedule: 'every 15 minutes', region: 'us-central1', timeZone: 'America/Sao_Paulo'},
+  async () => {
+    const db = admin.database();
+    const resumo = await _avaliarSensores();
+    await db.ref('fiscalizacao/ultima').set(resumo);
+    // Push só para problema que o alertaTemperatura não cobre (offline/sensor),
+    // só para admin, sem repetir a mesma assinatura por 1 hora.
+    const criticos = resumo.problemas.filter((p) => p.tipo === 'offline' || p.tipo === 'sensor' || p.tipo === 'sem-temperatura');
+    if (!criticos.length) return;
+    const assinatura = criticos.map((p) => `${p.id}:${p.tipo}`).sort().join('|');
+    const ant = (await db.ref('fiscalizacao/ultimoPush').once('value')).val() || {};
+    if (ant.assinatura === assinatura && Date.now() - (ant.em || 0) < 3600 * 1000) return;
+    const users = (await db.ref('users').once('value')).val() || {};
+    const tokens = [];
+    for (const u of Object.values(users)) {
+      if (u?.role !== 'admin' && u?.tipo !== 'ADMINISTRADOR') continue;
+      for (const t of Object.keys(u.fcmTokens || {})) tokens.push(t);
+    }
+    if (tokens.length) {
+      await admin.messaging().sendEachForMulticast({
+        tokens,
+        notification: {title: '⚠️ RefrifastGo fiscalização', body: criticos.map((p) => `${p.nome}: ${p.detalhe}`).join('; ').slice(0, 240)},
+        webpush: {headers: {Urgency: 'high'}},
+      });
+    }
+    await db.ref('fiscalizacao/ultimoPush').set({assinatura, em: Date.now()});
+  }
+);
+
+// Leitura do resumo pelo mano/cron: HTTPS + token secreto (sem Google, sem senha de conta).
+exports.resumoFiscalizacao = _onRequestFisc(
+  {region: 'us-central1', cors: false, secrets: [FISCALIZACAO_TOKEN]},
+  async (req, res) => {
+    const esperado = Buffer.from(FISCALIZACAO_TOKEN.value());
+    const recebido = Buffer.from(String(req.get('x-fiscalizacao-token') || ''));
+    if (recebido.length !== esperado.length || !_cryptoFisc.timingSafeEqual(recebido, esperado)) {
+      res.status(401).json({erro: 'não autorizado'});
+      return;
+    }
+    res.json(await _avaliarSensores());
+  }
+);
