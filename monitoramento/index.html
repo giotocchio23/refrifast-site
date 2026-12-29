@@ -521,7 +521,7 @@ function ouvirDevices(acesso = acessoAtual) {
               <div class="mini"><div class="rot">Média (24h)</div><div class="val" id="med24-${id}">—</div><div class="quando">Base: leituras das últimas 24 horas</div></div>
             </div>
             <canvas class="dia" id="dia-${id}" width="640" height="190"></canvas>
-            <div class="legenda muted">— temperatura · <span style="color:#ffb020">● provável degelo (subida rápida ou sinal do equipamento)</span> · Máx/Mín marcados</div>
+            <div class="legenda muted">— temperatura hoje, por hora</div>
             <div class="stats muted" id="dia-stats-${id}"></div>
             <p class="muted">${d.lastUpdated ? 'Última atualização: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : 'Sem atualização registrada'}</p>
           </div>
@@ -890,13 +890,13 @@ function desenharDia(id,dev={}){
     if(ents.length<2){ctx.fillStyle='#fff';ctx.fillText('Sem leituras com data para o gráfico do dia',10,20);
       if(st)st.textContent='Quando o monitor voltar a enviar com horário, o gráfico do dia aparece aqui.';
       if(per)per.innerHTML=''; if(ins)ins.textContent=''; return;}
-    // hoje; se não houver, último dia com leitura
+    // só o dia atual (00h às 24h): linha simples temperatura x hora
     const hoje=new Date(); hoje.setHours(0,0,0,0);
-    let inicio=hoje.getTime(), lista=ents.filter(e=>e.ts>=inicio);
+    let inicio=hoje.getTime(), lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
     let rotulo='hoje';
-    if(lista.length<2){ const ultimo=new Date(ents[ents.length-1].ts); ultimo.setHours(0,0,0,0);
-      inicio=ultimo.getTime(); lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
-      rotulo=ultimo.toLocaleDateString('pt-BR'); }
+    if(!lista.length){ctx.fillStyle='#cfe9ff';ctx.font='14px Arial';ctx.fillText('Sem leituras hoje ainda',10,20);if(st)st.innerHTML='';if(per)per.innerHTML='';if(ins)ins.textContent='';return;} if(lista.length<2){ /* sem fallback para outro dia: */
+      /* lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
+      */ rotulo='hoje'; }
     const vals=lista.map(e=>e.temp), min=Math.min(...vals), max=Math.max(...vals);
     const eMin=lista[vals.indexOf(min)], eMax=lista[vals.indexOf(max)];
     const degelos=detectarDegelo(lista);
@@ -906,19 +906,19 @@ function desenharDia(id,dev={}){
     const Y=v=>H-padB-(v-lo)/(hi-lo)*(H-padT-padB);
     ctx.strokeStyle='rgba(255,255,255,.18)';ctx.fillStyle='#cfe9ff';ctx.font='12px Arial';
     [0,6,12,18,24].forEach(h=>{const x=X(inicio+h*36e5);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();ctx.fillText(h+'h',x-8,H-8);});
-    // faixa de alerta
+    /* gráfico simples: sem faixa de alerta
     if(dev.minTemp!=null&&dev.maxTemp!=null){ctx.fillStyle='rgba(65,182,230,.10)';
-      ctx.fillRect(padL,Y(dev.maxTemp),W-padL-padR,Y(dev.minTemp)-Y(dev.maxTemp));}
+      */
     ctx.strokeStyle='#41B6E6';ctx.lineWidth=2.5;ctx.beginPath();
     lista.forEach((e,i)=>{const x=X(e.ts),y=Y(e.temp);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
-    // degelo
+    /* sem pontos de degelo nem rótulos Máx/Mín no gráfico simples
     ctx.fillStyle='#ffb020';
     degelos.forEach(e=>{ctx.beginPath();ctx.arc(X(e.ts),Y(e.temp),5,0,7);ctx.fill();});
     // max/min
     ctx.fillStyle='#fff';ctx.font='bold 13px Arial';
     ctx.fillText('Máx '+max.toFixed(1)+'°C '+new Date(eMax.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMax.ts),W-150),Math.max(14,Y(max)-8));
     ctx.fillText('Mín '+min.toFixed(1)+'°C '+new Date(eMin.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMin.ts),W-150),Math.min(H-padB-4,Y(min)+16));
-    const media=vals.reduce((a,b)=>a+b,0)/vals.length;
+    */ const media=vals.reduce((a,b)=>a+b,0)/vals.length;
     // cartões Máxima/Mínima/Média 24h (janela terminando na última leitura)
     const fim24=ents[ents.length-1].ts, ult24=ents.filter(e=>e.ts>fim24-864e5);
     if(ult24.length){
@@ -1259,7 +1259,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
   }
 
   function disparar(qtd){ beep(); notificar(qtd); }
-  var foraDesde={}; function qtdAlerta(){try{var agora=Date.now(),vistos={},cont={},qtd=0;document.querySelectorAll('.pill').forEach(function(p,i){var card=p.closest('.card'),nome=card?card.querySelector('strong'):null,base=(nome?nome.textContent.trim():'')||('camara-'+i);cont[base]=(cont[base]||0)+1;var chave=base+'#'+cont[base];vistos[chave]=1;if(p.classList.contains('alerta')){if(!foraDesde[chave])foraDesde[chave]=agora;if(agora-foraDesde[chave]>=40*60*1000)qtd++;}else if(p.classList.contains('offline')){qtd++;}else{delete foraDesde[chave];}});Object.keys(foraDesde).forEach(function(k){if(!vistos[k])delete foraDesde[k];});return qtd;}catch(e){return 0;}} // Degelo: sirene/banner/notificacao so apos 40min continuos fora da faixa; antes, so a cor vermelha. Timer por camara, reseta ao voltar a faixa.
+  var foraDesde={}; function qtdAlerta(){try{var agora=Date.now(),vistos={},cont={},qtd=0;document.querySelectorAll('.pill').forEach(function(p,i){var card=p.closest('.card'),nome=card?card.querySelector('strong'):null,base=(nome?nome.textContent.trim():'')||('camara-'+i);cont[base]=(cont[base]||0)+1;var chave=base+'#'+cont[base];vistos[chave]=1;if(p.classList.contains('alerta')){if(!foraDesde[chave])foraDesde[chave]=agora;if(agora-foraDesde[chave]>=40*60*1000)qtd++;}else if(p.classList.contains('offline')){qtd++;}else{delete foraDesde[chave];}});Object.keys(foraDesde).forEach(function(k){if(!vistos[k])delete foraDesde[k];});return qtd;}catch(e){return 0;}} /* sem pontos de degelo nem rótulos Máx/Mín no gráfico simples: sirene/banner/notificacao so apos 40min continuos fora da faixa; antes, so a cor vermelha. Timer por camara, reseta ao voltar a faixa.
 
   function verificar(){
     var qtd=qtdAlerta(), agora=qtd>0;var reconhecido=agora&&Date.now()<reconhecidoAte&&qtd<=qtdReconhecida;btnReconhecer.hidden=!agora;if(!reconhecido&&btnReconhecer.textContent!=='Reconhecer alarme')btnReconhecer.textContent='Reconhecer alarme';
