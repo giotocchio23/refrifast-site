@@ -22,7 +22,7 @@ canvas.hist{height:190px;background:transparent;border:1px solid rgba(65,182,230
 #erro{color:#ffb020;min-height:20px}
 .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{width:auto;padding:9px 14px;background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.55)}.tabs button.on{background:#41B6E6;color:#020c1f}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:14px;color:#ffffff;font-weight:600}
-canvas.dia{height:190px}.periodos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.periodo{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.periodo b{color:#ffffff}.legenda{font-size:13px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+canvas.dia{height:320px}@media(max-width:560px){canvas.dia{height:240px}}.periodos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.periodo{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.periodo b{color:#ffffff}.legenda{font-size:13px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-size:18px;padding:8px 0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 label{font-size:14px;color:#ffffff;font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.kpi{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#ffffff;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
 canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
@@ -521,7 +521,7 @@ function ouvirDevices(acesso = acessoAtual) {
               <div class="mini"><div class="rot">Média (24h)</div><div class="val" id="med24-${id}">—</div><div class="quando">Base: leituras das últimas 24 horas</div></div>
             </div>
             <canvas class="dia" id="dia-${id}" width="640" height="190"></canvas>
-            <div class="legenda muted">— temperatura hoje, por hora</div>
+            <div class="legenda muted">— temperatura nas últimas 3 horas</div>
             <div class="stats muted" id="dia-stats-${id}"></div>
             <p class="muted">${d.lastUpdated ? 'Última atualização: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : 'Sem atualização registrada'}</p>
           </div>
@@ -892,25 +892,25 @@ function desenharDia(id,dev={}){
       if(per)per.innerHTML=''; if(ins)ins.textContent=''; return;}
     // só o dia atual (00h às 24h): linha simples temperatura x hora
     const hoje=new Date(); hoje.setHours(0,0,0,0);
-    let inicio=hoje.getTime(), lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
-    let rotulo='hoje';
-    if(!lista.length){ctx.fillStyle='#cfe9ff';ctx.font='14px Arial';ctx.fillText('Sem leituras hoje ainda',10,20);if(st)st.innerHTML='';if(per)per.innerHTML='';if(ins)ins.textContent='';return;} if(lista.length<2){ /* sem fallback para outro dia: */
+    let listaDia=ents.filter(e=>e.ts>=hoje.getTime()&&e.ts<hoje.getTime()+864e5);let fim3=ents[ents.length-1].ts;let inicio=fim3-3*36e5, lista=ents.filter(e=>e.ts>=inicio&&e.ts<=fim3);
+    let rotulo='últimas 3 horas';
+    if(!lista.length){ctx.fillStyle='#cfe9ff';ctx.font='14px Arial';ctx.fillText('Sem leituras nas últimas 3 horas',10,20);if(st)st.innerHTML='';if(per)per.innerHTML='';if(ins)ins.textContent='';return;} if(lista.length<2){ /* sem fallback para outro dia: */
       /* lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
       */ rotulo='hoje'; }
     const vals=lista.map(e=>e.temp), min=Math.min(...vals), max=Math.max(...vals);
     const eMin=lista[vals.indexOf(min)], eMax=lista[vals.indexOf(max)];
-    const degelos=detectarDegelo(lista);
-    const padL=44,padR=14,padT=18,padB=26,W=cv.width,H=cv.height;
+    const degelos=detectarDegelo(listaDia);
+    const padL=64,padR=20,padT=24,padB=38,W=cv.width,H=cv.height;
     const rg=(max-min)||1, lo=min-rg*.12, hi=max+rg*.12;
-    const X=ts=>padL+(ts-inicio)/864e5*(W-padL-padR);
+    const X=ts=>padL+(ts-inicio)/(3*36e5)*(W-padL-padR);
     const Y=v=>H-padB-(v-lo)/(hi-lo)*(H-padT-padB);
     ctx.strokeStyle='rgba(255,255,255,.18)';ctx.fillStyle='#cfe9ff';ctx.font='12px Arial';
-    [0,6,12,18,24].forEach(h=>{const x=X(inicio+h*36e5);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();ctx.fillText(h+'h',x-8,H-8);});
+    [0,1,2,3].forEach(h=>{const x=X(inicio+h*36e5);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();const d=new Date(inicio+h*36e5);ctx.font='16px Arial';ctx.fillText(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),Math.min(x-20,W-58),H-10);});
     /* gráfico simples: sem faixa de alerta
     if(dev.minTemp!=null&&dev.maxTemp!=null){ctx.fillStyle='rgba(65,182,230,.10)';
       */
     ctx.strokeStyle='#41B6E6';ctx.lineWidth=2.5;ctx.beginPath();
-    lista.forEach((e,i)=>{const x=X(e.ts),y=Y(e.temp);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    lista.forEach((e,i)=>{const x=X(e.ts),y=Y(e.temp);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();const ult3=lista[lista.length-1];ctx.fillStyle='#41B6E6';ctx.beginPath();ctx.arc(X(ult3.ts),Y(ult3.temp),5,0,7);ctx.fill();
     /* sem pontos de degelo nem rótulos Máx/Mín no gráfico simples
     ctx.fillStyle='#ffb020';
     degelos.forEach(e=>{ctx.beginPath();ctx.arc(X(e.ts),Y(e.temp),5,0,7);ctx.fill();});
@@ -931,7 +931,7 @@ function desenharDia(id,dev={}){
       setTxt('max24-quando-'+id, 'Registro: '+new Date(eMx24.ts).toLocaleString('pt-BR'));
       setTxt('min24-quando-'+id, 'Registro: '+new Date(eMn24.ts).toLocaleString('pt-BR'));
     }
-    if(st)st.innerHTML=`<span>Dia: <b>${rotulo}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${media.toFixed(1)}°C</b></span><span>Degelos prováveis: <b>${degelos.length}</b>${degelos.length?' ('+degelos.map(e=>new Date(e.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})).join(', ')+')':''}</span>`;
+    if(st)st.innerHTML=`<span><b>${rotulo}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${media.toFixed(1)}°C</b></span><span>Degelos prováveis: <b>${degelos.length}</b>${degelos.length?' ('+degelos.map(e=>new Date(e.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})).join(', ')+')':''}</span>`;
     // análise por parte do dia
     const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]];
     let melhor=null;
@@ -1006,7 +1006,7 @@ function analisarCiclo(ents,cad,dev){
       if(p){p.obsMin+=dtMin;p.onMin+=dtMin*fracaoLigado;
         if(b.temp>a.temp)p.subida+=b.temp-a.temp;}
     }
-    lista.forEach(e=>{const h=new Date(e.ts).getHours();
+    listaDia.forEach(e=>{const h=new Date(e.ts).getHours();
       const p=partes.find(x=>h>=x.h1&&h<x.h2);
       if(p){p.temps.push(e.temp);p.max=p.max==null?e.temp:Math.max(p.max,e.temp);}});
   }
