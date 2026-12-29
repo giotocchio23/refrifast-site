@@ -85,7 +85,7 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 <label>Cliente / estabelecimento<input id="novo-cliente" type="text" placeholder="Ex.: Supermercado Exemplo — Anápolis"></label>
 <label id="campo-owner-email">E-mail do cliente<input id="novo-owner-email" type="email" placeholder="cliente@exemplo.com"></label>
 <label id="campo-owner-uid">UID do cliente (ownerUid)<input id="novo-owner-uid" type="text" placeholder="UID do Authentication"></label>
-<label>ID do sensor<input id="novo-id" type="text" placeholder="Deixe vazio para gerar automaticamente"></label>
+<label hidden>ID do sensor<input id="novo-id" type="text" placeholder="Deixe vazio para gerar automaticamente"></label>
 <label>Tipo de câmara<select id="novo-tipo"><option value="">Selecione</option><option>Congelados</option><option>Resfriados</option><option>Expositor</option><option>Câmara de gelo</option><option>Outro</option></select></label>
 <label>Alerta abaixo de (°C)<input id="novo-min" type="number" step="0.5" placeholder="Ex.: -25"></label>
 <label>Alerta acima de (°C)<input id="novo-max" type="number" step="0.5" placeholder="Ex.: -15"></label>
@@ -103,7 +103,7 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 </div>
 </details>
 <p class="nota" id="cadastrarNota"></p>
-<div class="btns"><button id="btnCadastrarDevice" type="button">Salvar câmara</button><button id="btnLimparCadastro" type="button" class="ghost" style="width:100%;padding:14px">Limpar / nova câmara</button></div>
+<div class="btns"><button id="btnCadastrarDevice" type="button">Gerar código de ativação da placa</button><button id="btnLimparCadastro" type="button" class="ghost" style="width:100%;padding:14px">Limpar / nova câmara</button></div>
 <p class="muted" id="msgCadastrar" role="status"></p>
 <h3>Câmaras cadastradas <span class="muted" id="totalCadastradas"></span></h3>
 <input id="buscaCadastradas" type="search" placeholder="Buscar por câmara, cliente ou ID do sensor">
@@ -140,7 +140,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, equalTo }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
 const erro = document.getElementById('erro');
 if (firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
@@ -148,7 +149,8 @@ if (firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
 }
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getDatabase(app);document.getElementById('btnAlertas')?.addEventListener('click',async()=>{try{if(!('Notification' in window)||!auth.currentUser)return;if(await Notification.requestPermission()!=='granted')return;const sw=await navigator.serviceWorker.register('/monitoramento/firebase-messaging-sw.js',{scope:'/monitoramento/firebase-cloud-messaging-push-scope'});await new Promise(r=>{if(sw.active)return r();const w=sw.installing||sw.waiting;if(!w)return r();w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant')r();});setTimeout(r,8000);});const token=await getToken(getMessaging(app),{vapidKey:'BMJRRWplxIdogv6BUEakNvK1S99iZ-HSDaIFjegIdmbbZgXmzAoZhCaPzWvLO1FAuV2IXuoYhDU5IMd4JpNn104',serviceWorkerRegistration:sw});if(token)await update(ref(db,'users/'+auth.currentUser.uid+'/fcmTokens'),{[token]:true});}catch(e){console.error('FCM',e);}});
+const db = getDatabase(app);
+const functions = getFunctions(app, 'us-central1');document.getElementById('btnAlertas')?.addEventListener('click',async()=>{try{if(!('Notification' in window)||!auth.currentUser)return;if(await Notification.requestPermission()!=='granted')return;const sw=await navigator.serviceWorker.register('/monitoramento/firebase-messaging-sw.js',{scope:'/monitoramento/firebase-cloud-messaging-push-scope'});await new Promise(r=>{if(sw.active)return r();const w=sw.installing||sw.waiting;if(!w)return r();w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant')r();});setTimeout(r,8000);});const token=await getToken(getMessaging(app),{vapidKey:'BMJRRWplxIdogv6BUEakNvK1S99iZ-HSDaIFjegIdmbbZgXmzAoZhCaPzWvLO1FAuV2IXuoYhDU5IMd4JpNn104',serviceWorkerRegistration:sw});if(token)await update(ref(db,'users/'+auth.currentUser.uid+'/fcmTokens'),{[token]:true});}catch(e){console.error('FCM',e);}});
 
 document.getElementById('btnEntrar').onclick = async () => {
   erro.textContent = '';
@@ -330,7 +332,7 @@ function limparFormularioCadastro() {
     .forEach(c => { campoNovo(c).value = ''; });
   campoNovo('id').disabled = false;
   if (acessoAtual && acessoAtual.isAdmin) { campoNovo('owner-uid').value=''; campoNovo('owner-email').value=''; }
-  document.getElementById('btnCadastrarDevice').textContent = 'Salvar câmara';
+  document.getElementById('btnCadastrarDevice').textContent = 'Gerar código de ativação da placa';
   document.getElementById('msgCadastrar').textContent = '';
 }
 function preencherFormularioCadastro(id, d) {
@@ -350,6 +352,17 @@ function preencherFormularioCadastro(id, d) {
   document.getElementById('btnCadastrarDevice').textContent = 'Salvar alterações';
   document.getElementById('msgCadastrar').textContent = 'Editando ' + (d.name || id) + ' (' + id + ').';
   aplicarAba('cadastrar'); window.scrollTo({top:0, behavior:'smooth'});
+}
+async function gerarCodigoPlaca(deviceId) {
+  const fn = httpsCallable(functions, 'gerarCodigoAtivacao');
+  const r = await fn(deviceId ? {deviceId} : {});
+  return r.data;
+}
+function mostrarCodigoPlaca(codigo, expiresAt) {
+  const validade = new Date(expiresAt).toLocaleString('pt-BR');
+  const txt = 'Código único de ativação da placa: ' + codigo + ' (válido até ' + validade + ', uso único). No portal da placa (Wi-Fi RefrifastGo-Setup), informe só o Wi-Fi da loja e este código: o device-id e o token seguro são gerados automaticamente, sem digitar token. A câmara aparece na lista quando a placa ativar.';
+  document.getElementById('msgCadastrar').textContent = txt;
+  return txt;
 }
 function renderListaCadastradas() {
   const lista = document.getElementById('listaCadastradas');
@@ -374,9 +387,18 @@ function renderListaCadastradas() {
     item.innerHTML = `<div><b>${esc(d.name || id)}</b>
       <span class="muted">${esc(d.client || d.estabelecimento || 'Sem cliente informado')} · ID: ${esc(id)}${d.ownerEmail ? ' · ' + esc(d.ownerEmail) : ''}${!d.ownerUid ? ' · <span class="alerta">pendente de vínculo (sem ownerUid)</span>' : ''}</span><br>
       <span class="muted">${esc(status)}${d.minTemp != null && d.maxTemp != null ? ' · faixa ' + esc(d.minTemp) + '°C a ' + esc(d.maxTemp) + '°C' : ''}</span></div>
-      <div class="acoes"><button type="button" class="ghost" data-ver>Ver</button><button type="button" class="ghost" data-editar>Editar</button></div>`;
+      <div class="acoes"><button type="button" class="ghost" data-ver>Ver</button><button type="button" class="ghost" data-editar>Editar</button><button type="button" class="ghost" data-codigo>Código placa</button><button type="button" class="ghost" data-revogar>Revogar placa</button></div>`;
     item.querySelector('[data-ver]').onclick = () => { aplicarAba('principal'); window.scrollTo({top:0, behavior:'smooth'}); };
     item.querySelector('[data-editar]').onclick = () => preencherFormularioCadastro(id, d);
+    item.querySelector('[data-codigo]').onclick = async () => {
+      try { const r = await gerarCodigoPlaca(id); alert(mostrarCodigoPlaca(r.codigo, r.expiresAt)); }
+      catch (e) { alert('Não foi possível gerar o código: ' + (e.message || e)); }
+    };
+    item.querySelector('[data-revogar]').onclick = async () => {
+      if (!confirm('Revogar o token desta placa? Ela para de enviar até ser reativada com um novo código.')) return;
+      try { await httpsCallable(functions, 'revogarTokenPlaca')({deviceId: id}); alert('Token revogado. Gere um novo código para reativar a placa.'); }
+      catch (e) { alert('Não foi possível revogar: ' + (e.message || e)); }
+    };
     lista.appendChild(item);
   }
 }
@@ -393,11 +415,7 @@ document.getElementById('btnCadastrarDevice').onclick = async () => {
   if ((minTemp == null) !== (maxTemp == null) || (minTemp != null && minTemp >= maxTemp)) {
     msg.textContent = 'Confira os limites: alerta abaixo deve ser menor que alerta acima.'; return;
   }
-  let id = editandoDeviceId || texto('id').toLowerCase();
-  if (id && !/^[a-z0-9][a-z0-9_-]*$/.test(id)) {
-    msg.textContent = 'ID do sensor: use só letras minúsculas, números, hífen ou underline.'; return;
-  }
-  if (!id) id = gerarIdSensor(nome);
+  let id = editandoDeviceId; // câmara nova: device-id é gerado pela Cloud Function na ativação da placa
   // Cliente: ownerUid sempre o próprio (auto-cadastro). Admin: o informado.
   const ownerUid = acessoAtual.isAdmin ? (texto('owner-uid') || null) : acessoAtual.uid;
   const ownerEmail = acessoAtual.isAdmin ? (texto('owner-email').toLowerCase() || null) : (acessoAtual.email || null);
@@ -428,12 +446,9 @@ document.getElementById('btnCadastrarDevice').onclick = async () => {
       await update(ref(db, 'devices/' + id), {...dados, cadastro: {...cadAtual, ...cadastroMotor}});
       msg.textContent = 'Câmara atualizada: ' + nome + ' (' + id + ').';
     } else {
-      const existente = await get(ref(db, 'devices/' + id));
-      if (existente.exists()) {
-        msg.textContent = 'Já existe um sensor com o ID ' + id + '. Use outro ID ou edite o existente na lista.';
-        return;
-      }
-      const codigoAtivacao = Array.from({length: 8}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await set(ref(db, 'devices/' + id), {...dados, codigoAtivacao, currentTemp: null, lastUpdated: null, createdAt: Date.now(), createdBy: acessoAtual.uid}); try { await set(ref(db, 'activationCodes/' + codigoAtivacao), {deviceId: id, criadoEm: Date.now(), criadoPor: acessoAtual.uid}); } catch (e) { console.warn('activationCodes', e); }
+      const r = await httpsCallable(functions, 'gerarCodigoAtivacao')({dados});
+      const codigoAtivacao = r.data.codigo;
+      var codigoExpiresAt = r.data.expiresAt;
       // Admin vinculando cliente: cria users/<uid> se ainda não existir
       // (nunca sobrescreve role existente).
       if (acessoAtual.isAdmin && ownerUid) {
@@ -445,10 +460,9 @@ document.getElementById('btnCadastrarDevice').onclick = async () => {
           });
         } catch (e) { console.warn('Não foi possível criar users/' + ownerUid, e); }
       }
-      msg.textContent = 'Câmara cadastrada: ' + nome + ' · ID do sensor: ' + id + ' · Código de ativação do cliente: ' + codigoAtivacao +
-        (ownerUid ? '. Já aparece para o cliente ao entrar.' : '. Pendente: informe o UID do cliente para ele enxergar.');
+      const txtCodigo = mostrarCodigoPlaca(codigoAtivacao, codigoExpiresAt) + (ownerUid ? '' : ' Pendente: informe o UID/e-mail do cliente para ele enxergar a câmara.');
       limparFormularioCadastro();
-      document.getElementById('msgCadastrar').textContent = msg.textContent;
+      document.getElementById('msgCadastrar').textContent = txtCodigo;
     }
   } catch (e) {
     console.error('Erro ao cadastrar device:', e);
