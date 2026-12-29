@@ -933,7 +933,7 @@ function desenharDia(id,dev={}){
     }
     if(st)st.innerHTML=`<span><b>${rotulo}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${media.toFixed(1)}°C</b></span><span>Degelos prováveis: <b>${degelos.length}</b>${degelos.length?' ('+degelos.map(e=>new Date(e.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})).join(', ')+')':''}</span>`;
     // análise por parte do dia
-    const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]];
+    lista=listaDia;const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]];
     let melhor=null;
     if(per)per.innerHTML=partes.map(([nome,h1,h2])=>{
       const l=lista.filter(e=>{const h=new Date(e.ts).getHours();return h>=h1&&h<h2;});
