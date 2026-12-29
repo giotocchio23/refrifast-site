@@ -4,7 +4,7 @@ importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-com
 // "installing"/"waiting" e o subscribe do push falha mesmo com a permissao concedida.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-firebase.initializeApp({apiKey:"AIzaSyDjwnOHvLDI1R-x28wnwMweiMNfl9celwY",authDomain:"refrifastgo.firebaseapp.com",databaseURL:"https://refrifastgo-default-rtdb.firebaseio.com",projectId:"refrifastgo",messagingSenderId:"694306247301",appId:"1:694306247301:web:9c1e5d3a2b7f4e8d0c6a5b"});
+firebase.initializeApp({apiKey:"AIzaSyDjwnOHvLDI1R-x28wnwMweiMNfl9celwY",authDomain:"refrifastgo.firebaseapp.com",databaseURL:"https://refrifastgo-default-rtdb.firebaseio.com",projectId:"refrifastgo",messagingSenderId:"694306247301",appId:"1:694306247301:web:e544dcdd0d568344338fec"});
 const m = firebase.messaging();
 m.onBackgroundMessage((p) => {
   const n = p.notification || {};
