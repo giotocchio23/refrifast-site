@@ -896,7 +896,7 @@ function desenharDia(id,dev={}){
     let rotulo='últimas 3 horas';
     if(!lista.length){ctx.fillStyle='#cfe9ff';ctx.font='14px Arial';ctx.fillText('Sem leituras nas últimas 3 horas',10,20);if(st)st.innerHTML='';if(per)per.innerHTML='';if(ins)ins.textContent='';return;} if(lista.length<2){ /* sem fallback para outro dia: */
       /* lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
-      */ rotulo='hoje'; }
+      */ rotulo='últimas 3 horas'; }
     const vals=lista.map(e=>e.temp), min=Math.min(...vals), max=Math.max(...vals);
     const eMin=lista[vals.indexOf(min)], eMax=lista[vals.indexOf(max)];
     const degelos=detectarDegelo(listaDia);
@@ -1006,7 +1006,7 @@ function analisarCiclo(ents,cad,dev){
       if(p){p.obsMin+=dtMin;p.onMin+=dtMin*fracaoLigado;
         if(b.temp>a.temp)p.subida+=b.temp-a.temp;}
     }
-    listaDia.forEach(e=>{const h=new Date(e.ts).getHours();
+    lista.forEach(e=>{const h=new Date(e.ts).getHours();
       const p=partes.find(x=>h>=x.h1&&h<x.h2);
       if(p){p.temps.push(e.temp);p.max=p.max==null?e.temp:Math.max(p.max,e.temp);}});
   }
