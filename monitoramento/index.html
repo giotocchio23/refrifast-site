@@ -24,7 +24,7 @@ canvas.hist{height:190px;background:transparent;border:1px solid rgba(65,182,230
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:14px;color:#ffffff;font-weight:600}
 canvas.dia{height:320px}@media(max-width:560px){canvas.dia{height:240px}}.periodos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.periodo{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.periodo b{color:#ffffff}.legenda{font-size:13px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-size:18px;padding:8px 0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 label{font-size:14px;color:#ffffff;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.energia-resumo{margin:4px 0 12px}.energia-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.energia-numero{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:14px 8px;text-align:center}.energia-numero span{display:block;font-size:13px;color:#9ca3af}.energia-numero b{display:block;font-size:28px;line-height:1.2;margin-top:6px}.energia-frase{font-size:17px;margin:12px 2px}.kpi{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#ffffff;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.energia-resumo{margin:4px 0 12px}.energia-numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.energia-numero{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px 4px;text-align:center;min-width:0}.energia-numero span{display:block;font-size:13px;color:#9ca3af}.energia-numero b{display:block;font-size:clamp(20px,6vw,28px);line-height:1.2;margin-top:6px;white-space:nowrap}.energia-frase{font-size:17px;margin:12px 2px}.kpi{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#ffffff;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
 canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
 .wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
@@ -1122,7 +1122,7 @@ function degeloDia(cad){const kw=cad.degeloPotenciaKw??1.2,vezes=cad.degelosDia?
   }
   if(cad.hp>0) return {kw:cad.hp*0.746*1.15,
     fonte:'estimada de '+cad.hp+' HP (1 HP = 0,746 kW, +15% de perdas do motor)'};
-  return {kw:2.06, fonte:'padrão de teste 2,06 kW; para usar o cadastro, preencha potência (kW), corrente + tensão, ou HP no cadastro'};
+  return {kw:null, fonte:'sem potência cadastrada — preencha potência (kW), corrente + tensão, ou HP no cadastro para estimar o gasto'};
 }
 function analisarCiclo(ents,cad,dev){
   const comData=ents.filter(e=>e.ts).sort((a,b)=>a.ts-b.ts);
@@ -1263,6 +1263,23 @@ function preencherResumoEnergia(id,custoDia,custoMes,recs){const rh=document.get
 function renderConsumoIA(id,d,ents){
   const box=document.getElementById('consumo-'+id), ia=document.getElementById('ia-'+id);
   if(!box||!ia)return;
+  // Correção 2026-12-30: câmara offline/sem leitura recente NÃO mostra custo.
+  // A estimativa é potência × ciclo × tarifa projetada (×7/×30); sem leitura
+  // nova, ela continuava exibindo gasto como se a câmara estivesse
+  // trabalhando agora — foi o que aconteceu com a placa de bancada.
+  // Critério de offline: o mesmo da aba Principal (statusLeitura, 15 min).
+  const stLeitura=statusLeitura(d);
+  if(stLeitura[0]==='offline'){
+    preencherResumoEnergia(id,null,null,[]);
+    const rf=document.getElementById('resumo-frase-'+id);
+    if(rf)rf.textContent=stLeitura[1]+'. Estimativa de gasto pausada enquanto não houver leitura nova.';
+    box.innerHTML='<p class="muted">'+esc(stLeitura[1])+'.</p>'+
+      '<p class="nota">A estimativa de energia usa o histórico de temperatura desta câmara. Sem leitura recente, ela fica pausada: mostrar um custo agora seria apresentar como gasto real um número que os dados não sustentam. Assim que o sensor voltar a enviar, a estimativa retorna sozinha.</p>';
+    ia.innerHTML='';
+    const cv=document.getElementById('custo-'+id);
+    if(cv){const cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);}
+    return;
+  }
   const cad=dadosCadastro(d), pot=potenciaMotor(cad), an=analisarCiclo(ents,cad,d);
   const tarifa=cad.tarifaKwh>0?cad.tarifaKwh:1.23;
   const horasDia=an.duty*24;
