@@ -688,7 +688,7 @@ function selecionarAlertas(alertas, deviceId, isAdmin) {
 const
   lista=alertas||[];
   const
-    ehReal=a=>!a.resolvido&&newRegExp('^(Temperatura|Monitor|Erro)').test(String(a.tipo||''));
+    al=a=>!a.resolvido&&new/**/RegExp('^(Temperatura|Monitor|Erro)').test(String(a.tipo||''));
   const
     doDevice=lista.filter(a=>(a.deviceRef===deviceId||a.pai===deviceId)&&ehReal(a));
   if(doDevice.length)return(doDevice.slice(0,5));
