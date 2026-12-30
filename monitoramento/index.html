@@ -73,8 +73,17 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 </section>
 
 <section id="painel" hidden>
-<div class="row"><div class="titulo-camaras"><h2 id="tituloCamaras">Suas câmaras</h2><span id="seloAcesso" class="selo-acesso" hidden></span></div><button class="ghost" id="btnSair">Sair</button></div>
-<p class="muted" id="acessoInfo"></p>
+<div class="row"><div class="titulo-camaras"><h2 id="tituloCamaras">Suas câmaras</n></div><button class="ghost" id="btnSair">Sair</button></div>
+<section
+  class="tab-panel"
+  data-panel="config"
+  hidden>
+  <span
+    id="seloAcesso"
+    class="selo-acesso"
+    hidden></span>
+  <p class="muted" id="acessoInfo"></p>
+</section>
 <div id="devices"><div class="card" role="status">Carregando câmaras do Firebase…</div></div>
 
 <section id="cadastrarPanel" class="card tab-panel" data-panel="cadastrar" hidden>
@@ -112,7 +121,7 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 <section id="pushCelular" class="card tab-panel" data-panel="principal"><h2>📲 Alerta no celular</h2><p class="muted">Quer ser avisado mesmo com o celular fechado/bloqueado? Toque no botão grande 👇</p><button id="btnPushCelular" type="button" style="font-size:21px;padding:22px 16px;border-radius:14px">🔔 Receber alerta com celular fechado</button><p id="msgPush" style="font-size:17px;min-height:24px;margin:12px 0 0"></p><div id="passoIphone" hidden style="background:#020c1f;border:2px solid #ffb020;border-radius:14px;padding:16px;margin-top:12px;text-align:center"><div style="font-size:19px;font-weight:800">🍎 No iPhone falta só 1 passo:</div><div style="font-size:46px;margin:14px 0">⬆️ ➜ ➕🏠 ➜ 📱</div><p style="font-size:17px;line-height:1.5;margin:0">Toque em <b>Compartilhar ⬆️</b> (embaixo da tela), depois em <b>“Adicionar à Tela de Início” ➕🏠</b>. Abra o painel pelo <b>ícone novo 📱</b> e toque no botão azul 🔔.</p></div></section><section id="ativarSensor" class="card tab-panel" data-panel="principal"><h2>🔑 Ativar sensor</h2><p class="muted">Recebeu um código de ativação? Digite aqui para vincular o sensor à sua conta.</p><input id="codigo-ativacao" type="text" placeholder="Código de ativação (ex.: AB12CD34)" autocomplete="off" style="text-transform:uppercase"><p id="msgAtivacao" style="color:#ffb020;min-height:20px"></p><button id="btnAtivarSensor" type="button">Vincular sensor à minha conta</button></section><section id="ajudaPanel" class="card tab-panel" data-panel="ajuda" hidden><h2>🆘 Manual de instalação</h2><p class="muted">Siga os desenhos, um passo de cada vez. É fácil! 😊</p><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">📦</div><div><b>1️⃣ Abra a caixa</b><p class="muted">Dentro tem: o sensor 🌡️, a fonte com o cabo 🔌 e o papel com o código de ativação 🔑. Guarde o código, ele é a chave do seu sensor!</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🧊</div><div><b>2️⃣ Escolha o lugar na câmara fria</b><p class="muted">Coloque o sensor dentro da câmara, na altura da mercadoria 🥩🥦. Longe da porta 🚪 e longe do vento do ventilador 🌬️. Não encoste na parede nem no gelo ❄️.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🔌</div><div><b>3️⃣ Ligue na tomada</b><p class="muted">Encaixe o cabo no sensor e ligue a fonte na tomada ⚡. A luzinha do sensor acende 💡. Não molhe o sensor 💧🚫 e não desligue da tomada.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">📶</div><div><b>4️⃣ Conecte no Wi-Fi</b><p class="muted">O sensor precisa do Wi-Fi da loja para mandar a temperatura 📡. Deixe o roteador perto e ligado. Depois de ligar, espere alguns minutos ⏳ para ele entrar na internet.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">📱</div><div><b>5️⃣ Crie sua conta no aplicativo</b><p class="muted">Abra esta página no celular, toque em <b>“Criar conta cliente”</b> 👆 e preencha: seu nome 🙋, empresa 🏢, e-mail 📧 e uma senha 🔒.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🔑</div><div><b>6️⃣ Digite o código de ativação</b><p class="muted">Na tela principal, em <b>“Ativar sensor”</b>, digite o código do papel igualzinho ⌨️ e toque em <b>“Vincular sensor à minha conta”</b> ✅. Pronto: a câmara aparece na sua lista!</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🌡️</div><div><b>7️⃣ Confira a temperatura</b><p class="muted">Veja se o número da temperatura apareceu na tela 👀. Verde/azul = tudo bem 👍. Vermelho = fora da faixa 🚨.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🔔</div><div><b>8️⃣ Ligue os alertas</b><p class="muted">Toque em <b>“Ativar alertas”</b> 🔔 e depois em <b>“Permitir”</b> ✅. Assim o celular avisa você se a câmara esquentar, mesmo com a tela fechada 📲.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🚨</div><div><b>9️⃣ Se tocar o alarme</b><p class="muted">A sirene toca quando a temperatura sai da faixa 🌡️🔥 ou quando o sensor fica <b>15 minutos sem mandar leitura</b> 📴. Confira: porta fechada? 🚪 Tomada ligada? 🔌 Wi-Fi funcionando? 📶 Para pausar a sirene, toque em <b>“Reconhecer alarme”</b> 🤫 — ela fica quieta por 30 minutos e volta a tocar se o problema continuar.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🆘</div><div><b>🔟 Não funcionou?</b><p class="muted">Confira de novo: tomada 🔌, luzinha acesa 💡, Wi-Fi 📶 e código digitado certo 🔑. Ainda não foi? Chame a gente no WhatsApp 💬: <a href="https://wa.me/5562994859256" target="_blank" rel="noopener" style="color:#41B6E6">falar com a RefrifastGo</a>.</p></div></div></section><nav class="bottom-nav" aria-label="Seções do monitoramento">
 <button type="button" data-aba="principal" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg>Principal</button>
 <button type="button" data-aba="historico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>Histórico</button>
-<button type="button" data-aba="cadastro"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>Cadastro</button>
+<button type="button" data-aba="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>Configurações</button>
 <button type="button" data-aba="cadastrar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Cadastrar</button>
 <button type="button" data-aba="energia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h5l-1 9 8-11h-5z"/></svg>Energia e IA</button>
 </nav>
@@ -525,7 +534,13 @@ function ouvirDevices(acesso = acessoAtual) {
             <div class="stats muted" id="dia-stats-${id}"></div>
             <p class="muted">${d.lastUpdated ? 'Última atualização: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : 'Sem atualização registrada'}</p>
           </div>
-          <aside class="resumo">
+          </section>
+<section
+class="tab-panel"
+data-panel="config"
+hidden>
+<aside
+class="resumo">
             <h3>Resumo do dispositivo</h3>
             <p><b>ID do sensor:</b> ${esc(id)}<br>
             <b>Câmara:</b> ${esc(d.name || id)}<br>
@@ -534,6 +549,10 @@ function ouvirDevices(acesso = acessoAtual) {
             <h3 style="margin-top:18px">Janela de monitoramento</h3>
             <p>Histórico e cálculos baseados nas leituras dos últimos <b>30 dias</b>, com destaque para os últimos 7 dias. Quando a temperatura sai da faixa, alertas são enviados automaticamente por WhatsApp.</p>
           </aside>
+          </section>
+          <section
+          class="tab-panel"
+          data-panel="principal">
         </div>
         <h3>Últimos alertas</h3>
         <div class="alert-list" data-alertas-device="${esc(id)}"><p class="muted">Carregando alertas…</p></div>
@@ -541,7 +560,11 @@ function ouvirDevices(acesso = acessoAtual) {
         <section class="tab-panel" data-panel="historico" hidden>
         <h3>Histórico</h3>
         <div class="tabs" id="tabs-${id}">
-          <button data-dias="7" class="on">Semanal</button><button data-dias="30">Mensal</button><button data-dias="90">Trimestral</button>
+          <button
+          data-dias="1"
+          class="on">24h</button><button
+          data-dias="7">Semanal</button><button
+          data-dias="30">Mensal</button>
         </div>
         <canvas class="hist" id="hist-${id}" width="960" height="285" role="img" aria-label="Gráfico do histórico de temperatura"></canvas>
         <div class="legenda muted">Temperatura (média móvel) · mín. e máx. do período marcados</div>
@@ -549,7 +572,11 @@ function ouvirDevices(acesso = acessoAtual) {
         <div class="btns"><button id="pdf-${id}">Baixar PDF</button>
         <button id="wa-${id}">Enviar p/ WhatsApp</button></div>
         </section>
-        <section class="tab-panel" data-panel="cadastro" hidden>
+        <section
+        class="tab-panel"
+        data-panel="config"
+        hidden>
+        <h3>Cadastro</h3>
         <details ${cadVal(d,'potenciaKw')||cadVal(d,'hp')||cadVal(d,'correnteA')?'':'open'}>
           <summary>Cadastro da câmara e do motor</summary>
           <p class="nota">Dados da placa do equipamento e da câmara. São usados para estimar consumo e gerar recomendações de economia. Ficam salvos no Firebase, em <b>devices/${esc(id)}/cadastro</b>.</p>
@@ -628,12 +655,14 @@ function ouvirDevices(acesso = acessoAtual) {
           atualizarConsumoIA(id, {...d, cadastro});
         } catch(e) { msg.textContent='Sem permissão para salvar o cadastro. Confira as regras do banco.'; }
       };
-      let dias = 7;
+      let
+        dias=1;
       const tabs = el.querySelector('#tabs-'+CSS.escape(id));
       tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{dias=+b.dataset.dias;
         tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); desenharHistorico(id,dias,d);});
       el.querySelector('#pdf-'+CSS.escape(id)).onclick=()=>gerarPDF(id,d,dias);
       el.querySelector('#wa-'+CSS.escape(id)).onclick=async()=>{ await gerarPDF(id,d,dias);
+                                                                 
         const t=encodeURIComponent('Olá! Segue o histórico de temperatura da câmara '+(d.name||id)+' (RefrifastGo). Baixei o PDF aqui, anexo na conversa.');
         window.open('https://wa.me/?text='+t,'_blank'); };
       desenharHistorico(id,dias,d); desenharDia(id,d); atualizarConsumoIA(id,d);
@@ -656,14 +685,19 @@ function ouvirDevices(acesso = acessoAtual) {
 // ============================================================
 let alertasCache = null, alertasErro = false, ouvindoAlertas = false, unsubAlertas = null;
 function selecionarAlertas(alertas, deviceId, isAdmin) {
-  const lista = alertas || [];
-  const doDevice = lista.filter(a => a.deviceRef === deviceId || a.pai === deviceId);
-  if (doDevice.length) return doDevice.slice(0, 10);
-  // Alerta sem identificação de câmara: só o administrador vê
-  // (legado). Cliente nunca recebe alerta de outra câmara.
-  const identificados = lista.filter(a => a.deviceRef);
-  if (!isAdmin || identificados.length) return [];
-  return lista.slice(0, 10);
+const
+  lista=alertas||[];
+  const
+    ehReal=a=>!a.resolvido&&newRegExp('^(Temperatura|Monitor|Erro)').test(String(a.tipo||''));
+  const
+    doDevice=lista.filter(a=>(a.deviceRef===deviceId||a.pai===deviceId)&&ehReal(a));
+  if(doDevice.length)return(doDevice.slice(0,5));
+  //Alerta_sem_camara:_so_o_admin_ve_(legado)
+  const
+    identificados=lista.filter(a=>a.deviceRef&&ehReal(a));
+  if(!isAdmin||identificados.length)return[];
+  return(lista.filter(ehReal).slice(0,5));
+  
 }
 
 function campoAlerta(a, nomes) {
@@ -672,9 +706,7 @@ function campoAlerta(a, nomes) {
 }
 function achatarAlertas(valor, pai = null, saida = []) {
   if (!valor || typeof valor !== 'object') return saida;
-  const ehAlerta = ['type','tipo','event','evento','temperature','currentTemp','temp','timestamp','createdAt','resolved','resolvido']
-    .some(k => valor[k] != null);
-  if (ehAlerta) { saida.push({...valor, _pai: pai}); return saida; }
+  if(['type','tipo','event','evento','temperature','currentTemp','temp','timestamp','createdAt','resolved','resolvido'].some(k=>valor[k]!=null)){saida.push({...valor,_pai:pai});return/**/saida;}
   for (const [k, v] of Object.entries(valor)) achatarAlertas(v, pai ?? k, saida);
   return saida;
 }
@@ -754,7 +786,7 @@ function filtrar(ents,dias){
   const corte=Date.now()-dias*864e5;
   return {lista:comData.filter(e=>e.ts>=corte), semData:false};
 }
-function desenharHistorico(id,dias=7,dev={}) {
+function desenharHistorico(id,dias=1,dev={}) {
   onValue(query(ref(db, 'temp_history/' + id), limitToLast(5000)), snap => {
     const cv = document.getElementById('hist-' + id);
     if (!cv) return;
@@ -830,6 +862,21 @@ function desenharHistorico(id,dias=7,dev={}) {
       ctx.fillStyle='rgba(207,233,255,.62)';
       ctx.fillText(v.toFixed(1)+'°', padL-10, y);
     });
+    if(dev.minTemp!=null&&dev.maxTemp!=null){
+      [dev.minTemp,dev.maxTemp].forEach(function(v){
+        var
+          y=Y(v);
+        ctx.strokeStyle='rgba(255,176,32,.85)';
+        ctx.setLineDash([6,6]);
+        ctx.beginPath();
+        ctx.moveTo(padL,y);
+        ctx.lineTo(W-padR,y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='#ffb020';
+        ctx.fillText('Limite:'+v.toFixed(1)+'C',padL+6,y-6);
+      });
+    }
     ctx.textAlign='left'; ctx.textBaseline='alphabetic';
 
     // Só linha (sem área preenchida), curva suave pelos pontos médios.
@@ -859,7 +906,8 @@ function desenharHistorico(id,dias=7,dev={}) {
     // Poucos rótulos de tempo: só início e fim do período.
     if(comData){
       ctx.font='17px Arial'; ctx.fillStyle='rgba(207,233,255,.62)';
-      const fmt=ts=>new Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+      const
+        fmt=ts=>dias===1?newDate(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):newDate(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
       ctx.fillText(fmt(t0), padL, H-12);
       const fim=fmt(t1);
       ctx.fillText(fim, W-padR-ctx.measureText(fim).width, H-12);
@@ -1179,7 +1227,8 @@ async function gerarPDF(id,dev,dias){
   if(!ents){ const snap=await get(query(ref(db,'temp_history/'+id),limitToLast(5000))); ents=entradas(snap.val()); }
   const {lista,semData}=filtrar(ents,dias);
   const vals=lista.map(e=>e.temp);
-  const rotulo=dias===7?'Semanal':dias===30?'Mensal':'Trimestral';
+  const
+    rotulo=dias===1?'24h':dias===7?'Semanal':'Mensal';
   const { jsPDF } = window.jspdf;
   const doc=new jsPDF();
   doc.setFillColor(0,26,77); doc.rect(0,0,210,34,'F');
@@ -1263,7 +1312,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
 
   function verificar(){
     var qtd=qtdAlerta(), agora=qtd>0;var reconhecido=agora&&Date.now()<reconhecidoAte&&qtd<=qtdReconhecida;btnReconhecer.hidden=!agora;if(!reconhecido&&btnReconhecer.textContent!=='Reconhecer alarme')btnReconhecer.textContent='Reconhecer alarme';
-    if(banner.hidden===agora) banner.hidden=!agora;
+    if(banner.hidden===(agora&&!reconhecido))banner.hidden=!(agora&&!reconhecido);
     if(agora){
       var txt='⚠️ ALERTA: '+(qtd>1 ? qtd+' câmaras fora da faixa de temperatura!' : 'temperatura fora da faixa!');
       if(reconhecido)txt+=' (reconhecido — sirene pausada por 30 min)';if(banner.textContent!==txt) banner.textContent=txt;
