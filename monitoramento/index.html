@@ -902,12 +902,13 @@ function desenharHistorico(id,dias=1,dev={}) {
     };
     marcar(iMax,max,'Máx',true);
     if(iMin!==iMax) marcar(iMin,min,'Mín',false);
+    ctx.strokeStyle='#41B6E6';ctx.lineWidth=2.8;ctx.beginPath();pts.forEach((p,i)=>{i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.stroke();
 
     // Poucos rótulos de tempo: só início e fim do período.
     if(comData){
       ctx.font='17px Arial'; ctx.fillStyle='rgba(207,233,255,.62)';
       const
-        fmt=ts=>dias===1?newDate(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):newDate(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+        fmt=ts=>dias===1?new/**/Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):new/**/Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
       ctx.fillText(fmt(t0), padL, H-12);
       const fim=fmt(t1);
       ctx.fillText(fim, W-padR-ctx.measureText(fim).width, H-12);
