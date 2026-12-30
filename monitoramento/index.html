@@ -522,6 +522,7 @@ function ouvirDevices(acesso = acessoAtual) {
             <span class="sensor-tag">${esc(id)}</span>
             <div class="eyebrow">Temperatura atual</div>
             <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(2) + ' <small>°C</small>' : '—'}</div>
+          <div style="font-size:15px;margin-top:4px">Evaporador: <b>${d.evapTemp != null ? Number(d.evapTemp).toFixed(2) + ' °C' : '—'}</b>${d.evapOk === false ? ' (sensor com falha)' : ''}</div>
             <span class="pill ${cls}">${pillTxt}</span>
             <div class="faixa">Faixa configurada: <b>${faixaTxt}</b></div>
             <div class="mini-cards">
@@ -544,6 +545,7 @@ class="resumo">
             <h3>Resumo do dispositivo</h3>
             <p><b>ID do sensor:</b> ${esc(id)}<br>
             <b>Câmara:</b> ${esc(d.name || id)}<br>
+            <b>Firmware:</b> ${esc(d.firmwareVersion || d.firmware || '—')}<br>
             <b>Status de conexão:</b> ${txt}<br>
             <b>Origem dos dados:</b> Firebase Realtime Database${d.humidity != null ? '<br><b>Umidade:</b> ' + esc(d.humidity) + '%' : ''}</p>
             <h3 style="margin-top:18px">Janela de monitoramento</h3>
@@ -821,6 +823,10 @@ function desenharHistorico(id,dias=1,dev={}) {
     let lo=percentil(0.02), hi=percentil(0.98);
     if(hi-lo<2){ const c=(hi+lo)/2; lo=c-1; hi=c+1; }
     const folga=(hi-lo)*.12; lo-=folga; hi+=folga;
+    // Segunda curva (evaporador): inclui os percentis 2/98 do evaporador na escala.
+    const valsEvap=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>e.evapTemp);
+    const temEvap=valsEvap.length>=2;
+    if(temEvap){const sEv=[...valsEvap].sort((a,b)=>a-b);const pEv=q=>sEv[Math.max(0,Math.min(sEv.length-1,Math.floor(q*sEv.length)))];lo=Math.min(lo,pEv(0.02));hi=Math.max(hi,pEv(0.98));}
     const MAX_PONTOS=90;
     let serie=lista.map((e,i)=>({temp:e.temp, ts:e.ts, i}));
     if (serie.length>MAX_PONTOS){
@@ -859,6 +865,26 @@ function desenharHistorico(id,dias=1,dev={}) {
       const y=Y(v);
       ctx.strokeStyle='rgba(207,233,255,.10)'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    // Curva do evaporador (laranja), com a mesma suavizacao da curva ambiente.
+    if(temEvap){
+      const ptsEv=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>[X(e),Y(e.evapTemp)]);
+      const ptsEvS=[];
+      for(let i=0;i<ptsEv.length;i++){
+        if(i===0||i===ptsEv.length-1)ptsEvS.push(ptsEv[i]);
+        else ptsEvS.push([(ptsEv[i-1][0]+ptsEv[i][0])/2,(ptsEv[i-1][1]+ptsEv[i][1])/2],[(ptsEv[i][0]+ptsEv[i+1][0])/2,(ptsEv[i][1]+ptsEv[i+1][1])/2]);
+      }
+      if(ptsEvS.length>1){
+        ctx.beginPath();ctx.moveTo(ptsEvS[0][0],ptsEvS[0][1]);
+        for(let i=1;i+1<ptsEvS.length;i+=2)ctx.quadraticCurveTo(ptsEvS[i][0],ptsEvS[i][1],ptsEvS[i+1][0],ptsEvS[i+1][1]);
+        ctx.strokeStyle='#e8590c';ctx.lineWidth=2.5;ctx.stroke();
+        const ultEv=ptsEv[ptsEv.length-1];
+        ctx.beginPath();ctx.arc(ultEv[0],ultEv[1],4,0,Math.PI*2);ctx.fillStyle='#e8590c';ctx.fill();
+      }
+      ctx.font='bold 16px Arial';ctx.textAlign='left';
+      ctx.fillStyle='#2563eb';ctx.fillRect(W-250,30,18,4);ctx.fillStyle='#334155';ctx.fillText('Ambiente',W-226,36);
+      ctx.fillStyle='#e8590c';ctx.fillRect(W-130,30,18,4);ctx.fillStyle='#334155';ctx.fillText('Evaporador',W-106,36);
+      ctx.textAlign='center';
+    }
       ctx.fillStyle='rgba(207,233,255,.62)';
       ctx.fillText(v.toFixed(1)+'°', padL-10, y);
     });

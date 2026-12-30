@@ -234,6 +234,10 @@ exports.enviarTelemetria = onRequest({ region: REGIAO, cors: false, invoker: 'pu
   const corpo = req.body || {};
   const temp = numero(corpo.currentTemp);
   const sensorOk = corpo.sensorOk !== false && temp != null && temp >= -60 && temp <= 80;
+  // Segundo sensor (evaporador) - firmware v7+. Placas v6 nao enviam estes campos.
+  const evapTemp = numero(corpo.evapTemp);
+  const evapOk = corpo.evapOk === undefined ? null : corpo.evapOk !== false;
+  const temEvap = evapTemp !== null && Number.isFinite(evapTemp) && evapTemp > -100 && evapTemp < 150;
   const agora = Date.now();
   const devSnap = await db.ref('devices/' + placa.deviceId).once('value');
   const dev = devSnap.val() || {};
@@ -248,16 +252,27 @@ exports.enviarTelemetria = onRequest({ region: REGIAO, cors: false, invoker: 'pu
   const umidade = numero(corpo.humidity);
   if (umidade != null && umidade >= 0 && umidade <= 100) atualizacao.humidity = umidade;
   if (texto(corpo.firmware, 40)) atualizacao.firmware = texto(corpo.firmware, 40);
+  if (temEvap) { atualizacao.evapTemp = Math.round(evapTemp * 100) / 100; if (evapOk !== null) atualizacao.evapOk = evapOk; }
   await db.ref('devices/' + placa.deviceId).update(atualizacao);
   // Histórico no mesmo formato do painel, no máximo 1 ponto a cada 5 min.
   if (sensorOk && agora - (placa.segredo.lastHistoryAt || 0) >= 5 * 60 * 1000) {
-    await db.ref('temp_history/' + placa.deviceId).push({ temp: atualizacao.currentTemp, ts: agora });
+    const pontoHist = { temp: atualizacao.currentTemp, ts: agora };
+    if (temEvap) { pontoHist.evapTemp = atualizacao.evapTemp; if (evapOk !== null) pontoHist.evapOk = evapOk; }
+    await db.ref('temp_history/' + placa.deviceId).push(pontoHist);
     await db.ref('deviceSecrets/' + placa.deviceId + '/lastHistoryAt').set(agora);
   }
-  return res.json({
-    ok: true, serverTime: agora, name: dev.name || placa.deviceId,
-    minTemp: dev.minTemp ?? null, maxTemp: dev.maxTemp ?? null
-  });
+  // Configuracao remota opcional em devices/{deviceId}/config. Campos ausentes sao
+  // omitidos; placas v6 ignoram campos extras na resposta.
+  let cfg = {};
+  try { const cfgSnap = await db.ref('devices/' + placa.deviceId + '/config').once('value'); cfg = cfgSnap.val() || {}; }
+  catch (e) { console.warn('config nao lida', placa.deviceId, e.message); }
+  const resp = { ok: true, serverTime: agora, name: dev.name || placa.deviceId, minTemp: dev.minTemp ?? null, maxTemp: dev.maxTemp ?? null };
+  if (typeof cfg.calibAmb === 'number' && Number.isFinite(cfg.calibAmb)) resp.calibAmb = cfg.calibAmb;
+  if (typeof cfg.calibEvap === 'number' && Number.isFinite(cfg.calibEvap)) resp.calibEvap = cfg.calibEvap;
+  if (typeof cfg.intervaloSeg === 'number' && Number.isFinite(cfg.intervaloSeg) && cfg.intervaloSeg > 0) resp.intervaloSeg = cfg.intervaloSeg;
+  if (typeof cfg.otaVersao === 'string' && cfg.otaVersao) resp.otaVersao = cfg.otaVersao;
+  if (typeof cfg.otaUrl === 'string' && cfg.otaUrl) resp.otaUrl = cfg.otaUrl;
+  return res.json(resp);
 });
 
 // Painel: revoga o token da placa (perda/troca). Reativar gera outro.
