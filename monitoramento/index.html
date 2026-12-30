@@ -57,6 +57,34 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 .sensor-tag{float:right;font-size:11px;letter-spacing:.1em;border:1px solid rgba(207,233,255,.5);color:#cfe9ff;border-radius:999px;padding:3px 10px;text-transform:uppercase}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 @media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}.bottom-nav button{font-size:11px}.mini-cards{grid-template-columns:1fr 1fr 1fr;gap:7px}.mini{padding:9px}}
+/* ===== Chamados ===== */
+.btn-chamado{width:100%;margin:12px 0 4px;padding:14px;background:#41B6E6;color:#020c1f;border:1px solid #41B6E6;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
+.chamado-form{margin:10px 0;padding:12px;border:1px solid rgba(65,182,230,.55);border-radius:12px;background:rgba(65,182,230,.06)}
+.chamado-form textarea{width:100%;box-sizing:border-box;margin-top:4px}
+.chamado-form .fotos-label{display:block;margin:10px 0}
+.motivos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.motivos button{padding:9px 12px;background:transparent;color:#cfe9ff;border:1px solid rgba(65,182,230,.55);border-radius:999px;font-weight:700;cursor:pointer}
+.motivos button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
+.fotos-prev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.foto-prev{position:relative;width:76px;height:76px}
+.foto-prev img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid rgba(65,182,230,.55)}
+.foto-prev button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:#ff5a5a;color:#fff;border:none;font-weight:800;line-height:1;cursor:pointer}
+.btn-enviar-chamado{background:#41B6E6;color:#020c1f;border:1px solid #41B6E6;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}
+.btn-cancelar-chamado{background:transparent;color:#cfe9ff;border:1px solid rgba(65,182,230,.55);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+.chamados-tit{margin:16px 0 6px}
+.chamado-item{border:1px solid rgba(65,182,230,.35);border-radius:12px;padding:10px 12px;margin:8px 0}
+.chamado-item p{margin:6px 0}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.aberto{background:rgba(255,176,32,.16);color:#ffb020;border:1px solid #ffb020}
+.badge.atendido{background:rgba(65,182,230,.16);color:#41B6E6;border:1px solid #41B6E6}
+.chamado-fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chamado-fotos .thumb{padding:0;border:none;background:none;cursor:pointer}
+.chamado-fotos .thumb img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid rgba(65,182,230,.55)}
+.btn-atendido{margin:0 0 10px;background:transparent;color:#41B6E6;border:1px solid #41B6E6;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+#fotoOverlay{position:fixed;inset:0;z-index:200;background:rgba(2,12,31,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#fotoOverlay[hidden]{display:none}
+#fotoOverlay img{max-width:100%;max-height:82vh;border-radius:12px}
+#fotoOverlayFechar{background:#41B6E6;color:#020c1f;border:1px solid #41B6E6;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -86,6 +114,11 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 </section>
 <div id="devices"><div class="card" role="status">Carregando câmaras do Firebase…</div></div>
 
+<section class="card tab-panel" data-panel="config" id="chamadosAdminCard" hidden style="display:none">
+  <h3 id="chamadosAdminTitulo">Chamados dos clientes</h3>
+  <p class="muted">Chamados abertos pelos clientes no painel. Toque numa foto para ampliar. Quando resolver, toque em "Marcar atendido".</p>
+  <div id="chamadosAdminLista"><p class="muted">Nenhum chamado recebido.</p></div>
+</section>
 <section id="cadastrarPanel" class="card tab-panel" data-panel="config" hidden>
 <h2 style="margin-top:0">Cadastrar sensor e câmara fria</h2>
 <p class="muted" id="cadastrarInfo">Cadastre cada câmara separadamente. Um estabelecimento pode ter 11, 15, 20 ou mais câmaras ligadas à mesma conta.</p>
@@ -147,8 +180,10 @@ const firebaseConfig = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, equalTo }
+import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, equalTo, push, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getStorage, ref as refStorage, uploadBytes, getDownloadURL }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
 const erro = document.getElementById('erro');
@@ -158,6 +193,7 @@ if (firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+const storage = getStorage(app);
 const functions = getFunctions(app, 'us-central1');document.getElementById('btnAlertas')?.addEventListener('click',async()=>{try{if(!('Notification' in window)||!auth.currentUser)return;if(await Notification.requestPermission()!=='granted')return;const sw=await navigator.serviceWorker.register('/monitoramento/firebase-messaging-sw.js',{scope:'/monitoramento/firebase-cloud-messaging-push-scope'});await new Promise(r=>{if(sw.active)return r();const w=sw.installing||sw.waiting;if(!w)return r();w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant')r();});setTimeout(r,8000);});const token=await getToken(getMessaging(app),{vapidKey:'BMJRRWplxIdogv6BUEakNvK1S99iZ-HSDaIFjegIdmbbZgXmzAoZhCaPzWvLO1FAuV2IXuoYhDU5IMd4JpNn104',serviceWorkerRegistration:sw});if(token)await update(ref(db,'users/'+auth.currentUser.uid+'/fcmTokens'),{[token]:true});}catch(e){console.error('FCM',e);}});
 
 document.getElementById('btnEntrar').onclick = async () => {
@@ -255,6 +291,7 @@ onAuthStateChanged(auth, async user => {
     ouvindoDevices = false;
     if (unsubAlertas) { unsubAlertas(); unsubAlertas = null; }
     ouvindoAlertas = false;
+    encerrarChamados();
     alertasCache = null; alertasErro = false;
     devicesVisiveisCache = []; renderListaCadastradas();
     return;
@@ -557,6 +594,32 @@ class="resumo">
         </div>
         <h3>Últimos alertas</h3>
         <div class="alert-list" data-alertas-device="${esc(id)}"><p class="muted">Carregando alertas…</p></div>
+        <div class="chamado-box">
+          <button type="button" class="btn-chamado" data-abrir-chamado="${esc(id)}">Abrir chamado</button>
+          <form class="chamado-form" data-form-chamado="${esc(id)}" hidden>
+            <p class="muted">Conte o que está acontecendo. A RefrifastGo recebe o chamado na hora, com as fotos.</p>
+            <div class="motivos" data-motivos="${esc(id)}">
+              <button type="button" data-motivo="Temperatura estranha">Temperatura estranha</button>
+              <button type="button" data-motivo="O alarme tocou">O alarme tocou</button>
+              <button type="button" data-motivo="Barulho ou cheiro estranho">Barulho ou cheiro estranho</button>
+              <button type="button" data-motivo="Outro problema">Outro problema</button>
+            </div>
+            <label>Detalhes (opcional)
+              <textarea data-texto-chamado rows="3" maxlength="1000" placeholder="Ex.: a câmara está fazendo um barulho diferente desde ontem"></textarea>
+            </label>
+            <label class="fotos-label">Fotos do problema (opcional, até 3)
+              <input type="file" accept="image/*" multiple data-fotos-chamado>
+            </label>
+            <div class="fotos-prev" data-fotos-prev></div>
+            <div class="btns">
+              <button type="submit" class="btn-enviar-chamado">Enviar chamado</button>
+              <button type="button" class="btn-cancelar-chamado" data-cancelar-chamado>Cancelar</button>
+            </div>
+            <p class="muted" data-msg-chamado></p>
+          </form>
+          <h4 class="chamados-tit">Chamados desta câmara</h4>
+          <div class="chamado-list" data-chamados-device="${esc(id)}"><p class="muted">Nenhum chamado por aqui.</p></div>
+        </div>
         </section>
         <section class="tab-panel" data-panel="historico" hidden>
         <h3>Histórico</h3>
@@ -627,6 +690,7 @@ class="resumo">
         <div class="ia" id="ia-${id}"><h3>IA de melhorias RefrifastGo</h3><p class="muted">Analisando temperatura, degelos, movimento e consumo…</p></div></div>
         </section>`;
       box.appendChild(el);
+      ligarFormularioChamado(el, id, d);
       el.querySelector('#salvar-'+CSS.escape(id)).onclick = async () => {
         const minTemp = parseFloat(el.querySelector('#min-'+CSS.escape(id)).value);
         const maxTemp = parseFloat(el.querySelector('#max-'+CSS.escape(id)).value);
@@ -670,6 +734,7 @@ class="resumo">
     }
     aplicarAba(abaAtual);
     ouvirAlertas(); renderAlertas();
+    assinarChamados();
   }, e => { clearTimeout(timeout); ouvindoDevices=false; unsubDevices=null;
     console.error('Erro ao ler devices:', e);
     document.getElementById('devices').innerHTML =
@@ -1282,6 +1347,261 @@ async function gerarPDF(id,dev,dias){
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', {updateViaCache:'none'}).catch(() => {});
+// ============================================================
+// CHAMADOS DO CLIENTE — nó chamados/{deviceId}/{chamadoId}
+// - Cliente dono e admin abrem chamado no cartão da câmara
+//   (motivo + texto opcional + até 3 fotos comprimidas).
+// - Fotos sobem para o Storage em chamados/{deviceId}/{chamadoId}/fotoN.jpg.
+// - A função novoChamado (servidor) dispara o push para os admins.
+// - Admin vê todos os chamados (seção em Configurações) e marca atendido;
+//   cliente vê os das próprias câmaras, com o status.
+// ============================================================
+const CHAMADO_MAX_FOTOS = 3;
+let chamadosPorDevice = {};        // {deviceId: {chamadoId: chamado}}
+let unsubsChamados = [];
+let chamadosAssinados = new Set(); // deviceIds já assinados (cliente)
+let chamadosAdminAssinado = false;
+
+function assinarChamados() {
+  if (!acessoAtual) return;
+  if (acessoAtual.isAdmin) {
+    if (chamadosAdminAssinado) return;
+    chamadosAdminAssinado = true;
+    unsubsChamados.push(onValue(ref(db, 'chamados'), snap => {
+      chamadosPorDevice = snap.val() || {};
+      renderChamados();
+    }, () => { chamadosPorDevice = {}; renderChamados(); }));
+    return;
+  }
+  // Cliente: assina só as câmaras visíveis dele (as regras só deixam essas).
+  for (const [id] of devicesVisiveisCache) {
+    if (chamadosAssinados.has(id)) continue;
+    chamadosAssinados.add(id);
+    unsubsChamados.push(onValue(ref(db, 'chamados/' + id), snap => {
+      chamadosPorDevice[id] = snap.val() || {};
+      renderChamados();
+    }, () => { chamadosPorDevice[id] = {}; renderChamados(); }));
+  }
+}
+
+function encerrarChamados() {
+  unsubsChamados.forEach(u => { try { u(); } catch (e) {} });
+  unsubsChamados = [];
+  chamadosAssinados = new Set();
+  chamadosAdminAssinado = false;
+  chamadosPorDevice = {};
+}
+
+function listaChamados(deviceId) {
+  const mapa = chamadosPorDevice[deviceId] || {};
+  return Object.entries(mapa)
+    .map(([cid, c]) => ({cid, ...(c && typeof c === 'object' ? c : {})}))
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+
+function chamadoItemHTML(c) {
+  const quando = c.ts ? new Date(c.ts).toLocaleString('pt-BR') : '';
+  const atendido = c.status === 'atendido';
+  const fotos = Array.isArray(c.fotos) ? c.fotos.filter(f => f && f.url) : [];
+  return `<div class="chamado-item">
+    <div class="row"><strong>${esc(c.motivo || 'Chamado')}</strong>
+    <span class="badge ${atendido ? 'atendido' : 'aberto'}">${atendido ? 'Atendido' : 'Aberto'}</span></div>
+    ${c.texto ? `<p>${esc(c.texto)}</p>` : ''}
+    <p class="muted">${esc(c.camaraNome || c.deviceId || '')}${quando ? ' · ' + esc(quando) : ''}${c.autorEmail ? ' · ' + esc(c.autorEmail) : ''}</p>
+    ${fotos.length ? `<div class="chamado-fotos">${fotos.map(f => `<button type="button" class="thumb" data-ampliar="${esc(f.url)}"><img src="${esc(f.url)}" alt="Foto do chamado" loading="lazy"></button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function ligarAmpliar(raiz) {
+  raiz.querySelectorAll('[data-ampliar]').forEach(b =>
+    b.onclick = () => ampliarFoto(b.getAttribute('data-ampliar')));
+}
+
+function ampliarFoto(url) {
+  if (!url) return;
+  const ov = document.getElementById('fotoOverlay');
+  if (!ov) return;
+  ov.querySelector('img').src = url;
+  ov.hidden = false;
+}
+
+function renderChamados() {
+  document.querySelectorAll('[data-chamados-device]').forEach(box => {
+    const deviceId = box.getAttribute('data-chamados-device');
+    const itens = listaChamados(deviceId);
+    box.innerHTML = itens.length
+      ? itens.map(chamadoItemHTML).join('')
+      : '<p class="muted">Nenhum chamado por aqui.</p>';
+    ligarAmpliar(box);
+  });
+  renderChamadosAdmin();
+}
+
+function renderChamadosAdmin() {
+  const card = document.getElementById('chamadosAdminCard');
+  const box = document.getElementById('chamadosAdminLista');
+  if (!card || !box) return;
+  const ehAdmin = !!(acessoAtual && acessoAtual.isAdmin);
+  // Cliente nunca vê a seção (o atributo hidden continua com o sistema de abas).
+  card.style.display = ehAdmin ? '' : 'none';
+  if (!ehAdmin) return;
+  const todos = [];
+  for (const [deviceId, mapa] of Object.entries(chamadosPorDevice || {}))
+    for (const [cid, c] of Object.entries(mapa || {}))
+      todos.push({cid, deviceId, ...(c && typeof c === 'object' ? c : {})});
+  todos.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const abertos = todos.filter(c => c.status !== 'atendido').length;
+  const titulo = document.getElementById('chamadosAdminTitulo');
+  if (titulo) titulo.textContent = 'Chamados dos clientes' +
+    (abertos ? ` (${abertos} aberto${abertos > 1 ? 's' : ''})` : '');
+  if (!todos.length) { box.innerHTML = '<p class="muted">Nenhum chamado recebido.</p>'; return; }
+  box.innerHTML = todos.map(c => chamadoItemHTML(c) +
+    (c.status !== 'atendido'
+      ? `<button type="button" class="btn-atendido" data-atender="${esc(c.deviceId)}|${esc(c.cid)}">Marcar atendido</button>`
+      : '')).join('');
+  ligarAmpliar(box);
+  box.querySelectorAll('[data-atender]').forEach(b => b.onclick = async () => {
+    const [deviceId, cid] = b.getAttribute('data-atender').split('|');
+    b.disabled = true;
+    try {
+      await update(ref(db, `chamados/${deviceId}/${cid}`),
+        {status: 'atendido', atendidoEm: serverTimestamp(), atendidoPor: acessoAtual.email || acessoAtual.uid});
+    } catch (e) { b.disabled = false; }
+  });
+}
+
+// Comprime a foto no navegador: maior lado 1280 px, JPEG qualidade 0,8.
+async function comprimirFotoChamado(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const maior = Math.max(bmp.width, bmp.height);
+    const escala = Math.min(1, 1280 / maior);
+    const w = Math.max(1, Math.round(bmp.width * escala));
+    const h = Math.max(1, Math.round(bmp.height * escala));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.8));
+    if (blob) return blob;
+  } catch (e) { /* cai para o arquivo original abaixo */ }
+  if (file.size <= 5 * 1024 * 1024) return file;
+  throw new Error('Não foi possível preparar a foto. Tente uma foto menor.');
+}
+
+async function enviarChamado(deviceId, d, dados) {
+  const novoRef = push(ref(db, 'chamados/' + deviceId));
+  const chamadoId = novoRef.key;
+  const fotos = [];
+  for (let i = 0; i < dados.fotos.length; i++) {
+    const caminho = `chamados/${deviceId}/${chamadoId}/foto${i + 1}.jpg`;
+    const snapFoto = await uploadBytes(refStorage(storage, caminho),
+      dados.fotos[i], {contentType: 'image/jpeg'});
+    const url = await getDownloadURL(snapFoto.ref);
+    fotos.push({path: caminho, url});
+  }
+  await set(novoRef, {
+    motivo: dados.motivo,
+    texto: dados.texto || null,
+    fotos,
+    ts: serverTimestamp(),
+    status: 'aberto',
+    deviceId,
+    camaraNome: d.name || deviceId,
+    autorUid: acessoAtual.uid,
+    autorEmail: acessoAtual.email || null,
+    ownerUid: d.ownerUid || (acessoAtual.isAdmin ? null : acessoAtual.uid)
+  });
+  return chamadoId;
+}
+
+// Liga botão/formulário de chamado de UM cartão (chamar na montagem do cartão).
+function ligarFormularioChamado(el, id, d) {
+  const btnAbrir = el.querySelector(`[data-abrir-chamado="${CSS.escape(id)}"]`);
+  const form = el.querySelector(`[data-form-chamado="${CSS.escape(id)}"]`);
+  if (!btnAbrir || !form) return;
+  const msg = form.querySelector('[data-msg-chamado]');
+  const inputFotos = form.querySelector('[data-fotos-chamado]');
+  const prevBox = form.querySelector('[data-fotos-prev]');
+  const textoEl = form.querySelector('[data-texto-chamado]');
+  let motivoSel = '';
+  let fotosSel = []; // [{blob, url}] já comprimidas, na ordem escolhida
+
+  function desenharPrevias() {
+    prevBox.innerHTML = fotosSel.map((f, i) =>
+      `<span class="foto-prev"><img src="${f.url}" alt="Foto ${i + 1} do chamado"><button type="button" data-remover-foto="${i}" aria-label="Remover foto ${i + 1}">×</button></span>`).join('');
+    prevBox.querySelectorAll('[data-remover-foto]').forEach(b =>
+      b.onclick = () => {
+        const [rem] = fotosSel.splice(+b.getAttribute('data-remover-foto'), 1);
+        if (rem && rem.url) URL.revokeObjectURL(rem.url);
+        desenharPrevias();
+      });
+  }
+
+  btnAbrir.onclick = () => {
+    form.hidden = !form.hidden;
+    if (!form.hidden) form.scrollIntoView({behavior: 'smooth', block: 'center'});
+  };
+  form.querySelector('[data-cancelar-chamado]').onclick = () => { form.hidden = true; };
+  form.querySelectorAll('[data-motivo]').forEach(b => b.onclick = () => {
+    motivoSel = b.getAttribute('data-motivo');
+    form.querySelectorAll('[data-motivo]').forEach(x => x.classList.toggle('on', x === b));
+    msg.textContent = '';
+  });
+  inputFotos.onchange = async () => {
+    const arquivos = [...(inputFotos.files || [])];
+    inputFotos.value = '';
+    if (!arquivos.length) return;
+    msg.textContent = 'Preparando as fotos…';
+    for (const arq of arquivos) {
+      if (fotosSel.length >= CHAMADO_MAX_FOTOS) {
+        msg.textContent = `Limite de ${CHAMADO_MAX_FOTOS} fotos por chamado.`;
+        break;
+      }
+      try {
+        const blob = await comprimirFotoChamado(arq);
+        fotosSel.push({blob, url: URL.createObjectURL(blob)});
+      } catch (e) { msg.textContent = e.message || 'Uma foto não pôde ser usada.'; }
+    }
+    if (fotosSel.length) msg.textContent = '';
+    desenharPrevias();
+  };
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    if (!motivoSel) { msg.textContent = 'Escolha o motivo do chamado.'; return; }
+    const btnEnviar = form.querySelector('.btn-enviar-chamado');
+    btnEnviar.disabled = true;
+    msg.textContent = 'Enviando o chamado…';
+    try {
+      await enviarChamado(id, d, {
+        motivo: motivoSel,
+        texto: textoEl.value.trim(),
+        fotos: fotosSel.map(f => f.blob)
+      });
+      fotosSel.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+      fotosSel = []; desenharPrevias();
+      textoEl.value = '';
+      motivoSel = '';
+      form.querySelectorAll('[data-motivo]').forEach(x => x.classList.remove('on'));
+      form.hidden = true;
+      msg.textContent = '';
+      alert('Chamado enviado! A RefrifastGo já foi avisada.');
+    } catch (e) {
+      console.error('Erro ao enviar chamado:', e);
+      msg.textContent = 'Não foi possível enviar o chamado. Confira a conexão e tente de novo.';
+    }
+    btnEnviar.disabled = false;
+  };
+}
+
+// Fecha a foto ampliada (camada criada no Bloco D2).
+(function ligarOverlayFoto() {
+  const ov = document.getElementById('fotoOverlay');
+  if (!ov) return;
+  const fechar = () => { ov.hidden = true; ov.querySelector('img').src = ''; };
+  document.getElementById('fotoOverlayFechar').onclick = fechar;
+  ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
+})();
 </script>
 <script>
 // Alerta no app: quando algum dispositivo está com status "alerta" (fora da faixa,
@@ -1432,6 +1752,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', 
 })();
 </script>
 <script type="module" src="./auth-seguranca.js?v=2"></script>
+<div id="fotoOverlay" hidden>
+  <button type="button" id="fotoOverlayFechar">Fechar</button>
+  <img alt="Foto ampliada do chamado">
+</div>
 </body>
 
 </html>
