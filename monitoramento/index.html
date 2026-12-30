@@ -776,10 +776,10 @@ const ouvintesConsumo = {};
 function entradas(snapVal){
   // aceita: numero puro (antigo, sem timestamp), {temp,ts|timestamp|time}, chave=timestamp
   return Object.entries(snapVal||{}).map(([k,v])=>{
-    let temp, ts=null, defrost=false;
+    let temp, ts=null, defrost=false, evapTemp=null, evapOk=null;
     if(typeof v==='number'){ temp=v; const kn=Number(k); if(kn>1e12) ts=kn; }
-    else if(v&&typeof v==='object'){ temp=v.temp??v.temperature??v.value; ts=v.ts??v.timestamp??v.time??null; defrost=!!(v.defrost??v.degelo??v.defrosting??v.inDefrost); }
-    return {temp:Number(temp), ts: ts?Number(ts):null, defrost};
+    else if(v&&typeof v==='object'){ temp=v.temp??v.temperature??v.value; ts=v.ts??v.timestamp??v.time??null; defrost=!!(v.defrost??v.degelo??v.defrosting??v.inDefrost); evapTemp=v.evapTemp??null; evapOk=v.evapOk===undefined?null:!!v.evapOk; }
+    return {temp:Number(temp), ts: ts?Number(ts):null, defrost, evapTemp:(evapTemp===null||evapTemp===''||!isFinite(Number(evapTemp)))?null:Number(evapTemp), evapOk};
   }).filter(e=>isFinite(e.temp)).sort((a,b)=>(a.ts||0)-(b.ts||0));
 }
 function filtrar(ents,dias){
