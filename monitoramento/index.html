@@ -24,7 +24,7 @@ canvas.hist{height:190px;background:transparent;border:1px solid rgba(65,182,230
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:14px;color:#ffffff;font-weight:600}
 canvas.dia{height:320px}@media(max-width:560px){canvas.dia{height:240px}}.periodos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.periodo{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.periodo b{color:#ffffff}.legenda{font-size:13px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-size:18px;padding:8px 0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 label{font-size:14px;color:#ffffff;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.kpi{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#ffffff;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.energia-resumo{margin:4px 0 12px}.energia-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.energia-numero{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:14px 8px;text-align:center}.energia-numero span{display:block;font-size:13px;color:#9ca3af}.energia-numero b{display:block;font-size:28px;line-height:1.2;margin-top:6px}.energia-frase{font-size:17px;margin:12px 2px}.kpi{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#ffffff;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
 canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
 .wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
@@ -616,7 +616,7 @@ class="resumo">
         </div>
         <button id="salvar-${id}">Salvar alertas</button><p class="muted" id="msg-${id}"></p>
         </section>
-        <section class="tab-panel" data-panel="energia" hidden>
+        <section class="tab-panel" data-panel="energia" hidden><div class="energia-resumo"><div class="energia-numeros"><div class="energia-numero"><span>Hoje</span><b id="resumo-hoje-${id}">—</b></div><div class="energia-numero"><span>Semana</span><b id="resumo-semana-${id}">—</b></div><div class="energia-numero"><span>Mês</span><b id="resumo-mes-${id}">—</b></div></div><p class="energia-frase" id="resumo-frase-${id}">Calculando o gasto…</p><button type="button" class="btn-sec" id="btn-detalhes-${id}">Ver detalhes</button></div><div class="energia-detalhes" id="detalhes-${id}" hidden>
         <h3>Análise por parte do dia</h3>
         <div class="periodos" id="periodos-${id}"></div>
         <p class="muted" id="insight-${id}"></p>
@@ -624,7 +624,7 @@ class="resumo">
         <div id="consumo-${id}"><p class="muted">Calculando a partir do ciclo de temperatura…</p></div>
         <canvas class="custo" id="custo-${id}" width="640" height="170"></canvas>
         <div class="legenda muted">Custo estimado por parte do dia (projeção de um dia típico)</div>
-        <div class="ia" id="ia-${id}"><h3>IA de melhorias RefrifastGo</h3><p class="muted">Analisando temperatura, degelos, movimento e consumo…</p></div>
+        <div class="ia" id="ia-${id}"><h3>IA de melhorias RefrifastGo</h3><p class="muted">Analisando temperatura, degelos, movimento e consumo…</p></div></div>
         </section>`;
       box.appendChild(el);
       el.querySelector('#salvar-'+CSS.escape(id)).onclick = async () => {
@@ -1192,6 +1192,7 @@ function desenharCusto(id,an,kw,tarifa){
     ctx.fillText(Math.round(c.duty*100)+'% ligado',x,H-4);
   });
 }
+function preencherResumoEnergia(id,custoDia,custoMes,recs){const rh=document.getElementById('resumo-hoje-'+id);if(rh)rh.textContent=fmtBRL(custoDia);const rs=document.getElementById('resumo-semana-'+id);if(rs)rs.textContent=fmtBRL(custoDia!=null?custoDia*7:null);const rm=document.getElementById('resumo-mes-'+id);if(rm)rm.textContent=fmtBRL(custoMes);const rf=document.getElementById('resumo-frase-'+id);if(rf){if(custoDia==null){rf.textContent='Cadastre a potência do motor para ver o gasto.';}else{const top=(recs&&recs.length)?recs[0]:null;rf.textContent=(top&&typeof top.titulo==='string'&&top.titulo)?('Atenção: '+top.titulo.charAt(0).toLowerCase()+top.titulo.slice(1)+' — isso aumenta o gasto.'):'Tudo normal';}}const bd=document.getElementById('btn-detalhes-'+id);if(bd)bd.onclick=function(){const dt=document.getElementById('detalhes-'+id);if(!dt)return;dt.hidden=!dt.hidden;bd.textContent=dt.hidden?'Ver detalhes':'Ocultar detalhes';};}
 function renderConsumoIA(id,d,ents){
   const box=document.getElementById('consumo-'+id), ia=document.getElementById('ia-'+id);
   if(!box||!ia)return;
@@ -1200,7 +1201,7 @@ function renderConsumoIA(id,d,ents){
   const horasDia=an.duty*24;
   const deg=degeloDia(cad); const kwhMotorDia=pot.kw?pot.kw*horasDia:null; const kwhDia=kwhMotorDia!=null?kwhMotorDia+deg.kwh:null;
   const custoDia=kwhDia!=null?kwhDia*tarifa:null;
-  const custoMes=custoDia!=null?custoDia*30:null;
+  const custoMes=custoDia!=null?custoDia*30:null;preencherResumoEnergia(id,custoDia,custoMes,[]);
   const volume=(cad.larguraM&&cad.comprimentoM&&cad.alturaM)
     ?cad.larguraM*cad.comprimentoM*cad.alturaM:null;
   if(!pot.kw){
@@ -1219,7 +1220,7 @@ function renderConsumoIA(id,d,ents){
       '</div><p class="nota"><b>Estimativa, não medição:</b> '+esc(pot.fonte)+'. Ciclo ligado inferido das descidas/subidas de temperatura dos últimos 7 dias com leitura ('+an.confianca+'; '+an.obsHoras.toFixed(1)+' h observadas). Tarifa usada: '+fmtBRL(tarifa)+'/kWh. Inclui motor ('+kwhMotorDia.toFixed(1)+' kWh/dia) + resistência de degelo '+deg.kw.toFixed(2)+' kW, '+deg.vezes+'×'+deg.min+' min/dia ('+deg.kwh.toFixed(1)+' kWh/dia). Não inclui ventiladores, salvo se já estiverem na potência informada. Para confirmar, medidor de energia no quadro.</p>';
   }
   desenharCusto(id,an,pot.kw,tarifa);
-  const recs=gerarRecomendacoes(d,cad,an,custoMes);
+  const recs=gerarRecomendacoes(d,cad,an,custoMes);preencherResumoEnergia(id,custoDia,custoMes,recs);
   ia.innerHTML='<h3>IA de melhorias RefrifastGo</h3>'+
     '<p class="nota">Análise automática a partir dos dados desta câmara (temperatura, degelos, movimento, ciclo e cadastro). Economias são estimativas por item — não some todas integralmente, pois uma melhoria afeta a outra. Não substitui visita técnica.</p>'+
     recs.map(r=>'<div class="rec"><b>'+esc(r.titulo)+'</b><br>'+esc(r.evidencia)+
