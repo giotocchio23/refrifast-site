@@ -232,6 +232,21 @@ exports.enviarTelemetria = onRequest({ region: REGIAO, cors: false, invoker: 'pu
   const placa = await autenticarPlaca(req);
   if (!placa) return res.status(401).json({ ok: false, erro: 'token_invalido' });
   const corpo = req.body || {};
+  const d = corpo;
+  if (d.backfill === true) {
+    const agora = Date.now();
+    let ts = (typeof d.clientTs === 'number' && Number.isFinite(d.clientTs)) ? Math.round(d.clientTs) : null;
+    if (ts !== null && (ts > agora + 5 * 60 * 1000 || ts < agora - 7 * 24 * 3600 * 1000)) ts = null;
+    const estimado = d.tsEstimado === true || ts === null;
+    if (ts === null) ts = agora;
+    if (typeof d.currentTemp === 'number' && Number.isFinite(d.currentTemp)) {
+      const ponto = { temp: d.currentTemp, ts, estimado, backfill: true };
+      if (typeof d.evapTemp === 'number' && Number.isFinite(d.evapTemp)) ponto.evapTemp = d.evapTemp;
+      if (typeof d.evapOk === 'boolean') ponto.evapOk = d.evapOk;
+      await db.ref('temp_history/' + placa.deviceId).push(ponto);
+    }
+    return res.status(200).json({ ok: true, backfill: true });
+  }
   const temp = numero(corpo.currentTemp);
   const sensorOk = corpo.sensorOk !== false && temp != null && temp >= -60 && temp <= 80;
   // Segundo sensor (evaporador) - firmware v7+. Placas v6 nao enviam estes campos.
