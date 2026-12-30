@@ -28,7 +28,7 @@ details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-
 canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
 .wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
 .bottom-nav button{width:100%;padding:8px 2px;background:transparent;color:#cfe9ff;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15}
 .bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottom-nav button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
@@ -86,7 +86,7 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 </section>
 <div id="devices"><div class="card" role="status">Carregando câmaras do Firebase…</div></div>
 
-<section id="cadastrarPanel" class="card tab-panel" data-panel="cadastrar" hidden>
+<section id="cadastrarPanel" class="card tab-panel" data-panel="config" hidden>
 <h2 style="margin-top:0">Cadastrar sensor e câmara fria</h2>
 <p class="muted" id="cadastrarInfo">Cadastre cada câmara separadamente. Um estabelecimento pode ter 11, 15, 20 ou mais câmaras ligadas à mesma conta.</p>
 <div class="grid">
@@ -122,7 +122,6 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 <button type="button" data-aba="principal" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg>Principal</button>
 <button type="button" data-aba="historico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>Histórico</button>
 <button type="button" data-aba="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>Configurações</button>
-<button type="button" data-aba="cadastrar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Cadastrar</button>
 <button type="button" data-aba="energia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h5l-1 9 8-11h-5z"/></svg>Energia e IA</button>
 </nav>
 </section>
@@ -293,7 +292,7 @@ function aplicarAba(aba) {
   abaAtual = aba;
   document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== aba; });
   const boxDevices = document.getElementById('devices');
-  if (boxDevices) boxDevices.hidden = aba === 'cadastrar' || aba === 'ajuda';
+  if (boxDevices) boxDevices.hidden = aba === 'ajuda';
   document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
     const ativa = b.dataset.aba === aba;
     b.classList.toggle('on', ativa);
@@ -360,7 +359,7 @@ function preencherFormularioCadastro(id, d) {
   campoNovo('setpoint').value = cad.setpointC ?? '';
   document.getElementById('btnCadastrarDevice').textContent = 'Salvar alterações';
   document.getElementById('msgCadastrar').textContent = 'Editando ' + (d.name || id) + ' (' + id + ').';
-  aplicarAba('cadastrar'); window.scrollTo({top:0, behavior:'smooth'});
+  aplicarAba('config'); document.getElementById('cadastrarPanel').scrollIntoView({behavior:'smooth'});
 }
 async function gerarCodigoPlaca(deviceId) {
   const fn = httpsCallable(functions, 'gerarCodigoAtivacao');
