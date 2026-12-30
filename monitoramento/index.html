@@ -864,28 +864,7 @@ function desenharHistorico(id,dias=1,dev={}) {
     [hi-folga,(hi+lo)/2,lo+folga].forEach(v=>{
       const y=Y(v);
       ctx.strokeStyle='rgba(207,233,255,.10)'; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
-    // Curva do evaporador (laranja), com a mesma suavizacao da curva ambiente.
-    if(temEvap){
-      const ptsEv=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>[X(e),Y(e.evapTemp)]);
-      const ptsEvS=[];
-      for(let i=0;i<ptsEv.length;i++){
-        if(i===0||i===ptsEv.length-1)ptsEvS.push(ptsEv[i]);
-        else ptsEvS.push([(ptsEv[i-1][0]+ptsEv[i][0])/2,(ptsEv[i-1][1]+ptsEv[i][1])/2],[(ptsEv[i][0]+ptsEv[i+1][0])/2,(ptsEv[i][1]+ptsEv[i+1][1])/2]);
-      }
-      if(ptsEvS.length>1){
-        ctx.beginPath();ctx.moveTo(ptsEvS[0][0],ptsEvS[0][1]);
-        for(let i=1;i+1<ptsEvS.length;i+=2)ctx.quadraticCurveTo(ptsEvS[i][0],ptsEvS[i][1],ptsEvS[i+1][0],ptsEvS[i+1][1]);
-        ctx.strokeStyle='#e8590c';ctx.lineWidth=2.5;ctx.stroke();
-        const ultEv=ptsEv[ptsEv.length-1];
-        ctx.beginPath();ctx.arc(ultEv[0],ultEv[1],4,0,Math.PI*2);ctx.fillStyle='#e8590c';ctx.fill();
-      }
-      ctx.font='bold 16px Arial';ctx.textAlign='left';
-      ctx.fillStyle='#2563eb';ctx.fillRect(W-250,30,18,4);ctx.fillStyle='#334155';ctx.fillText('Ambiente',W-226,36);
-      ctx.fillStyle='#e8590c';ctx.fillRect(W-130,30,18,4);ctx.fillStyle='#334155';ctx.fillText('Evaporador',W-106,36);
-      ctx.textAlign='center';
-    }
-      ctx.fillStyle='rgba(207,233,255,.62)';
+      ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();ctx.fillStyle='rgba(207,233,255,.62)';
       ctx.fillText(v.toFixed(1)+'°', padL-10, y);
     });
     if(dev.minTemp!=null&&dev.maxTemp!=null){
@@ -913,6 +892,26 @@ function desenharHistorico(id,dias=1,dev={}) {
     }
     ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
     ctx.strokeStyle='#41B6E6'; ctx.lineWidth=2.8; ctx.stroke();
+    // Curva do evaporador (laranja), apos a curva ambiente; legenda em cor clara p/ tema escuro.
+    if(temEvap){
+      const ptsEv=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>[X(e),Y(e.evapTemp)]);
+      const ptsEvS=[];
+      for(let i=0;i<ptsEv.length;i++){
+        if(i===0||i===ptsEv.length-1)ptsEvS.push(ptsEv[i]);
+        else ptsEvS.push([(ptsEv[i-1][0]+ptsEv[i][0])/2,(ptsEv[i-1][1]+ptsEv[i][1])/2],[(ptsEv[i][0]+ptsEv[i+1][0])/2,(ptsEv[i][1]+ptsEv[i+1][1])/2]);
+      }
+      if(ptsEvS.length>1){
+        ctx.beginPath();ctx.moveTo(ptsEvS[0][0],ptsEvS[0][1]);
+        for(let i=1;i+1<ptsEvS.length;i+=2)ctx.quadraticCurveTo(ptsEvS[i][0],ptsEvS[i][1],ptsEvS[i+1][0],ptsEvS[i+1][1]);
+        ctx.strokeStyle='#e8590c';ctx.lineWidth=2.5;ctx.stroke();
+        const ultEv=ptsEv[ptsEv.length-1];
+        ctx.beginPath();ctx.arc(ultEv[0],ultEv[1],4,0,Math.PI*2);ctx.fillStyle='#e8590c';ctx.fill();
+      }
+      ctx.font='bold 16px Arial';ctx.textAlign='left';
+      ctx.fillStyle='#41B6E6';ctx.fillRect(W-250,30,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Ambiente',W-226,36);
+      ctx.fillStyle='#e8590c';ctx.fillRect(W-130,30,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Evaporador',W-106,36);
+      ctx.textAlign='center';
+    }
 
     // Mínimo e máximo reais (rótulo), ponto preso à escala robusta.
     const marcar=(idx,valor,rotulo,acima)=>{
@@ -972,7 +971,7 @@ function desenharDia(id,dev={}){
     if(!lista.length){ctx.fillStyle='#cfe9ff';ctx.font='14px Arial';ctx.fillText('Sem leituras nas últimas 3 horas',10,20);if(st)st.innerHTML='';if(per)per.innerHTML='';if(ins)ins.textContent='';return;} if(lista.length<2){ /* sem fallback para outro dia: */
       /* lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
       */ rotulo='últimas 3 horas'; }
-    const vals=lista.map(e=>e.temp), min=Math.min(...vals), max=Math.max(...vals);
+    const vals=lista.map(e=>e.temp), valsEvDia=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>e.evapTemp), temEvapDia=valsEvDia.length>=2, min=Math.min(...vals,...(temEvapDia?valsEvDia:[])), max=Math.max(...vals,...(temEvapDia?valsEvDia:[]));
     const eMin=lista[vals.indexOf(min)], eMax=lista[vals.indexOf(max)];
     const degelos=detectarDegelo(listaDia);
     const padL=64,padR=20,padT=24,padB=38,W=cv.width,H=cv.height;
@@ -985,7 +984,9 @@ function desenharDia(id,dev={}){
     if(dev.minTemp!=null&&dev.maxTemp!=null){ctx.fillStyle='rgba(65,182,230,.10)';
       */
     ctx.strokeStyle='#41B6E6';ctx.lineWidth=2.5;ctx.beginPath();
-    lista.forEach((e,i)=>{const x=X(e.ts),y=Y(e.temp);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();const ult3=lista[lista.length-1];ctx.fillStyle='#41B6E6';ctx.beginPath();ctx.arc(X(ult3.ts),Y(ult3.temp),5,0,7);ctx.fill();
+    lista.forEach((e,i)=>{const x=X(e.ts),y=Y(e.temp);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    // Curva do evaporador no grafico principal (laranja); legenda em cor clara p/ tema escuro.
+    if(temEvapDia){ctx.strokeStyle='#e8590c';ctx.lineWidth=2.5;ctx.beginPath();let evStarted=false;lista.forEach(e=>{if(typeof e.evapTemp!=='number'||!isFinite(e.evapTemp))return;const x=X(e.ts),y=Y(e.evapTemp);if(!evStarted){ctx.moveTo(x,y);evStarted=true;}else ctx.lineTo(x,y);});ctx.stroke();const ultEvDia=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).pop();if(ultEvDia){ctx.fillStyle='#e8590c';ctx.beginPath();ctx.arc(X(ultEvDia.ts),Y(ultEvDia.evapTemp),5,0,7);ctx.fill();}ctx.font='bold 14px Arial';ctx.textAlign='left';ctx.fillStyle='#41B6E6';ctx.fillRect(W-250,10,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Ambiente',W-226,16);ctx.fillStyle='#e8590c';ctx.fillRect(W-130,10,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Evaporador',W-106,16);ctx.textAlign='center';}const ult3=lista[lista.length-1];ctx.fillStyle='#41B6E6';ctx.beginPath();ctx.arc(X(ult3.ts),Y(ult3.temp),5,0,7);ctx.fill();
     /* sem pontos de degelo nem rótulos Máx/Mín no gráfico simples
     ctx.fillStyle='#ffb020';
     degelos.forEach(e=>{ctx.beginPath();ctx.arc(X(e.ts),Y(e.temp),5,0,7);ctx.fill();});
