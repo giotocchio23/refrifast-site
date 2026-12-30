@@ -735,6 +735,7 @@ class="resumo">
     aplicarAba(abaAtual);
     ouvirAlertas(); renderAlertas();
     assinarChamados();
+    renderChamados();
   }, e => { clearTimeout(timeout); ouvindoDevices=false; unsubDevices=null;
     console.error('Erro ao ler devices:', e);
     document.getElementById('devices').innerHTML =
@@ -1361,6 +1362,30 @@ let chamadosPorDevice = {};        // {deviceId: {chamadoId: chamado}}
 let unsubsChamados = [];
 let chamadosAssinados = new Set(); // deviceIds já assinados (cliente)
 let chamadosAdminAssinado = false;
+// Estado do formulário de chamado por câmara. Fica FORA do cartão porque
+// ouvirDevices reconstrói os cartões a cada telemetria (~1×/min): sem este
+// cache, motivo/texto/fotos digitados se perderiam a cada reconstrução.
+// { [deviceId]: {aberto:bool, motivo:string, texto:string, fotos:[{blob,url}]} }
+let formChamadoEstado = {};
+
+function estadoFormChamado(deviceId) {
+  if (!formChamadoEstado[deviceId])
+    formChamadoEstado[deviceId] = {aberto: false, motivo: '', texto: '', fotos: []};
+  return formChamadoEstado[deviceId];
+}
+
+// Esvazia o estado de UMA câmara revogando as URLs das prévias.
+// NÃO apaga a chave: o cartão atual pode continuar montado e usando o mesmo
+// objeto; ele só volta a ficar vazio e fechado.
+function limparEstadoFormChamado(deviceId) {
+  const e = formChamadoEstado[deviceId];
+  if (!e) return;
+  e.fotos.forEach(f => { if (f && f.url) URL.revokeObjectURL(f.url); });
+  e.fotos = [];
+  e.motivo = '';
+  e.texto = '';
+  e.aberto = false;
+}
 
 function assinarChamados() {
   if (!acessoAtual) return;
@@ -1390,6 +1415,11 @@ function encerrarChamados() {
   chamadosAssinados = new Set();
   chamadosAdminAssinado = false;
   chamadosPorDevice = {};
+  // Saiu da conta: descarta qualquer rascunho de chamado, sem vazar URLs.
+  Object.keys(formChamadoEstado).forEach(id => {
+    formChamadoEstado[id].fotos.forEach(f => { if (f && f.url) URL.revokeObjectURL(f.url); });
+  });
+  formChamadoEstado = {};
 }
 
 function listaChamados(deviceId) {
@@ -1516,6 +1546,10 @@ async function enviarChamado(deviceId, d, dados) {
 }
 
 // Liga botão/formulário de chamado de UM cartão (chamar na montagem do cartão).
+// O estado (aberto/motivo/texto/fotos) vive no cache formChamadoEstado (Bloco
+// G1), NÃO em variáveis locais: ouvirDevices reconstrói os cartões a cada
+// telemetria, e esta função é chamada de novo a cada reconstrução — ela
+// restaura o formulário do jeito que o usuário deixou.
 function ligarFormularioChamado(el, id, d) {
   const btnAbrir = el.querySelector(`[data-abrir-chamado="${CSS.escape(id)}"]`);
   const form = el.querySelector(`[data-form-chamado="${CSS.escape(id)}"]`);
@@ -1524,69 +1558,91 @@ function ligarFormularioChamado(el, id, d) {
   const inputFotos = form.querySelector('[data-fotos-chamado]');
   const prevBox = form.querySelector('[data-fotos-prev]');
   const textoEl = form.querySelector('[data-texto-chamado]');
-  let motivoSel = '';
-  let fotosSel = []; // [{blob, url}] já comprimidas, na ordem escolhida
+  const estado = estadoFormChamado(id); // {aberto, motivo, texto, fotos:[{blob,url}]}
 
   function desenharPrevias() {
-    prevBox.innerHTML = fotosSel.map((f, i) =>
+    prevBox.innerHTML = estado.fotos.map((f, i) =>
       `<span class="foto-prev"><img src="${f.url}" alt="Foto ${i + 1} do chamado"><button type="button" data-remover-foto="${i}" aria-label="Remover foto ${i + 1}">×</button></span>`).join('');
     prevBox.querySelectorAll('[data-remover-foto]').forEach(b =>
       b.onclick = () => {
-        const [rem] = fotosSel.splice(+b.getAttribute('data-remover-foto'), 1);
+        const [rem] = estado.fotos.splice(+b.getAttribute('data-remover-foto'), 1);
         if (rem && rem.url) URL.revokeObjectURL(rem.url);
         desenharPrevias();
       });
   }
 
+  function marcarMotivo() {
+    form.querySelectorAll('[data-motivo]').forEach(x =>
+      x.classList.toggle('on', x.getAttribute('data-motivo') === estado.motivo));
+  }
+
+  // Restaura o que estava no cache (cartão reconstruído no meio da digitação).
+  // Sem cache preenchido, isto é um não-evento: formulário continua fechado
+  // e vazio, igual ao comportamento original.
+  form.hidden = !estado.aberto;
+  textoEl.value = estado.texto || '';
+  marcarMotivo();
+  desenharPrevias();
+
   btnAbrir.onclick = () => {
     form.hidden = !form.hidden;
+    estado.aberto = !form.hidden;
     if (!form.hidden) form.scrollIntoView({behavior: 'smooth', block: 'center'});
   };
-  form.querySelector('[data-cancelar-chamado]').onclick = () => { form.hidden = true; };
+  form.querySelector('[data-cancelar-chamado]').onclick = () => {
+    limparEstadoFormChamado(id); // revoga as URLs das prévias e zera o cache
+    form.hidden = true;
+    textoEl.value = '';
+    marcarMotivo();
+    desenharPrevias();
+    msg.textContent = '';
+  };
   form.querySelectorAll('[data-motivo]').forEach(b => b.onclick = () => {
-    motivoSel = b.getAttribute('data-motivo');
-    form.querySelectorAll('[data-motivo]').forEach(x => x.classList.toggle('on', x === b));
+    estado.motivo = b.getAttribute('data-motivo');
+    marcarMotivo();
     msg.textContent = '';
   });
+  // Guarda o texto a cada tecla: se o cartão reconstruir no meio, nada se perde.
+  textoEl.addEventListener('input', () => { estado.texto = textoEl.value; });
   inputFotos.onchange = async () => {
     const arquivos = [...(inputFotos.files || [])];
     inputFotos.value = '';
     if (!arquivos.length) return;
     msg.textContent = 'Preparando as fotos…';
     for (const arq of arquivos) {
-      if (fotosSel.length >= CHAMADO_MAX_FOTOS) {
+      if (estado.fotos.length >= CHAMADO_MAX_FOTOS) {
         msg.textContent = `Limite de ${CHAMADO_MAX_FOTOS} fotos por chamado.`;
         break;
       }
       try {
         const blob = await comprimirFotoChamado(arq);
-        fotosSel.push({blob, url: URL.createObjectURL(blob)});
+        estado.fotos.push({blob, url: URL.createObjectURL(blob)});
       } catch (e) { msg.textContent = e.message || 'Uma foto não pôde ser usada.'; }
     }
-    if (fotosSel.length) msg.textContent = '';
+    if (estado.fotos.length) msg.textContent = '';
     desenharPrevias();
   };
   form.onsubmit = async ev => {
     ev.preventDefault();
-    if (!motivoSel) { msg.textContent = 'Escolha o motivo do chamado.'; return; }
+    if (!estado.motivo) { msg.textContent = 'Escolha o motivo do chamado.'; return; }
     const btnEnviar = form.querySelector('.btn-enviar-chamado');
     btnEnviar.disabled = true;
     msg.textContent = 'Enviando o chamado…';
     try {
       await enviarChamado(id, d, {
-        motivo: motivoSel,
+        motivo: estado.motivo,
         texto: textoEl.value.trim(),
-        fotos: fotosSel.map(f => f.blob)
+        fotos: estado.fotos.map(f => f.blob)
       });
-      fotosSel.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
-      fotosSel = []; desenharPrevias();
-      textoEl.value = '';
-      motivoSel = '';
-      form.querySelectorAll('[data-motivo]').forEach(x => x.classList.remove('on'));
+      limparEstadoFormChamado(id); // sucesso: revoga as URLs e limpa o cache
       form.hidden = true;
+      textoEl.value = '';
+      marcarMotivo();
+      desenharPrevias();
       msg.textContent = '';
       alert('Chamado enviado! A RefrifastGo já foi avisada.');
     } catch (e) {
+      // Falha no envio: NÃO limpa o cache — o usuário tenta de novo sem redigitar.
       console.error('Erro ao enviar chamado:', e);
       msg.textContent = 'Não foi possível enviar o chamado. Confira a conexão e tente de novo.';
     }
