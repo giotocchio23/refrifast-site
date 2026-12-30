@@ -1,0 +1,134 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "devices": {
+      ".indexOn": [
+        "codigoAtivacao",
+        "ownerUid"
+      ],
+      ".read": "auth != null",
+      "$deviceId": {
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        "currentTemp": {
+          ".write": true,
+          ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 80"
+        },
+        "lastUpdated": {
+          ".write": true,
+          ".validate": "newData.isNumber()"
+        },
+        "online": {
+          ".write": true,
+          ".validate": "newData.isBoolean()"
+        },
+        "sensorOk": {
+          ".write": true,
+          ".validate": "newData.isBoolean()"
+        },
+        "wifiRSSI": {
+          ".write": true,
+          ".validate": "newData.isNumber() && newData.val() >= -120 && newData.val() <= 0"
+        },
+        "status": {
+          ".write": true,
+          ".validate": "newData.isString() && newData.val().length <= 50"
+        },
+        "minTemp": {
+          ".read": true,
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        },
+        "maxTemp": {
+          ".read": true,
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        },
+        "name": {
+          ".write": "auth != null",
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "cadastro": {
+          ".write": "auth != null"
+        },
+        "ownerEmail": {
+          ".write": "auth != null",
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "ativadoEm": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber()"
+        },
+        "codigoAtivacao": {
+          ".write": "auth != null",
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "ownerUid": {
+          ".write": "auth != null && (root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin' || (newData.val() == auth.uid && (!data.exists() || data.val() == auth.uid)))",
+          ".validate": "newData.isString()"
+        },
+        "activationCodes": {
+          ".write": "auth != null"
+        },
+        "alertSettings": {
+          ".write": "auth != null"
+        },
+        "$other": {
+          ".write": "auth != null && (root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')"
+        }
+      }
+    },
+    "users": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        "tipo": {
+          ".validate": "newData.val() != 'ADMINISTRADOR' || data.val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin'"
+        },
+        "role": {
+          ".validate": "newData.val() != 'admin' || data.val() == 'admin' || root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin'"
+        },
+        "fcmTokens": {
+          "$token": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "planoStatus": {
+          ".validate": "(newData.val() == 'ativo' || newData.val() == 'suspenso') && (!data.exists() || newData.val() == data.val() || root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')"
+        },
+        "planoVencimento": {
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() == data.val() || root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')"
+        }
+      }
+    },
+    "alerts": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "temp_history": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "temperature_changes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "activationCodes": {
+      ".read": false,
+      ".write": false
+    },
+    "$other": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')",
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('tipo').val() == 'ADMINISTRADOR' || root.child('users').child(auth.uid).child('role').val() == 'admin')"
+    },
+    "deviceSecrets": {
+      ".read": false,
+      ".write": false
+    },
+    "activationAttempts": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
