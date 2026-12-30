@@ -181,7 +181,7 @@ const firebaseConfig = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, equalTo, push, serverTimestamp }
+import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, startAt, equalTo, push, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { getStorage, ref as refStorage, uploadBytes, getDownloadURL }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
@@ -854,8 +854,14 @@ function filtrar(ents,dias){
   const corte=Date.now()-dias*864e5;
   return {lista:comData.filter(e=>e.ts>=corte), semData:false};
 }
+function consultaPeriodo(id,dias){
+  // Busca TODAS as leituras do período, filtrando pela data no servidor.
+  // (O jeito antigo, limitToLast(5000), cortava o histórico em ~5000 leituras
+  //  e o relatório/gráfico nunca mostravam o período inteiro.)
+  return query(ref(db,'temp_history/'+id), orderByChild('ts'), startAt(Date.now()-dias*864e5));
+}
 function desenharHistorico(id,dias=1,dev={}) {
-  onValue(query(ref(db, 'temp_history/' + id), limitToLast(5000)), snap => {
+  onValue(consultaPeriodo(id,dias), snap => {
     const cv = document.getElementById('hist-' + id);
     if (!cv) return;
     const ents = entradas(snap.val());
@@ -1022,7 +1028,7 @@ function detectarDegelo(lista){
   return marcas;
 }
 function desenharDia(id,dev={}){
-  onValue(query(ref(db,'temp_history/'+id),limitToLast(5000)),snap=>{
+  onValue(consultaPeriodo(id,7),snap=>{
     const cv=document.getElementById('dia-'+id); if(!cv) return;
     const ents=entradas(snap.val()).filter(e=>e.ts);
     const st=document.getElementById('dia-stats-'+id), per=document.getElementById('periodos-'+id), ins=document.getElementById('insight-'+id);
@@ -1326,7 +1332,7 @@ function atualizarConsumoIA(id,d){
     return;
   }
   ouvintesConsumo[id]={dev:d,ents:null};
-  onValue(query(ref(db,'temp_history/'+id),limitToLast(5000)),snap=>{
+  onValue(consultaPeriodo(id,30),snap=>{
     const ents=entradas(snap.val());
     ouvintesConsumo[id].ents=ents;
     renderConsumoIA(id,ouvintesConsumo[id].dev,ents);
@@ -1335,8 +1341,10 @@ function atualizarConsumoIA(id,d){
 }
 
 async function gerarPDF(id,dev,dias){
-  let ents=cacheHist[id];
-  if(!ents){ const snap=await get(query(ref(db,'temp_history/'+id),limitToLast(5000))); ents=entradas(snap.val()); }
+  // Sempre busca o período INTEIRO direto do banco (sem teto de leituras).
+  const snap=await get(consultaPeriodo(id,dias));
+  let ents=entradas(snap.val());
+  if(!ents.length){ const antigo=await get(query(ref(db,'temp_history/'+id),limitToLast(5000))); ents=entradas(antigo.val()); }
   const {lista,semData}=filtrar(ents,dias);
   const vals=lista.map(e=>e.temp);
   const
@@ -1357,10 +1365,32 @@ async function gerarPDF(id,dev,dias){
   }
   if(semData){ doc.text('Obs.: histórico antigo sem registro de data.',14,y); y+=8; }
   doc.setFontSize(10);
-  const amostra=lista.slice(-60);
-  for(const e of amostra){
-    if(y>282){doc.addPage();y=16;}
-    doc.text((e.ts?new Date(e.ts).toLocaleString('pt-BR'):'sem data')+'   '+e.temp.toFixed(1)+' °C',14,y); y+=6;
+  if(semData){
+    const amostra=lista.slice(-60);
+    for(const e of amostra){
+      if(y>282){doc.addPage();y=16;}
+      doc.text((e.ts?new Date(e.ts).toLocaleString('pt-BR'):'sem data')+'   '+e.temp.toFixed(1)+' °C',14,y); y+=6;
+    }
+  } else if(!lista.length){
+    doc.text('Sem leituras neste período.',14,y); y+=6;
+  } else {
+    // Relatório COMPLETO: todas as leituras do período, resumidas em blocos
+    // (1 hora no 24h/semanal; 6 horas no mensal) com mín/máx/média de cada bloco.
+    const blocoH=dias<=7?1:6;
+    doc.text('Relatório completo: todas as '+lista.length+' leituras do período, resumidas em blocos de '+(blocoH===1?'1 hora':'6 horas')+'.',14,y); y+=8;
+    const grupos=new Map();
+    for(const e of lista){
+      const d=new Date(e.ts); d.setMinutes(0,0,0); d.setHours(Math.floor(d.getHours()/blocoH)*blocoH);
+      const ini=d.getTime();
+      let g=grupos.get(ini); if(!g){ g={ini,temps:[]}; grupos.set(ini,g); }
+      g.temps.push(e.temp);
+    }
+    const fmtDH=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    for(const g of [...grupos.values()].sort((a,b)=>a.ini-b.ini)){
+      if(y>282){doc.addPage();y=16;}
+      const mn=Math.min(...g.temps), mx=Math.max(...g.temps), md=g.temps.reduce((a,b)=>a+b,0)/g.temps.length;
+      doc.text(fmtDH(g.ini)+' às '+fmtDH(g.ini+blocoH*3600e3)+'  ·  '+g.temps.length+' leituras  ·  mín '+mn.toFixed(1)+'°C  máx '+mx.toFixed(1)+'°C  média '+md.toFixed(1)+'°C',14,y); y+=6;
+    }
   }
   doc.save('historico-'+(dev.name||id)+'-'+rotulo.toLowerCase()+'.pdf');
 }
