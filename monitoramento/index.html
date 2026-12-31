@@ -181,7 +181,7 @@ const firebaseConfig = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, startAt, equalTo, push, serverTimestamp }
+import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, orderByKey, startAt, equalTo, push, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { getStorage, ref as refStorage, uploadBytes, getDownloadURL }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
@@ -858,9 +858,12 @@ function filtrar(ents,dias){
 }
 function consultaPeriodo(id,dias){
   // Busca TODAS as leituras do período, filtrando pela data no servidor.
-  // (O jeito antigo, limitToLast(5000), cortava o histórico em ~5000 leituras
-  //  e o relatório/gráfico nunca mostravam o período inteiro.)
-  return query(ref(db,'temp_history/'+id), orderByChild('ts'), startAt(Date.now()-dias*864e5));
+  // A chave de cada leitura É o timestamp (epoch ms), então a busca vai pela
+  // CHAVE (orderByKey), que o servidor resolve direto no índice: ele devolve
+  // só o período pedido. Buscar pelo campo 'ts' (orderByChild) sem índice no
+  // banco obrigava o celular a baixar o histórico INTEIRO e filtrar local —
+  // era isso que deixava o painel pesado.
+  return query(ref(db,'temp_history/'+id), orderByKey(), startAt(String(Date.now()-dias*864e5)));
 }
 function desenharHistorico(id,dias=1,dev={}) {
   if(ouvintesHist[id])ouvintesHist[id]();
