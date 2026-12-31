@@ -839,6 +839,8 @@ function renderAlertas() {
 
 const cacheHist = {};
 const ouvintesConsumo = {};
+const ouvintesHist = {};
+const ouvintesDia = {};
 function entradas(snapVal){
   // aceita: numero puro (antigo, sem timestamp), {temp,ts|timestamp|time}, chave=timestamp
   return Object.entries(snapVal||{}).map(([k,v])=>{
@@ -861,7 +863,8 @@ function consultaPeriodo(id,dias){
   return query(ref(db,'temp_history/'+id), orderByChild('ts'), startAt(Date.now()-dias*864e5));
 }
 function desenharHistorico(id,dias=1,dev={}) {
-  onValue(consultaPeriodo(id,dias), snap => {
+  if(ouvintesHist[id])ouvintesHist[id]();
+  ouvintesHist[id]=onValue(consultaPeriodo(id,dias), snap => {
     const cv = document.getElementById('hist-' + id);
     if (!cv) return;
     const ents = entradas(snap.val());
@@ -1028,7 +1031,8 @@ function detectarDegelo(lista){
   return marcas;
 }
 function desenharDia(id,dev={}){
-  onValue(consultaPeriodo(id,7),snap=>{
+  if(ouvintesDia[id])ouvintesDia[id]();
+  ouvintesDia[id]=onValue(consultaPeriodo(id,7),snap=>{
     const cv=document.getElementById('dia-'+id); if(!cv) return;
     const ents=entradas(snap.val()).filter(e=>e.ts);
     const st=document.getElementById('dia-stats-'+id), per=document.getElementById('periodos-'+id), ins=document.getElementById('insight-'+id);
@@ -1325,19 +1329,26 @@ function renderConsumoIA(id,d,ents){
     window.open('https://wa.me/5562994859256?text='+encodeURIComponent(linhas.join('\n')),'_blank');
   };
 }
+function carregarConsumo(id){
+  // Busca única (sem escuta permanente): os 30 dias de histórico são pesados
+  // demais para ficarem abertos o tempo todo; atualiza no máximo a cada 15 min.
+  get(consultaPeriodo(id,30)).then(snap=>{
+    if(!ouvintesConsumo[id])return;
+    const ents=entradas(snap.val());
+    ouvintesConsumo[id].ents=ents; ouvintesConsumo[id].ts=Date.now();
+    renderConsumoIA(id,ouvintesConsumo[id].dev,ents);
+  }).catch(()=>{const ia=document.getElementById('ia-'+id);
+    if(ia)ia.innerHTML='<h3>IA de melhorias RefrifastGo</h3><p class="muted">Sem permissão para ler o histórico desta câmara.</p>';});
+}
 function atualizarConsumoIA(id,d){
   if(ouvintesConsumo[id]){
     ouvintesConsumo[id].dev=d;
     if(ouvintesConsumo[id].ents)renderConsumoIA(id,d,ouvintesConsumo[id].ents);
+    if(ouvintesConsumo[id].ents&&Date.now()-(ouvintesConsumo[id].ts||0)>900e3)carregarConsumo(id);
     return;
   }
-  ouvintesConsumo[id]={dev:d,ents:null};
-  onValue(consultaPeriodo(id,30),snap=>{
-    const ents=entradas(snap.val());
-    ouvintesConsumo[id].ents=ents;
-    renderConsumoIA(id,ouvintesConsumo[id].dev,ents);
-  },()=>{const ia=document.getElementById('ia-'+id);
-    if(ia)ia.innerHTML='<h3>IA de melhorias RefrifastGo</h3><p class="muted">Sem permissão para ler o histórico desta câmara.</p>';});
+  ouvintesConsumo[id]={dev:d,ents:null,ts:0};
+  carregarConsumo(id);
 }
 
 async function gerarPDF(id,dev,dias){
