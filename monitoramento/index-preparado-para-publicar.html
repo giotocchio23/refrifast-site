@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RefrifastGo Monitoramento</title>
+<meta name="theme-color" content="#020c1f">
+<link rel="manifest" href="/monitoramento/manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="RefrifastGo"><link rel="apple-touch-icon" href="/monitoramento/urso.png">
+<link rel="icon" href="urso.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(180deg,#041026 0%,#020c1f 45%,#020c1f 100%);color:#ffffff;min-height:100vh}
+.wrap{max-width:1080px;margin:auto;padding:20px}
+header{text-align:left;padding:18px 4px 8px;display:flex;align-items:center;gap:14px}header img{width:54px}h1{margin:0;font-size:clamp(20px,3.4vw,30px);letter-spacing:.04em;color:#41B6E6;font-weight:800;text-transform:uppercase}.sub{color:#e5f0ff;font-size:14px;margin-top:3px}
+.card{background:#041026;border:1px solid rgba(65,182,230,.35);box-shadow:0 10px 30px rgba(0,0,0,.35);color:#ffffff;border-radius:14px;padding:18px;margin:14px 0}
+input,select{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid rgba(65,182,230,.55);background:#020c1f;color:#ffffff;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#41B6E6;color:#020c1f;font-weight:700;font-size:16px;cursor:pointer}
+button.ghost{background:#041026;color:#ffffff;border:1px solid #41B6E6;width:auto;padding:8px 14px}
+.temp{font-size:44px;font-weight:800;color:#ffffff}.temp.ok{color:#2ecc71}.temp.alerta{color:#ff3b30}.temp.offline{color:#2ecc71}.ok{color:#2ecc71}.alerta{color:#ff3b30}.offline{color:#ff6b6b}
+.muted{color:#cfe9ff;opacity:.9;font-size:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+canvas{width:100%;height:120px;background:#020c1f;border-radius:9px}
+canvas.hist{height:190px;background:transparent;border:1px solid rgba(65,182,230,.18)}
+#erro{color:#ffb020;min-height:20px}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{width:auto;padding:9px 14px;background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.55)}.tabs button.on{background:#41B6E6;color:#020c1f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label{font-size:14px;color:#ffffff;font-weight:600}
+canvas.dia{height:320px}@media(max-width:560px){canvas.dia{height:240px}}.periodos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.periodo{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.periodo b{color:#ffffff}.legenda{font-size:13px}.stats{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+details{margin:14px 0}summary{cursor:pointer;color:#ffffff;font-weight:700;font-size:18px;padding:8px 0}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid3 label{font-size:14px;color:#ffffff;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.energia-resumo{margin:4px 0 12px}.energia-numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.energia-numero{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px 2px;text-align:center;min-width:0}.energia-numero span{display:block;font-size:13px;color:#9ca3af}.energia-numero b{display:block;font-size:clamp(13px,4vw,20px);line-height:1.2;margin-top:6px;white-space:nowrap}.energia-frase{font-size:17px;margin:12px 2px}.kpi{background:#020c1f;color:#ffffff;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:10px}.kpi b{display:block;color:#ffffff;font-size:20px;margin-top:3px}.kpi span{font-size:13px;opacity:.8}
+canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,230,.45);color:#ffffff;border-radius:12px;padding:14px;margin:14px 0}.ia h3{margin-top:0;color:#ffffff}.rec{background:#020c1f;color:#ffffff;border-left:4px solid #41B6E6;border-radius:8px;padding:10px;margin:10px 0}.rec b{color:#fff}.rec .eco{color:#41B6E6;font-weight:700}.nota{font-size:13px;opacity:.78;line-height:1.45}
+.alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
+.wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.bottom-nav button{width:100%;padding:8px 2px;background:transparent;color:#cfe9ff;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15}
+.bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,.85fr);gap:16px;margin-top:12px}
+.hero-main,.resumo{background:rgba(2,12,31,.72);border:1px solid rgba(65,182,230,.28);border-radius:12px;padding:18px}
+.eyebrow{font-size:13px;letter-spacing:.14em;font-weight:700;color:#e5f0ff;text-transform:uppercase}
+.temp{font-size:clamp(56px,9vw,84px);line-height:1.05;letter-spacing:-.02em}
+.temp small{font-size:.42em;font-weight:700}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;border:1px solid rgba(255,176,32,.6);color:#ffb020;background:rgba(255,176,32,.10);margin:6px 0}
+.pill.ok{border-color:rgba(65,182,230,.6);color:#41B6E6;background:rgba(65,182,230,.10)}
+.pill.offline{border-color:rgba(255,107,107,.6);color:#ff9b9b;background:rgba(255,107,107,.10)}
+.faixa{color:#e5f0ff;font-size:14px;margin:4px 0 14px}
+.mini-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.mini{background:#020c1f;border:1px solid rgba(65,182,230,.30);border-radius:10px;padding:12px}
+.mini .rot{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfe9ff;font-weight:700}
+.mini .val{font-size:clamp(19px,2.6vw,26px);font-weight:800;color:#fff;margin:4px 0 2px}
+.mini .quando{font-size:12px;color:#cfe9ff;opacity:.85}
+.resumo h3{margin:0 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#e5f0ff}
+.resumo p{font-size:14px;line-height:1.55;color:#e5f0ff;margin:8px 0}
+.resumo b{color:#fff}
+.selo-acesso{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 12px;border:1px solid rgba(65,182,230,.65);color:#41B6E6;background:rgba(65,182,230,.10);white-space:nowrap}
+.selo-acesso.admin{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
+.lista-cadastradas{display:grid;gap:8px;margin:10px 0}.item-cadastrada{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#020c1f;border:1px solid rgba(65,182,230,.35);border-radius:10px;padding:11px 12px}.item-cadastrada b{display:block}.item-cadastrada .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.item-cadastrada{align-items:flex-start;flex-direction:column}.item-cadastrada .acoes{justify-content:flex-start}}
+.titulo-camaras{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sensor-tag{float:right;font-size:11px;letter-spacing:.1em;border:1px solid rgba(207,233,255,.5);color:#cfe9ff;border-radius:999px;padding:3px 10px;text-transform:uppercase}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(max-width:560px){.grid,.grid3,.btns{grid-template-columns:1fr}.bottom-nav button{font-size:11px}.mini-cards{grid-template-columns:1fr 1fr 1fr;gap:7px}.mini{padding:9px}}
+/* ===== Chamados ===== */
+.btn-chamado{width:100%;margin:12px 0 4px;padding:14px;background:#41B6E6;color:#020c1f;border:1px solid #41B6E6;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
+.chamado-form{margin:10px 0;padding:12px;border:1px solid rgba(65,182,230,.55);border-radius:12px;background:rgba(65,182,230,.06)}
+.chamado-form textarea{width:100%;box-sizing:border-box;margin-top:4px}
+.chamado-form .fotos-label{display:block;margin:10px 0}
+.motivos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.motivos button{padding:9px 12px;background:transparent;color:#cfe9ff;border:1px solid rgba(65,182,230,.55);border-radius:999px;font-weight:700;cursor:pointer}
+.motivos button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
+.fotos-prev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.foto-prev{position:relative;width:76px;height:76px}
+.foto-prev img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid rgba(65,182,230,.55)}
+.foto-prev button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:#ff5a5a;color:#fff;border:none;font-weight:800;line-height:1;cursor:pointer}
+.btn-enviar-chamado{background:#41B6E6;color:#020c1f;border:1px solid #41B6E6;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}
+.btn-cancelar-chamado{background:transparent;color:#cfe9ff;border:1px solid rgba(65,182,230,.55);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+.chamados-tit{margin:16px 0 6px}
+.chamado-item{border:1px solid rgba(65,182,230,.35);border-radius:12px;padding:10px 12px;margin:8px 0}
+.chamado-item p{margin:6px 0}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.aberto{background:rgba(255,176,32,.16);color:#ffb020;border:1px solid #ffb020}
+.badge.atendido{background:rgba(65,182,230,.16);color:#41B6E6;border:1px solid #41B6E6}
+.chamado-fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chamado-fotos .thumb{padding:0;border:none;background:none;cursor:pointer}
+.chamado-fotos .thumb img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid rgba(65,182,230,.55)}
+.btn-atendido{margin:0 0 10px;background:transparent;color:#41B6E6;border:1px solid #41B6E6;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+#fotoOverlay{position:fixed;inset:0;z-index:200;background:rgba(2,12,31,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#fotoOverlay[hidden]{display:none}
+#fotoOverlay img{max-width:100%;max-height:82vh;border-radius:12px}
+#fotoOverlayFechar{background:#41B6E6;color:#020c1f;border:1px solid #41B6E6;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="urso.png" alt="RefrifastGo"><div><h1>Sensor de Monitoramento</h1><div class="sub"></div></div></header>
+
+<section id="login" class="card">
+<h2>Entrar</h2>
+<input id="email" type="email" placeholder="E-mail" autocomplete="username">
+<input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
+<p id="erro"></p>
+<button id="btnEntrar">Entrar</button>
+<p class="muted">Acesso do cliente ao monitoramento da câmara fria.</p><button id="btnAbrirCadastro" type="button" class="ghost" style="width:100%;margin-top:10px">Criar conta cliente</button></section><section id="cadastroCliente" class="card" hidden><h2>Criar conta cliente</h2><input id="cadastro-nome" type="text" placeholder="Nome" autocomplete="name"><input id="cadastro-empresa" type="text" placeholder="Empresa" autocomplete="organization"><input id="cadastro-email" type="email" placeholder="E-mail" autocomplete="username"><input id="cadastro-senha" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password"><p id="erroCadastro" style="color:#ffb020;min-height:20px"></p><button id="btnCriarConta" type="button">Criar conta</button><button id="btnVoltarLogin" type="button" class="ghost" style="width:100%;margin-top:10px">Já tenho conta</button><p class="muted">Crie sua conta para acompanhar suas câmaras frias.</p>
+</section>
+
+<section id="painel" hidden>
+<div class="row"><div class="titulo-camaras"><h2 id="tituloCamaras">Suas câmaras</n></div><button class="ghost" id="btnSair">Sair</button></div>
+<section
+  class="tab-panel"
+  data-panel="config"
+  hidden>
+  <span
+    id="seloAcesso"
+    class="selo-acesso"
+    hidden></span>
+  <p class="muted" id="acessoInfo"></p>
+</section>
+<div id="devices"><div class="card" role="status">Carregando câmaras do Firebase…</div></div>
+
+<section class="card tab-panel" data-panel="config" id="chamadosAdminCard" hidden style="display:none">
+  <h3 id="chamadosAdminTitulo">Chamados dos clientes</h3>
+  <p class="muted">Chamados abertos pelos clientes no painel. Toque numa foto para ampliar. Quando resolver, toque em "Marcar atendido".</p>
+  <div id="chamadosAdminLista"><p class="muted">Nenhum chamado recebido.</p></div>
+</section>
+<section id="cadastrarPanel" class="card tab-panel" data-panel="config" hidden>
+<h2 style="margin-top:0">Cadastrar sensor e câmara fria</h2>
+<p class="muted" id="cadastrarInfo">Cadastre cada câmara separadamente. Um estabelecimento pode ter 11, 15, 20 ou mais câmaras ligadas à mesma conta.</p>
+<div class="grid">
+<label>Nome da câmara *<input id="novo-nome" type="text" placeholder="Ex.: Câmara de congelados 01"></label>
+<label>Cliente / estabelecimento<input id="novo-cliente" type="text" placeholder="Ex.: Supermercado Exemplo — Anápolis"></label>
+<label id="campo-owner-email">E-mail do cliente<input id="novo-owner-email" type="email" placeholder="cliente@exemplo.com"></label>
+<label id="campo-owner-uid">UID do cliente (ownerUid)<input id="novo-owner-uid" type="text" placeholder="UID do Authentication"></label>
+<label hidden>ID do sensor<input id="novo-id" type="text" placeholder="Deixe vazio para gerar automaticamente"></label>
+<label>Tipo de câmara<select id="novo-tipo"><option value="">Selecione</option><option>Congelados</option><option>Resfriados</option><option>Expositor</option><option>Câmara de gelo</option><option>Outro</option></select></label>
+<label>Alerta abaixo de (°C)<input id="novo-min" type="number" step="0.5" placeholder="Ex.: -25"></label>
+<label>Alerta acima de (°C)<input id="novo-max" type="number" step="0.5" placeholder="Ex.: -15"></label>
+</div>
+<details>
+<summary>Dados básicos do motor (opcional)</summary>
+<div class="grid">
+<label>Modelo do motor/compressor<input id="novo-motor" type="text" placeholder="Ex.: Bitzer 4TES-9Y"></label>
+<label>Potência (HP)<input id="novo-hp" type="number" min="0" step="0.1"></label>
+<label>Tensão<select id="novo-tensao"><option value="">Selecione</option><option>127 V monofásico</option><option>220 V monofásico</option><option>220 V trifásico</option><option>380 V trifásico</option><option>440 V trifásico</option></select></label>
+<label>Corrente nominal (A)<input id="novo-corrente" type="number" min="0" step="0.1"></label>
+<label>Potência elétrica (kW)<input id="novo-potencia" type="number" min="0" step="0.01"></label>
+<label>Gás refrigerante<input id="novo-gas" type="text" placeholder="Ex.: R404A"></label>
+<label>Setpoint de trabalho (°C)<input id="novo-setpoint" type="number" step="0.5" placeholder="Ex.: -18"></label>
+</div>
+</details>
+<p class="nota" id="cadastrarNota"></p>
+<div class="btns"><button id="btnCadastrarDevice" type="button">Gerar código de ativação da placa</button><button id="btnLimparCadastro" type="button" class="ghost" style="width:100%;padding:14px">Limpar / nova câmara</button></div>
+<p class="muted" id="msgCadastrar" role="status"></p>
+<h3>Câmaras cadastradas <span class="muted" id="totalCadastradas"></span></h3>
+<input id="buscaCadastradas" type="search" placeholder="Buscar por câmara, cliente ou ID do sensor">
+<div class="lista-cadastradas" id="listaCadastradas"><p class="muted">Carregando…</p></div>
+</section><section id="pushCelular" class="card tab-panel" data-panel="config" hidden><h2>📲 Alerta no celular</h2><p class="muted">Quer ser avisado mesmo com o celular fechado/bloqueado? Toque no botão grande 👇</p><button id="btnPushCelular" type="button" style="font-size:21px;padding:22px 16px;border-radius:14px">🔔 Receber alerta com celular fechado</button><p id="msgPush" style="font-size:17px;min-height:24px;margin:12px 0 0"></p><div id="passoIphone" hidden style="background:#020c1f;border:2px solid #ffb020;border-radius:14px;padding:16px;margin-top:12px;text-align:center"><div style="font-size:19px;font-weight:800">🍎 No iPhone falta só 1 passo:</div><div style="font-size:46px;margin:14px 0">⬆️ ➜ ➕🏠 ➜ 📱</div><p style="font-size:17px;line-height:1.5;margin:0">Toque em <b>Compartilhar ⬆️</b> (embaixo da tela), depois em <b>“Adicionar à Tela de Início” ➕🏠</b>. Abra o painel pelo <b>ícone novo 📱</b> e toque no botão azul 🔔.</p></div></section><section id="ativarSensor" class="card tab-panel" data-panel="config" hidden><h2>🔑 Ativar sensor</h2><p class="muted">Recebeu um código de ativação? Digite aqui para vincular o sensor à sua conta.</p><input id="codigo-ativacao" type="text" placeholder="Código de ativação (ex.: AB12CD34)" autocomplete="off" style="text-transform:uppercase"><p id="msgAtivacao" style="color:#ffb020;min-height:20px"></p><button id="btnAtivarSensor" type="button">Vincular sensor à minha conta</button></section>
+<section id="ajudaPanel" class="card tab-panel" data-panel="ajuda" hidden><h2>🆘 Manual de instalação</h2><p class="muted">Siga os desenhos, um passo de cada vez. É fácil! 😊</p><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">📦</div><div><b>1️⃣ Abra a caixa</b><p class="muted">Dentro tem: o sensor 🌡️, a fonte com o cabo 🔌 e o papel com o código de ativação 🔑. Guarde o código, ele é a chave do seu sensor!</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🧊</div><div><b>2️⃣ Escolha o lugar na câmara fria</b><p class="muted">Coloque o sensor dentro da câmara, na altura da mercadoria 🥩🥦. Longe da porta 🚪 e longe do vento do ventilador 🌬️. Não encoste na parede nem no gelo ❄️.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🔌</div><div><b>3️⃣ Ligue na tomada</b><p class="muted">Encaixe o cabo no sensor e ligue a fonte na tomada ⚡. A luzinha do sensor acende 💡. Não molhe o sensor 💧🚫 e não desligue da tomada.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">📶</div><div><b>4️⃣ Conecte no Wi-Fi</b><p class="muted">O sensor precisa do Wi-Fi da loja para mandar a temperatura 📡. Deixe o roteador perto e ligado. Depois de ligar, espere alguns minutos ⏳ para ele entrar na internet.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">📱</div><div><b>5️⃣ Crie sua conta no aplicativo</b><p class="muted">Abra esta página no celular, toque em <b>“Criar conta cliente”</b> 👆 e preencha: seu nome 🙋, empresa 🏢, e-mail 📧 e uma senha 🔒.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🔑</div><div><b>6️⃣ Digite o código de ativação</b><p class="muted">Na tela principal, em <b>“Ativar sensor”</b>, digite o código do papel igualzinho ⌨️ e toque em <b>“Vincular sensor à minha conta”</b> ✅. Pronto: a câmara aparece na sua lista!</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🌡️</div><div><b>7️⃣ Confira a temperatura</b><p class="muted">Veja se o número da temperatura apareceu na tela 👀. Verde/azul = tudo bem 👍. Vermelho = fora da faixa 🚨.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🔔</div><div><b>8️⃣ Ligue os alertas</b><p class="muted">Toque em <b>“Ativar alertas”</b> 🔔 e depois em <b>“Permitir”</b> ✅. Assim o celular avisa você se a câmara esquentar, mesmo com a tela fechada 📲.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🚨</div><div><b>9️⃣ Se tocar o alarme</b><p class="muted">A sirene toca quando a temperatura sai da faixa 🌡️🔥 ou quando o sensor fica <b>15 minutos sem mandar leitura</b> 📴. Confira: porta fechada? 🚪 Tomada ligada? 🔌 Wi-Fi funcionando? 📶 Para pausar a sirene, toque em <b>“Reconhecer alarme”</b> 🤫 — ela fica quieta por 30 minutos e volta a tocar se o problema continuar.</p></div></div><div style="display:flex;gap:14px;align-items:flex-start;background:#020c1f;border:1px solid rgba(65,182,230,.3);border-radius:12px;padding:14px;margin:10px 0"><div style="font-size:44px;line-height:1">🆘</div><div><b>🔟 Não funcionou?</b><p class="muted">Confira de novo: tomada 🔌, luzinha acesa 💡, Wi-Fi 📶 e código digitado certo 🔑. Ainda não foi? Chame a gente no WhatsApp 💬: <a href="https://wa.me/5562994859256" target="_blank" rel="noopener" style="color:#41B6E6">falar com a RefrifastGo</a>.</p></div></div></section><nav class="bottom-nav" aria-label="Seções do monitoramento">
+<button type="button" data-aba="principal" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg>Principal</button>
+<button type="button" data-aba="historico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>Histórico</button>
+<button type="button" data-aba="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>Configurações</button>
+<button type="button" data-aba="energia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h5l-1 9 8-11h-5z"/></svg>Energia e IA</button>
+</nav>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module">
+// ============================================================
+// CONFIG FIREBASE — EDITAR AQUI
+// Pegue em: console.firebase.google.com → projeto refrifastgo
+// → Configurações do projeto → Seus apps → app Web (paniel-web)
+// → Configuração do SDK. Cole a apiKey real abaixo.
+// A apiKey do Firebase NÃO é segredo, mas não inventamos uma.
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDjwnOHvLDI1R-x28wnwMweiMNfl9celwY",
+  authDomain: "refrifastgo.firebaseapp.com",
+  databaseURL: "https://refrifastgo-default-rtdb.firebaseio.com",
+  projectId: "refrifastgo", messagingSenderId: "694306247301", appId: "1:694306247301:web:e544dcdd0d568344338fec",
+  storageBucket: "refrifastgo.firebasestorage.app"
+};
+// ============================================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, onValue, query, limitToLast, update, set, get, orderByChild, orderByKey, startAt, equalTo, push, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getStorage, ref as refStorage, uploadBytes, getDownloadURL }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
+
+const erro = document.getElementById('erro');
+if (firebaseConfig.apiKey.startsWith('COLE_AQUI')) {
+  erro.textContent = 'Protótipo: falta colar a apiKey do app Web no topo do index.html (ver README).';
+}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const storage = getStorage(app);
+const functions = getFunctions(app, 'us-central1');document.getElementById('btnAlertas')?.addEventListener('click',async()=>{try{if(!('Notification' in window)||!auth.currentUser)return;if(await Notification.requestPermission()!=='granted')return;const sw=await navigator.serviceWorker.register('/monitoramento/firebase-messaging-sw.js',{scope:'/monitoramento/firebase-cloud-messaging-push-scope'});await new Promise(r=>{if(sw.active)return r();const w=sw.installing||sw.waiting;if(!w)return r();w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant')r();});setTimeout(r,8000);});const token=await getToken(getMessaging(app),{vapidKey:'BMJRRWplxIdogv6BUEakNvK1S99iZ-HSDaIFjegIdmbbZgXmzAoZhCaPzWvLO1FAuV2IXuoYhDU5IMd4JpNn104',serviceWorkerRegistration:sw});if(token)await update(ref(db,'users/'+auth.currentUser.uid+'/fcmTokens'),{[token]:true});}catch(e){console.error('FCM',e);}});
+
+document.getElementById('btnEntrar').onclick = async () => {
+  erro.textContent = '';
+  try {
+    await signInWithEmailAndPassword(auth,
+      document.getElementById('email').value.trim(),
+      document.getElementById('senha').value);
+  } catch (e) { erro.textContent = 'Não foi possível entrar. Confira e-mail e senha.'; }
+};
+document.getElementById('btnSair').onclick = () => signOut(auth);const ehIphone=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const abriuPeloIcone=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.navigator.standalone===true;if(ehIphone&&!abriuPeloIcone)document.getElementById('passoIphone').hidden=false;document.getElementById('btnPushCelular').onclick=async()=>{const msg=document.getElementById('msgPush');const btn=document.getElementById('btnPushCelular');const mostrar=(txt,cor)=>{msg.textContent=txt;msg.style.color=cor;};if(ehIphone&&!abriuPeloIcone){document.getElementById('passoIphone').hidden=false;mostrar('🍎 Faça o passo da figura abaixo e abra pelo ícone novo.','#ffb020');document.getElementById('passoIphone').scrollIntoView({behavior:'smooth',block:'center'});return;}if(!auth.currentUser){mostrar('🙋 Entre na sua conta primeiro e toque de novo.','#ffb020');return;}if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){mostrar('😕 Este celular/navegador não recebe esse alerta. Tente no Chrome (Android) ou pelo ícone na tela de início (iPhone).','#ff9b9b');return;}btn.disabled=true;mostrar('⏳ Ligando os alertas…','#cfe9ff');try{const permissao=await Notification.requestPermission();if(permissao!=='granted'){mostrar('🔕 Você não permitiu. Toque no botão de novo e escolha “Permitir”. Se não aparecer, libere as notificações nas configurações do celular.','#ff9b9b');return;}const sw=await navigator.serviceWorker.register('/monitoramento/firebase-messaging-sw.js',{scope:'/monitoramento/firebase-cloud-messaging-push-scope'});await new Promise(r=>{if(sw.active)return r();const w=sw.installing||sw.waiting;if(!w)return r();w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant')r();});setTimeout(r,8000);});const token=await getToken(getMessaging(app),{vapidKey:'BMJRRWplxIdogv6BUEakNvK1S99iZ-HSDaIFjegIdmbbZgXmzAoZhCaPzWvLO1FAuV2IXuoYhDU5IMd4JpNn104',serviceWorkerRegistration:sw});if(!token){mostrar('😕 Não deu certo agora. Confira a internet e toque de novo.','#ff9b9b');return;}await update(ref(db,'users/'+auth.currentUser.uid+'/fcmTokens'),{[token]:true});btn.textContent='✅ Alertas ligados neste celular';mostrar('✅ Pronto! Token salvo. Você vai receber alerta mesmo com o celular fechado. 🔔','#2ecc71');}catch(e){console.error('Push:',e);mostrar('😕 Não deu certo: '+((e&&(e.code||e.message))||e)+'. '+(String((e&&(e.code||e.message))||e).includes('PERMISSION_DENIED')?'Permissão concedida e token gerado, mas o banco recusou salvar o token (regras do RTDB: users/uid/fcmTokens). Avise o suporte.':'Confira internet/permissão e toque de novo.')+'','#ff9b9b');}finally{btn.disabled=false;}};document.getElementById('btnAtivarSensor').onclick=async()=>{const msg=document.getElementById('msgAtivacao');msg.textContent='';const codigoBruto=document.getElementById('codigo-ativacao').value.trim();const codigo=codigoBruto.toUpperCase().replace(/[\s_]+/g,'-').replace(/[^A-Z0-9-]/g,'').replace(/-+/g,'-').replace(/^-|-$/g,'');if(!auth.currentUser){msg.textContent='Entre na sua conta para ativar o sensor.';return;}if(!codigo){msg.textContent='Informe o código de ativação do sensor.';return;}const btn=document.getElementById('btnAtivarSensor');btn.disabled=true;msg.textContent='Procurando o sensor…';try{let deviceId=null,device=null;try{const snapCodigo=await get(ref(db,'activationCodes/'+codigo));const v=snapCodigo.val();if(v)deviceId=typeof v==='string'?v:v.deviceId;}catch(e){console.warn('activationCodes',e);}if(deviceId){const s=await get(ref(db,'devices/'+deviceId));if(s.exists())device=s.val();else deviceId=null;}if(!deviceId){try{const s=await get(query(ref(db,'devices'),orderByChild('codigoAtivacao'),equalTo(codigo)));if(s.exists()){const entradas=Object.entries(s.val());deviceId=entradas[0][0];device=entradas[0][1];}}catch(e){console.warn('codigoAtivacao',e);}}if(!deviceId){const idTentativa=codigoBruto.toLowerCase().replace(/[\s_]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').replace(/^device(\d+)$/,'device-$1');const s=await get(ref(db,'devices/'+idTentativa));if(s.exists()){deviceId=idTentativa;device=s.val();}}if(!deviceId||!device){msg.textContent='Código não encontrado. Confira o código de ativação e tente novamente.';return;}if(device.ownerUid&&device.ownerUid!==auth.currentUser.uid){msg.textContent='Este sensor já está vinculado a outra conta. Fale com a RefrifastGo.';return;}await update(ref(db,'devices/'+deviceId),{ownerUid:auth.currentUser.uid,ownerEmail:auth.currentUser.email||null,ativadoEm:Date.now(),codigoAtivacao:null});try{await update(ref(db,'activationCodes/'+codigo),{deviceId,usadoPor:auth.currentUser.uid,usadoEm:Date.now()});}catch(e){}msg.textContent='Sensor vinculado à sua conta: '+(device.name||deviceId)+'. Ele já aparece na lista de câmaras.';document.getElementById('codigo-ativacao').value='';}catch(e){console.error('Erro ao ativar sensor:',e);msg.textContent='Não foi possível vincular o sensor. Confira o código e tente novamente.';}finally{btn.disabled=false;}};const cadastroCliente=document.getElementById('cadastroCliente');document.getElementById('btnAbrirCadastro').onclick=()=>{document.getElementById('login').hidden=true;cadastroCliente.hidden=false;};document.getElementById('btnVoltarLogin').onclick=()=>{cadastroCliente.hidden=true;document.getElementById('login').hidden=false;};document.getElementById('btnCriarConta').onclick=async()=>{const erroCadastro=document.getElementById('erroCadastro');erroCadastro.textContent='';const nome=document.getElementById('cadastro-nome').value.trim(),empresa=document.getElementById('cadastro-empresa').value.trim(),email=document.getElementById('cadastro-email').value.trim().toLowerCase(),senha=document.getElementById('cadastro-senha').value;if(!nome||!empresa||!email||!senha){erroCadastro.textContent='Preencha nome, empresa, e-mail e senha.';return;}if(senha.length<6){erroCadastro.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}const btn=document.getElementById('btnCriarConta');btn.disabled=true;try{const cred=await createUserWithEmailAndPassword(auth,email,senha);await set(ref(db,'users/'+cred.user.uid),{nome,empresa,email,role:'cliente'});cadastroCliente.hidden=true;}catch(e){console.error('Erro ao criar conta:',e);erroCadastro.textContent=e.code==='auth/email-already-in-use'?'Este e-mail já tem conta. Faça login.':e.code==='auth/invalid-email'?'Confira o e-mail informado.':e.code==='auth/weak-password'?'A senha precisa ter pelo menos 6 caracteres.':'Não foi possível criar a conta. Tente novamente.';}finally{btn.disabled=false;}};
+
+// ============================================================
+// CONTROLE DE ACESSO
+// - Cliente: vê somente devices com ownerUid == uid logado
+//   (todas as câmaras do estabelecimento dele, nenhuma de outro).
+// - Administrador: vê todas as câmaras. É admin quem tiver
+//   e-mail em ADMIN_EMAILS OU users/<uid>/role == "admin".
+// O filtro abaixo é aplicado na tela E na consulta (cliente já
+// consulta só ownerUid == uid). A trava de verdade são as regras
+// do RTDB — ver README, seção "Controle de acesso".
+// ============================================================
+const ADMIN_EMAILS = ['giotocchio23@gmail.com'];
+let acessoAtual = null;
+let authSeq = 0;
+
+function ehEmailAdmin(email) {
+  return ADMIN_EMAILS.includes(String(email || '').trim().toLowerCase());
+}
+function filtrarDevices(devices, acesso) {
+  const entries = Object.entries(devices || {});
+  if (acesso && acesso.isAdmin) return entries;
+  if (!acesso || !acesso.uid) return [];
+  return entries.filter(([, d]) => d && typeof d === 'object' && d.ownerUid === acesso.uid);
+}
+async function determinarAcesso(user) {
+  const email = String(user.email || '').trim().toLowerCase();
+  if (ehEmailAdmin(email))
+    return {uid: user.uid, email, isAdmin: true, role: 'admin'};
+  let role = null; let planoStatus = null; let planoVencimento = null;
+  try {
+    const snap = await get(ref(db, 'users/' + user.uid));
+    const dados = snap.val();
+    role = dados && typeof dados === 'object' ? dados.role : null; planoStatus = dados && typeof dados === 'object' ? dados.planoStatus : null; planoVencimento = dados && typeof dados === 'object' ? dados.planoVencimento : null;
+  } catch (e) {
+    // Sem permissão/registro em users/: trata como cliente comum.
+    console.warn('Não foi possível ler users/' + user.uid, e);
+  }
+  const isAdmin = role === 'admin';
+  const planoSuspenso = !isAdmin && (planoStatus === 'suspenso' || (planoVencimento && Date.now() > planoVencimento + 7*24*60*60*1000));
+  return {uid: user.uid, email, isAdmin, role: isAdmin ? 'admin' : 'cliente', planoStatus, planoVencimento, planoSuspenso};
+}
+function mostrarSeloAcesso(acesso) {
+  const selo = document.getElementById('seloAcesso');
+  const info = document.getElementById('acessoInfo');
+  const titulo = document.getElementById('tituloCamaras');
+  if (!acesso) {
+    selo.hidden = true; selo.textContent = '';
+    info.textContent = ''; titulo.textContent = 'Suas câmaras';
+    return;
+  }
+  selo.hidden = false;
+  selo.textContent = acesso.planoSuspenso ? 'Plano suspenso' : (acesso.isAdmin ? 'Administrador' : 'Cliente');
+  selo.classList.toggle('admin', acesso.isAdmin);
+  titulo.textContent = acesso.isAdmin ? 'Todas as câmaras' : 'Suas câmaras';
+  info.textContent = acesso.planoSuspenso ? '⚠ Plano suspenso por inadimplência. Entre em contato com a Refrifast para regularizar e reativar o monitoramento.' : (acesso.isAdmin
+    ? 'Acesso de administrador' + (acesso.email ? ' (' + acesso.email + ')' : '') + ': você vê as câmaras de todos os clientes.'
+    : 'Acesso de cliente' + (acesso.email ? ' (' + acesso.email + ')' : '') + ': você vê somente as câmaras do seu estabelecimento.');
+}
+
+function mostrarAvisoSuspenso(acesso){
+  let el=document.getElementById('avisoSuspenso');
+  if(!el){el=document.createElement('div');el.id='avisoSuspenso';el.style.cssText='background:#fff3cd;border:1px solid #e0a800;color:#664d03;padding:16px;border-radius:12px;margin:12px 0;font-weight:600';const painel=document.getElementById('painel');painel.insertBefore(el,painel.children[1]||null);}
+  if(acesso&&acesso.planoSuspenso){el.hidden=false;el.textContent='⚠ Plano suspenso por inadimplência. O monitoramento e os alertas estão bloqueados. Entre em contato com a Refrifast para regularizar o pagamento e reativar o plano.';}else{el.hidden=true;el.textContent='';}
+}
+async function mostrarAdminPlano(acesso){
+  let el=document.getElementById('adminPlano');
+  if(!el){el=document.createElement('section');el.id='adminPlano';el.style.cssText='margin:16px 0;padding:16px;border:1px solid #ddd;border-radius:12px';document.getElementById('painel').appendChild(el);}
+  if(!acesso||!acesso.isAdmin){el.hidden=true;el.innerHTML='';return;}
+  el.hidden=false;el.innerHTML='<h3>Planos dos clientes</h3><p class="muted">Liberar define planoStatus=ativo e vencimento +30 dias. Suspender define planoStatus=suspenso.</p><div id="adminPlanoLista">Carregando…</div>';
+  try{
+    const snap=await get(ref(db,'users'));const users=snap.val()||{};const lista=document.getElementById('adminPlanoLista');lista.innerHTML='';
+    Object.entries(users).forEach(([uid,u])=>{u=u||{};const susp=u.planoStatus==='suspenso'||(u.planoVencimento&&Date.now()>u.planoVencimento+7*24*60*60*1000);const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #eee';const venc=u.planoVencimento?new Date(u.planoVencimento).toLocaleDateString('pt-BR'):'sem vencimento';row.innerHTML='<span style="flex:1;min-width:220px"><strong></strong><br><small></small></span>';row.querySelector('strong').textContent=(u.nome||u.empresa||u.email||uid);row.querySelector('small').textContent=(u.email||uid)+' · '+(susp?'suspenso':(u.planoStatus||'ativo'))+' · vencimento: '+venc;const bL=document.createElement('button');bL.textContent='Liberar +30 dias';bL.onclick=async()=>{bL.disabled=true;await update(ref(db,'users/'+uid),{planoStatus:'ativo',planoVencimento:Date.now()+30*24*60*60*1000});mostrarAdminPlano(acesso);};const bS=document.createElement('button');bS.textContent='Suspender';bS.onclick=async()=>{bS.disabled=true;await update(ref(db,'users/'+uid),{planoStatus:'suspenso'});mostrarAdminPlano(acesso);};row.appendChild(bL);row.appendChild(bS);lista.appendChild(row);});
+  }catch(e){document.getElementById('adminPlanoLista').textContent='Não foi possível carregar os usuários.';console.warn(e);}
+}
+
+onAuthStateChanged(auth, async user => {
+  const seq = ++authSeq;
+  document.getElementById('login').hidden = !!user;
+  document.getElementById('painel').hidden = !user;
+  if (!user) {
+    acessoAtual = null;
+    mostrarSeloAcesso(null);
+    if (unsubDevices) { unsubDevices(); unsubDevices = null; }
+    ouvindoDevices = false;
+    if (unsubAlertas) { unsubAlertas(); unsubAlertas = null; }
+    ouvindoAlertas = false;
+    encerrarChamados();
+    alertasCache = null; alertasErro = false;
+    devicesVisiveisCache = []; renderListaCadastradas();
+    return;
+  }
+  const selo = document.getElementById('seloAcesso');
+  selo.hidden = false; selo.textContent = 'Verificando acesso…';
+  selo.classList.remove('admin');
+  const acesso = await determinarAcesso(user);
+  if (seq !== authSeq) return; // trocou de conta durante a verificação
+  acessoAtual = acesso;
+  mostrarSeloAcesso(acesso);
+  mostrarAvisoSuspenso(acesso);
+  mostrarAdminPlano(acesso);
+  if (acesso.planoSuspenso) { const d=document.getElementById('devices'); if(d) d.innerHTML='<p class="muted">Monitoramento suspenso. Entre em contato com a Refrifast para reativar.</p>'; return; }
+  configurarFormularioCadastro(acesso);
+  ouvirDevices(acesso);
+});
+
+function statusLeitura(d) {
+  if (d.lastUpdated && (Date.now() - d.lastUpdated) / 60000 > 15) return ['offline', 'Offline — sem leitura há ' + Math.floor((Date.now() - d.lastUpdated) / 60000) + ' min (última: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') + ')']; if (d.currentTemp != null && (d.currentTemp < d.minTemp || d.currentTemp > d.maxTemp))
+    return ['alerta', '⚠ Fora da faixa (' + d.minTemp + '°C a ' + d.maxTemp + '°C)'];
+  if (!d.lastUpdated) return ['offline', 'Sem leitura registrada'];
+  const idadeMin = (Date.now() - d.lastUpdated) / 60000;
+  if (idadeMin > 15) return ['offline', 'Offline — sem leitura há ' + Math.floor(idadeMin) + ' min (última: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') + ')'];
+  return ['ok', 'Online, dentro da faixa'];
+}
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cadVal = (d,campo,padrao='') => (d.cadastro && d.cadastro[campo] != null && d.cadastro[campo] !== '') ? d.cadastro[campo] : (d[campo] ?? padrao);
+const fmtBRL = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+
+let abaAtual = 'principal';
+function aplicarAba(aba) {
+  abaAtual = aba;
+  document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== aba; });
+  const boxDevices = document.getElementById('devices');
+  if (boxDevices) boxDevices.hidden = aba === 'ajuda';
+  document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
+    const ativa = b.dataset.aba === aba;
+    b.classList.toggle('on', ativa);
+    b.setAttribute('aria-current', ativa ? 'page' : 'false');
+  });
+}
+document.querySelectorAll('.bottom-nav [data-aba]').forEach(b => {
+  b.onclick = () => { aplicarAba(b.dataset.aba); window.scrollTo({top:0, behavior:'smooth'}); };
+});
+
+
+// ============================================================
+// CADASTRAR SENSOR / CÂMARA FRIA
+// Admin cadastra para qualquer cliente (informa ownerUid/e-mail).
+// Cliente cadastra as próprias: ownerUid é forçado para o uid
+// logado, sem campo editável — base do auto-cadastro futuro.
+// Cada câmara é um devices/<id>; várias câmaras do mesmo
+// estabelecimento compartilham o mesmo ownerUid.
+// ============================================================
+let editandoDeviceId = null;
+const campoNovo = id => document.getElementById('novo-' + id);
+function configurarFormularioCadastro(acesso) {
+  const admin = !!(acesso && acesso.isAdmin);
+  document.getElementById('campo-owner-uid').hidden = !admin;
+  document.getElementById('campo-owner-email').hidden = !admin;
+  document.getElementById('cadastrarInfo').textContent = admin
+    ? 'Administrador: cadastre câmaras para qualquer cliente. Informe o UID do cliente para ele enxergar a câmara ao entrar; só o e-mail deixa o vínculo pendente.'
+    : 'Cadastre as câmaras do seu estabelecimento. Elas ficam vinculadas automaticamente à sua conta e só você (e a RefrifastGo) enxerga.';
+  document.getElementById('cadastrarNota').textContent = admin
+    ? 'Para o cliente ver a câmara, o ownerUid precisa ser o UID dele no Firebase Authentication. Se informar só o e-mail, a câmara fica salva como pendente de vínculo.'
+    : 'Depois de salvar, instale/ligue o sensor com o ID gerado. A temperatura aparece na aba Principal quando o sensor enviar a primeira leitura.';
+  if (!admin && acesso) {
+    campoNovo('owner-uid').value = acesso.uid;
+    campoNovo('owner-email').value = acesso.email || '';
+  }
+}
+function gerarIdSensor(nome) {
+  const base = String(nome || 'camara').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,28) || 'camara';
+  return base + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+function limparFormularioCadastro() {
+  editandoDeviceId = null;
+  ['nome','cliente','id','tipo','min','max','motor','hp','tensao','corrente','potencia','gas','setpoint']
+    .forEach(c => { campoNovo(c).value = ''; });
+  campoNovo('id').disabled = false;
+  if (acessoAtual && acessoAtual.isAdmin) { campoNovo('owner-uid').value=''; campoNovo('owner-email').value=''; }
+  document.getElementById('btnCadastrarDevice').textContent = 'Gerar código de ativação da placa';
+  document.getElementById('msgCadastrar').textContent = '';
+}
+function preencherFormularioCadastro(id, d) {
+  editandoDeviceId = id;
+  const cad = (d && d.cadastro) || {};
+  campoNovo('nome').value = d.name || '';
+  campoNovo('cliente').value = d.client || d.estabelecimento || '';
+  campoNovo('owner-email').value = d.ownerEmail || '';
+  campoNovo('owner-uid').value = d.ownerUid || '';
+  campoNovo('id').value = id; campoNovo('id').disabled = true;
+  campoNovo('tipo').value = d.tipo || '';
+  campoNovo('min').value = d.minTemp ?? ''; campoNovo('max').value = d.maxTemp ?? '';
+  campoNovo('motor').value = cad.motorModelo || ''; campoNovo('hp').value = cad.hp ?? '';
+  campoNovo('tensao').value = cad.tensao || ''; campoNovo('corrente').value = cad.correnteA ?? '';
+  campoNovo('potencia').value = cad.potenciaKw ?? ''; campoNovo('gas').value = cad.gas || '';
+  campoNovo('setpoint').value = cad.setpointC ?? '';
+  document.getElementById('btnCadastrarDevice').textContent = 'Salvar alterações';
+  document.getElementById('msgCadastrar').textContent = 'Editando ' + (d.name || id) + ' (' + id + ').';
+  aplicarAba('config'); document.getElementById('cadastrarPanel').scrollIntoView({behavior:'smooth'});
+}
+async function gerarCodigoPlaca(deviceId) {
+  const fn = httpsCallable(functions, 'gerarCodigoAtivacao');
+  const r = await fn(deviceId ? {deviceId} : {});
+  return r.data;
+}
+function mostrarCodigoPlaca(codigo, expiresAt) {
+  const validade = new Date(expiresAt).toLocaleString('pt-BR');
+  const txt = 'Código único de ativação da placa: ' + codigo + ' (válido até ' + validade + ', uso único). No portal da placa (Wi-Fi RefrifastGo-Setup), informe só o Wi-Fi da loja e este código: o device-id e o token seguro são gerados automaticamente, sem digitar token. A câmara aparece na lista quando a placa ativar.';
+  document.getElementById('msgCadastrar').textContent = txt;
+  return txt;
+}
+function renderListaCadastradas() {
+  const lista = document.getElementById('listaCadastradas');
+  if (!lista) return;
+  const busca = String(document.getElementById('buscaCadastradas').value || '').toLowerCase();
+  const itens = devicesVisiveisCache.filter(([id,d]) => !busca ||
+    [id, d && d.name, d && d.client, d && d.estabelecimento, d && d.ownerEmail].join(' ').toLowerCase().includes(busca));
+  document.getElementById('totalCadastradas').textContent =
+    devicesVisiveisCache.length ? '(' + devicesVisiveisCache.length + ')' : '';
+  if (!itens.length) {
+    lista.innerHTML = '<p class="muted">' + (devicesVisiveisCache.length
+      ? 'Nenhuma câmara encontrada nessa busca.'
+      : 'Nenhuma câmara cadastrada ainda. Use o formulário acima para cadastrar a primeira.') + '</p>';
+    return;
+  }
+  lista.innerHTML = '';
+  for (const [id, dBruto] of itens) {
+    const d = (dBruto && typeof dBruto === 'object') ? dBruto : {};
+    const [, status] = statusLeitura(d);
+    const item = document.createElement('div');
+    item.className = 'item-cadastrada';
+    item.innerHTML = `<div><b>${esc(d.name || id)}</b>
+      <span class="muted">${esc(d.client || d.estabelecimento || 'Sem cliente informado')} · ID: ${esc(id)}${d.ownerEmail ? ' · ' + esc(d.ownerEmail) : ''}${!d.ownerUid ? ' · <span class="alerta">pendente de vínculo (sem ownerUid)</span>' : ''}</span><br>
+      <span class="muted">${esc(status)}${d.minTemp != null && d.maxTemp != null ? ' · faixa ' + esc(d.minTemp) + '°C a ' + esc(d.maxTemp) + '°C' : ''}</span></div>
+      <div class="acoes"><button type="button" class="ghost" data-ver>Ver</button><button type="button" class="ghost" data-editar>Editar</button><button type="button" class="ghost" data-codigo>Código placa</button><button type="button" class="ghost" data-revogar>Revogar placa</button></div>`;
+    item.querySelector('[data-ver]').onclick = () => { aplicarAba('principal'); window.scrollTo({top:0, behavior:'smooth'}); };
+    item.querySelector('[data-editar]').onclick = () => preencherFormularioCadastro(id, d);
+    item.querySelector('[data-codigo]').onclick = async () => {
+      try { const r = await gerarCodigoPlaca(id); alert(mostrarCodigoPlaca(r.codigo, r.expiresAt)); }
+      catch (e) { alert('Não foi possível gerar o código: ' + (e.message || e)); }
+    };
+    item.querySelector('[data-revogar]').onclick = async () => {
+      if (!confirm('Revogar o token desta placa? Ela para de enviar até ser reativada com um novo código.')) return;
+      try { await httpsCallable(functions, 'revogarTokenPlaca')({deviceId: id}); alert('Token revogado. Gere um novo código para reativar a placa.'); }
+      catch (e) { alert('Não foi possível revogar: ' + (e.message || e)); }
+    };
+    lista.appendChild(item);
+  }
+}
+document.getElementById('buscaCadastradas').addEventListener('input', renderListaCadastradas);
+document.getElementById('btnLimparCadastro').onclick = limparFormularioCadastro;
+document.getElementById('btnCadastrarDevice').onclick = async () => {
+  const msg = document.getElementById('msgCadastrar');
+  if (!acessoAtual) { msg.textContent = 'Entre na sua conta para cadastrar.'; return; }
+  const texto = c => campoNovo(c).value.trim();
+  const numero = c => { const v = parseFloat(texto(c).replace(',','.')); return isFinite(v) ? v : null; };
+  const nome = texto('nome');
+  if (!nome) { msg.textContent = 'Informe o nome da câmara.'; campoNovo('nome').focus(); return; }
+  const minTemp = numero('min'), maxTemp = numero('max');
+  if ((minTemp == null) !== (maxTemp == null) || (minTemp != null && minTemp >= maxTemp)) {
+    msg.textContent = 'Confira os limites: alerta abaixo deve ser menor que alerta acima.'; return;
+  }
+  let id = editandoDeviceId; // câmara nova: device-id é gerado pela Cloud Function na ativação da placa
+  // Cliente: ownerUid sempre o próprio (auto-cadastro). Admin: o informado.
+  const ownerUid = acessoAtual.isAdmin ? (texto('owner-uid') || null) : acessoAtual.uid;
+  const ownerEmail = acessoAtual.isAdmin ? (texto('owner-email').toLowerCase() || null) : (acessoAtual.email || null);
+  if (ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) {
+    msg.textContent = 'Confira o e-mail do cliente.'; return;
+  }
+  const cadastroMotor = {
+    motorModelo: texto('motor') || null, hp: numero('hp'), tensao: texto('tensao') || null,
+    correnteA: numero('corrente'), potenciaKw: numero('potencia'), gas: texto('gas') || null,
+    setpointC: numero('setpoint')
+  };
+  const dados = {
+    name: nome,
+    client: texto('cliente') || null,
+    estabelecimento: texto('cliente') || null,
+    tipo: texto('tipo') || null,
+    ownerUid, ownerEmail,
+    minTemp, maxTemp,
+    cadastro: cadastroMotor,
+    updatedAt: Date.now()
+  };
+  const btn = document.getElementById('btnCadastrarDevice');
+  btn.disabled = true; msg.textContent = 'Salvando no Firebase…';
+  try {
+    if (editandoDeviceId) {
+      const atual = devicesVisiveisCache.find(([x]) => x === id);
+      const cadAtual = (atual && atual[1] && atual[1].cadastro) || {};
+      await update(ref(db, 'devices/' + id), {...dados, cadastro: {...cadAtual, ...cadastroMotor}});
+      msg.textContent = 'Câmara atualizada: ' + nome + ' (' + id + ').';
+    } else {
+      const r = await httpsCallable(functions, 'gerarCodigoAtivacao')({dados});
+      const codigoAtivacao = r.data.codigo;
+      var codigoExpiresAt = r.data.expiresAt;
+      // Admin vinculando cliente: cria users/<uid> se ainda não existir
+      // (nunca sobrescreve role existente).
+      if (acessoAtual.isAdmin && ownerUid) {
+        try {
+          const u = await get(ref(db, 'users/' + ownerUid));
+          if (!u.exists()) await set(ref(db, 'users/' + ownerUid), {
+            nome: texto('cliente') || null, email: ownerEmail,
+            estabelecimento: texto('cliente') || null, role: 'cliente', createdAt: Date.now()
+          });
+        } catch (e) { console.warn('Não foi possível criar users/' + ownerUid, e); }
+      }
+      const txtCodigo = mostrarCodigoPlaca(codigoAtivacao, codigoExpiresAt) + (ownerUid ? '' : ' Pendente: informe o UID/e-mail do cliente para ele enxergar a câmara.');
+      limparFormularioCadastro();
+      document.getElementById('msgCadastrar').textContent = txtCodigo;
+    }
+  } catch (e) {
+    console.error('Erro ao cadastrar device:', e);
+    msg.textContent = 'Não foi possível salvar. Confira a conexão e as regras do banco (cliente só grava câmara com o próprio ownerUid).';
+  } finally { btn.disabled = false; }
+};
+
+let devicesVisiveisCache=[];
+let ouvindoDevices=false;
+let unsubDevices=null;
+function ouvirDevices(acesso = acessoAtual) {
+  if (!acesso) return;
+  const boxInicial=document.getElementById('devices');
+  if(boxInicial) boxInicial.innerHTML='<div class="card" role="status">Carregando câmaras do Firebase…</div>';
+  if(ouvindoDevices) return;
+  ouvindoDevices=true;
+  const timeout=setTimeout(()=>{
+    const b=document.getElementById('devices');
+    if(b && b.textContent.includes('Carregando câmaras')) b.innerHTML='<div class="card" role="alert">Ainda sem resposta do Firebase. Confira a conexão e recarregue a página. Se continuar, verifique as regras do Realtime Database.</div>';
+  },15000);
+  // Cliente já consulta só as próprias câmaras; admin consulta todas.
+  // filtrarDevices reaplica o filtro na tela (defesa em profundidade).
+  const fonteDevices = acesso.isAdmin
+    ? ref(db, 'devices')
+    : query(ref(db, 'devices'), orderByChild('ownerUid'), equalTo(acesso.uid));
+  unsubDevices = onValue(fonteDevices, snap => {
+    clearTimeout(timeout);
+    const box = document.getElementById('devices');
+    box.innerHTML = '';
+    const devices = snap.val() || {};
+    const visiveis = filtrarDevices(devices, acesso);
+    devicesVisiveisCache = visiveis;
+    renderListaCadastradas();
+    if (!visiveis.length) box.innerHTML = acesso.isAdmin
+      ? '<div class="card">Nenhum monitor cadastrado.</div>'
+      : '<div class="card">Nenhuma câmara vinculada à sua conta ainda. Fale com a RefrifastGo para vincular o seu estabelecimento.</div>';
+    for (const [id, dBruto] of visiveis) {
+      const d = (dBruto && typeof dBruto==='object') ? dBruto : {};
+      const [cls, txt] = statusLeitura(d);
+      const el = document.createElement('div');
+      el.className = 'card';
+      const faixaTxt = (d.minTemp != null && d.maxTemp != null) ? Number(d.minTemp).toFixed(1) + ' °C a ' + Number(d.maxTemp).toFixed(1) + ' °C' : 'não configurada';
+      const pillTxt = cls === 'alerta' ? '● Fora da faixa configurada' : cls === 'offline' ? '● Sem leitura recente' : '● Dentro da faixa configurada';
+      el.innerHTML = `<div class="row"><strong>${esc(d.name || id)}</strong><span class="${cls}">${txt}</span></div>
+        <section class="tab-panel" data-panel="principal">
+        <div class="hero">
+          <div class="hero-main">
+            <span class="sensor-tag">${esc(id)}</span>
+            <div class="eyebrow">Temperatura atual</div>
+            <div class="temp ${cls}">${d.currentTemp != null ? Number(d.currentTemp).toFixed(2) + ' <small>°C</small>' : '—'}</div>
+          <div style="font-size:15px;margin-top:4px">Evaporador: <b>${d.evapTemp != null ? Number(d.evapTemp).toFixed(2) + ' °C' : '—'}</b>${d.evapOk === false ? ' (sensor com falha)' : ''}</div>
+            <span class="pill ${cls}">${pillTxt}</span>
+            <div class="faixa">Faixa configurada: <b>${faixaTxt}</b></div>
+            <div class="mini-cards">
+              <div class="mini"><div class="rot">Máxima (24h)</div><div class="val" id="max24-${id}">—</div><div class="quando" id="max24-quando-${id}">aguardando leituras</div></div>
+              <div class="mini"><div class="rot">Mínima (24h)</div><div class="val" id="min24-${id}">—</div><div class="quando" id="min24-quando-${id}">aguardando leituras</div></div>
+              <div class="mini"><div class="rot">Média (24h)</div><div class="val" id="med24-${id}">—</div><div class="quando">Base: leituras das últimas 24 horas</div></div>
+            </div>
+            <canvas class="dia" id="dia-${id}" width="960" height="320"></canvas>
+            <div class="legenda muted">— temperatura nas últimas 3 horas</div>
+            <div class="stats muted" id="dia-stats-${id}"></div>
+            <p class="muted">${d.lastUpdated ? 'Última atualização: ' + new Date(d.lastUpdated).toLocaleString('pt-BR') : 'Sem atualização registrada'}</p>
+          </div>
+          </section>
+<section
+class="tab-panel"
+data-panel="config"
+hidden>
+<aside
+class="resumo">
+            <h3>Resumo do dispositivo</h3>
+            <p><b>ID do sensor:</b> ${esc(id)}<br>
+            <b>Câmara:</b> ${esc(d.name || id)}<br>
+            <b>Firmware:</b> ${esc(d.firmwareVersion || d.firmware || '—')}<br>
+            <b>Status de conexão:</b> ${txt}<br>
+            <b>Origem dos dados:</b> Firebase Realtime Database${d.humidity != null ? '<br><b>Umidade:</b> ' + esc(d.humidity) + '%' : ''}</p>
+            <h3 style="margin-top:18px">Janela de monitoramento</h3>
+            <p>Histórico e cálculos baseados nas leituras dos últimos <b>30 dias</b>, com destaque para os últimos 7 dias. Quando a temperatura sai da faixa, alertas são enviados automaticamente por WhatsApp.</p>
+          </aside>
+          </section>
+          <section
+          class="tab-panel"
+          data-panel="principal">
+        </div>
+        <h3>Últimos alertas</h3>
+        <div class="alert-list" data-alertas-device="${esc(id)}"><p class="muted">Carregando alertas…</p></div>
+        <div class="chamado-box">
+          <button type="button" class="btn-chamado" data-abrir-chamado="${esc(id)}">Abrir chamado</button>
+          <form class="chamado-form" data-form-chamado="${esc(id)}" hidden>
+            <p class="muted">Conte o que está acontecendo. A RefrifastGo recebe o chamado na hora, com as fotos.</p>
+            <div class="motivos" data-motivos="${esc(id)}">
+              <button type="button" data-motivo="Temperatura estranha">Temperatura estranha</button>
+              <button type="button" data-motivo="O alarme tocou">O alarme tocou</button>
+              <button type="button" data-motivo="Barulho ou cheiro estranho">Barulho ou cheiro estranho</button>
+              <button type="button" data-motivo="Outro problema">Outro problema</button>
+            </div>
+            <label>Detalhes (opcional)
+              <textarea data-texto-chamado rows="3" maxlength="1000" placeholder="Ex.: a câmara está fazendo um barulho diferente desde ontem"></textarea>
+            </label>
+            <label class="fotos-label">Fotos do problema (opcional, até 3)
+              <input type="file" accept="image/*" multiple data-fotos-chamado>
+            </label>
+            <div class="fotos-prev" data-fotos-prev></div>
+            <div class="btns">
+              <button type="submit" class="btn-enviar-chamado">Enviar chamado</button>
+              <button type="button" class="btn-cancelar-chamado" data-cancelar-chamado>Cancelar</button>
+            </div>
+            <p class="muted" data-msg-chamado></p>
+          </form>
+          <h4 class="chamados-tit">Chamados desta câmara</h4>
+          <div class="chamado-list" data-chamados-device="${esc(id)}"><p class="muted">Nenhum chamado por aqui.</p></div>
+        </div>
+        </section>
+        <section class="tab-panel" data-panel="historico" hidden>
+        <h3>Histórico</h3>
+        <div class="tabs" id="tabs-${id}">
+          <button
+          data-dias="1"
+          class="on">24h</button><button
+          data-dias="7">Semanal</button><button
+          data-dias="30">Mensal</button>
+        </div>
+        <canvas class="hist" id="hist-${id}" width="960" height="285" role="img" aria-label="Gráfico do histórico de temperatura"></canvas>
+        <div class="legenda muted">Temperatura (média móvel) · mín. e máx. do período marcados</div>
+        <div class="stats muted" id="stats-${id}"></div>
+        <div class="btns"><button id="pdf-${id}">Baixar PDF</button>
+        <button id="wa-${id}">Enviar p/ WhatsApp</button></div>
+        </section>
+        <section
+        class="tab-panel"
+        data-panel="config"
+        hidden>
+        <h3>Cadastro</h3>
+        <details ${cadVal(d,'potenciaKw')||cadVal(d,'hp')||cadVal(d,'correnteA')?'':'open'}>
+          <summary>Cadastro da câmara e do motor</summary>
+          <p class="nota">Dados da placa do equipamento e da câmara. São usados para estimar consumo e gerar recomendações de economia. Ficam salvos no Firebase, em <b>devices/${esc(id)}/cadastro</b>.</p>
+          <div class="grid">
+            <label>Modelo do motor/compressor<input id="cad-motorModelo-${id}" type="text" placeholder="Ex.: Bitzer 4TES-9Y" value="${esc(cadVal(d,'motorModelo'))}"></label>
+            <label>Potência do motor (HP)<input id="cad-hp-${id}" type="number" min="0" step="0.1" placeholder="Ex.: 7,5" value="${esc(cadVal(d,'hp'))}"></label>
+            <label>Tensão<select id="cad-tensao-${id}">
+              <option value="">Selecione</option>
+              ${['127 V monofásico','220 V monofásico','220 V trifásico','380 V trifásico','440 V trifásico'].map(v=>`<option ${cadVal(d,'tensao')===v?'selected':''}>${v}</option>`).join('')}
+            </select></label>
+            <label>Corrente nominal (A)<input id="cad-correnteA-${id}" type="number" min="0" step="0.1" placeholder="Da placa do motor" value="${esc(cadVal(d,'correnteA'))}"></label>
+            <label>Potência elétrica total (kW)<input id="cad-potenciaKw-${id}" type="number" min="0" step="0.01" placeholder="Se souber; senão calculamos" value="${esc(cadVal(d,'potenciaKw'))}"></label>
+            <label>Gás refrigerante<input id="cad-gas-${id}" type="text" placeholder="Ex.: R404A, R22, R134a" value="${esc(cadVal(d,'gas'))}"></label>
+            <label>Evaporador (modelo/capacidade)<input id="cad-evaporador-${id}" type="text" placeholder="Ex.: Elgin FBA4160" value="${esc(cadVal(d,'evaporador'))}"></label>
+            <label>Isolamento (tipo e espessura)<input id="cad-isolamento-${id}" type="text" placeholder="Ex.: PU 100 mm / EPS 150 mm" value="${esc(cadVal(d,'isolamento'))}"></label>
+          </div>
+          <p class="muted">Dimensões internas da câmara (metros)</p>
+          <div class="grid3">
+            <label>Largura<input id="cad-larguraM-${id}" type="number" min="0" step="0.1" value="${esc(cadVal(d,'larguraM'))}"></label>
+            <label>Comprimento<input id="cad-comprimentoM-${id}" type="number" min="0" step="0.1" value="${esc(cadVal(d,'comprimentoM'))}"></label>
+            <label>Altura<input id="cad-alturaM-${id}" type="number" min="0" step="0.1" value="${esc(cadVal(d,'alturaM'))}"></label>
+          </div>
+          <div class="grid">
+            <label>Setpoint de trabalho (°C)<input id="cad-setpointC-${id}" type="number" step="0.5" placeholder="Ex.: -18" value="${esc(cadVal(d,'setpointC'))}"></label>
+            <label>Degelos programados por dia<input id="cad-degelosDia-${id}" type="number" min="0" max="24" step="1" value="${esc(cadVal(d,'degelosDia',4))}"></label>
+            <label>Resistência de degelo (kW)<input id="cad-degeloPotenciaKw-${id}" type="number" min="0" step="0.01" placeholder="Ex.: 1.2" value="${esc(cadVal(d,'degeloPotenciaKw',1.2))}"></label><label>Duração de cada degelo (min)<input id="cad-degeloMinutos-${id}" type="number" min="0" step="1" placeholder="Ex.: 30" value="${esc(cadVal(d,'degeloMinutos',30))}"></label><label>Tarifa de energia (R$/kWh)<input id="cad-tarifaKwh-${id}" type="number" min="0" step="0.01" value="${esc(cadVal(d,'tarifaKwh',1.23))}"></label>
+            <label>Ciclo ligado manual (%) — opcional<input id="cad-cicloManualPct-${id}" type="number" min="0" max="100" step="1" placeholder="Só se já mediu" value="${esc(cadVal(d,'cicloManualPct'))}"></label>
+          </div>
+          <p class="nota">Tarifa padrão: R$ 1,23/kWh (Equatorial Goiás, com impostos, referência 2026). Confira na fatura e ajuste — bandeira, impostos e classe tarifária mudam o valor.</p>
+          <button id="salvar-cadastro-${id}">Salvar cadastro</button><p class="muted" id="msg-cadastro-${id}"></p>
+        </details>
+        <h3>Temperaturas de alerta</h3>
+        <div class="grid">
+          <label>Alerta abaixo de (°C)<input id="min-${id}" type="number" step="0.5" value="${d.minTemp ?? ''}"></label>
+          <label>Alerta acima de (°C)<input id="max-${id}" type="number" step="0.5" value="${d.maxTemp ?? ''}"></label>
+        </div>
+        <button id="salvar-${id}">Salvar alertas</button><p class="muted" id="msg-${id}"></p>
+        </section>
+        <section class="tab-panel" data-panel="energia" hidden><div class="energia-resumo"><div class="energia-numeros"><div class="energia-numero"><span>Hoje</span><b id="resumo-hoje-${id}">—</b></div><div class="energia-numero"><span>Semana</span><b id="resumo-semana-${id}">—</b></div><div class="energia-numero"><span>Mês</span><b id="resumo-mes-${id}">—</b></div></div><p class="energia-frase" id="resumo-frase-${id}">Calculando o gasto…</p><button type="button" class="btn-sec" id="btn-detalhes-${id}">Ver detalhes</button></div><div class="energia-detalhes" id="detalhes-${id}" hidden>
+        <h3>Análise por parte do dia</h3>
+        <div class="periodos" id="periodos-${id}"></div>
+        <p class="muted" id="insight-${id}"></p>
+        <h3>Consumo e custo estimados</h3>
+        <div id="consumo-${id}"><p class="muted">Calculando a partir do ciclo de temperatura…</p></div>
+        <canvas class="custo" id="custo-${id}" width="640" height="170"></canvas>
+        <div class="legenda muted">Custo estimado por parte do dia (projeção de um dia típico)</div>
+        <div class="ia" id="ia-${id}"><h3>IA de melhorias RefrifastGo</h3><p class="muted">Analisando temperatura, degelos, movimento e consumo…</p></div></div>
+        </section>`;
+      box.appendChild(el);
+      ligarFormularioChamado(el, id, d);
+      el.querySelector('#salvar-'+CSS.escape(id)).onclick = async () => {
+        const minTemp = parseFloat(el.querySelector('#min-'+CSS.escape(id)).value);
+        const maxTemp = parseFloat(el.querySelector('#max-'+CSS.escape(id)).value);
+        const msg = el.querySelector('#msg-'+CSS.escape(id));
+        if (isNaN(minTemp)||isNaN(maxTemp)||minTemp>=maxTemp){msg.textContent='Confira: mínimo deve ser menor que máximo.';return;}
+        try{ await update(ref(db,'devices/'+id),{minTemp,maxTemp}); msg.textContent='Alertas salvos: abaixo de '+minTemp+'°C e acima de '+maxTemp+'°C.'; }
+        catch(e){ msg.textContent='Sem permissão para salvar. Confira as regras do banco.'; }
+      };
+      el.querySelector('#salvar-cadastro-'+CSS.escape(id)).onclick = async () => {
+        const msg = el.querySelector('#msg-cadastro-'+CSS.escape(id));
+        const txt = campo => el.querySelector('#cad-'+campo+'-'+CSS.escape(id)).value.trim();
+        const numero = campo => { const v=parseFloat(txt(campo).replace(',','.')); return isFinite(v)?v:null; };
+        const cadastro = {
+          motorModelo: txt('motorModelo') || null, hp: numero('hp'), tensao: txt('tensao') || null,
+          correnteA: numero('correnteA'), potenciaKw: numero('potenciaKw'), gas: txt('gas') || null,
+          evaporador: txt('evaporador') || null, isolamento: txt('isolamento') || null,
+          larguraM: numero('larguraM'), comprimentoM: numero('comprimentoM'), alturaM: numero('alturaM'),
+          setpointC: numero('setpointC'), degelosDia: numero('degelosDia'),
+          tarifaKwh: numero('tarifaKwh') ?? 1.23, cicloManualPct: numero('cicloManualPct'), degeloPotenciaKw:numero('degeloPotenciaKw') ?? 1.2, degeloMinutos:numero('degeloMinutos') ?? 30
+        };
+        if (cadastro.tarifaKwh <= 0) { msg.textContent='A tarifa deve ser maior que zero.'; return; }
+        if (cadastro.degelosDia != null && (cadastro.degelosDia < 0 || cadastro.degelosDia > 24)) { msg.textContent='Degelos por dia deve ficar entre 0 e 24.'; return; }
+        if (cadastro.cicloManualPct != null && (cadastro.cicloManualPct < 0 || cadastro.cicloManualPct > 100)) { msg.textContent='Ciclo manual deve ficar entre 0% e 100%.'; return; }
+        try {
+          await update(ref(db,'devices/'+id), {cadastro});
+          msg.textContent='Cadastro salvo. Recalculando consumo e recomendações…';
+          atualizarConsumoIA(id, {...d, cadastro});
+        } catch(e) { msg.textContent='Sem permissão para salvar o cadastro. Confira as regras do banco.'; }
+      };
+      let
+        dias=1;
+      const tabs = el.querySelector('#tabs-'+CSS.escape(id));
+      tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{dias=+b.dataset.dias;
+        tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); desenharHistorico(id,dias,d);});
+      el.querySelector('#pdf-'+CSS.escape(id)).onclick=()=>gerarPDF(id,d,dias);
+      el.querySelector('#wa-'+CSS.escape(id)).onclick=async()=>{ await gerarPDF(id,d,dias);
+                                                                 
+        const t=encodeURIComponent('Olá! Segue o histórico de temperatura da câmara '+(d.name||id)+' (RefrifastGo). Baixei o PDF aqui, anexo na conversa.');
+        window.open('https://wa.me/?text='+t,'_blank'); };
+      desenharHistorico(id,dias,d); desenharDia(id,d); atualizarConsumoIA(id,d);
+    }
+    aplicarAba(abaAtual);
+    ouvirAlertas(); renderAlertas();
+    assinarChamados();
+    renderChamados();
+  }, e => { clearTimeout(timeout); ouvindoDevices=false; unsubDevices=null;
+    console.error('Erro ao ler devices:', e);
+    document.getElementById('devices').innerHTML =
+    '<div class="card" role="alert"><strong>Erro ao carregar as câmaras.</strong><br>Sem permissão de leitura ou falha de conexão com o Firebase. Confira as regras do Realtime Database e recarregue a página.<br><span class="muted">'+esc(e && e.message ? e.message : e)+'</span></div>'; });
+}
+
+
+
+// ============================================================
+// ÚLTIMOS ALERTAS (nó alerts do Firebase)
+// Aceita alerts/{id:{...}} e alerts/{deviceId}/{id:{...}}.
+// Filtra por câmara (deviceId/campo equivalente ou chave pai).
+// Alerta sem identificação só aparece para o administrador.
+// ============================================================
+let alertasCache = null, alertasErro = false, ouvindoAlertas = false, unsubAlertas = null;
+function selecionarAlertas(alertas, deviceId, isAdmin) {
+const
+  lista=alertas||[];
+  const
+    ehReal=a=>!a.resolvido&&new/**/RegExp('^(Temperatura|Monitor|Erro)').test(String(a.tipo||''));
+  const
+    doDevice=lista.filter(a=>(a.deviceRef===deviceId||a.pai===deviceId)&&ehReal(a));
+  if(doDevice.length)return(doDevice.slice(0,5));
+  //Alerta_sem_camara:_so_o_admin_ve_(legado)
+  const
+    identificados=lista.filter(a=>a.deviceRef&&ehReal(a));
+  if(!isAdmin||identificados.length)return[];
+  return(lista.filter(ehReal).slice(0,5));
+  
+}
+
+function campoAlerta(a, nomes) {
+  for (const n of nomes) if (a && a[n] != null && a[n] !== '') return a[n];
+  return null;
+}
+function achatarAlertas(valor, pai = null, saida = []) {
+  if (!valor || typeof valor !== 'object') return saida;
+  if(['type','tipo','event','evento','temperature','currentTemp','temp','timestamp','createdAt','resolved','resolvido'].some(k=>valor[k]!=null)){saida.push({...valor,_pai:pai});return/**/saida;}
+  for (const [k, v] of Object.entries(valor)) achatarAlertas(v, pai ?? k, saida);
+  return saida;
+}
+function normalizarAlerta(a) {
+  const deviceRef = campoAlerta(a, ['deviceId','device_id','device','equipamentoId','equipamento','monitorId','cameraId','camaraId'])
+    || (a._pai && /^device/i.test(a._pai) ? a._pai : null);
+  let ts = campoAlerta(a, ['timestamp','createdAt','created_at','time','ts','date','data','dataHora','occurredAt']);
+  if (typeof ts === 'string' && !/^\d+$/.test(ts)) ts = Date.parse(ts);
+  ts = Number(ts);
+  if (isFinite(ts) && ts > 0 && ts < 1e12) ts *= 1000; // segundos -> ms
+  const tempBruta = campoAlerta(a, ['temperature','currentTemp','temp','valor','value','temperatura']);
+  const resolvidoBruto = campoAlerta(a, ['resolved','resolvido','isResolved']);
+  const status = String(campoAlerta(a, ['status','situacao','state']) || '').toLowerCase();
+  const resolvido = resolvidoBruto === true || resolvidoBruto === 'true'
+    || !!campoAlerta(a, ['resolvedAt','resolved_at','resolvidoEm'])
+    || /resolv|closed|encerrad|ok/.test(status);
+  const tipoBruto = String(campoAlerta(a, ['type','tipo','event','evento','alertType','nome']) || 'alerta');
+  const tipos = {
+    temperature_high: 'Temperatura acima do limite', temp_high: 'Temperatura acima do limite',
+    high_temperature: 'Temperatura acima do limite', temperatura_alta: 'Temperatura acima do limite',
+    temperature_low: 'Temperatura abaixo do limite', temp_low: 'Temperatura abaixo do limite',
+    low_temperature: 'Temperatura abaixo do limite', temperatura_baixa: 'Temperatura abaixo do limite',
+    offline: 'Monitor offline', device_offline: 'Monitor offline', sem_conexao: 'Monitor sem conexão',
+    sensor_error: 'Erro no sensor', erro_sensor: 'Erro no sensor'
+  };
+  return {
+    deviceRef: deviceRef ? String(deviceRef) : null,
+    pai: a._pai ? String(a._pai) : null,
+    tipo: tipos[tipoBruto.toLowerCase()] || tipoBruto.replace(/_/g, ' '),
+    temp: tempBruta != null && isFinite(Number(tempBruta)) ? Number(tempBruta) : null,
+    ts: isFinite(ts) && ts > 0 ? ts : null,
+    resolvido
+  };
+}
+function ouvirAlertas() {
+  if (ouvindoAlertas) return;
+  ouvindoAlertas = true;
+  unsubAlertas = onValue(query(ref(db, 'alerts'), limitToLast(200)), snap => {
+    alertasErro = false;
+    alertasCache = achatarAlertas(snap.val()).map(normalizarAlerta)
+      .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    renderAlertas();
+  }, () => { alertasErro = true; alertasCache = []; renderAlertas(); });
+}
+function renderAlertas() {
+  document.querySelectorAll('[data-alertas-device]').forEach(box => {
+    const id = box.getAttribute('data-alertas-device');
+    if (alertasCache === null) { box.innerHTML = '<p class="muted">Carregando alertas…</p>'; return; }
+    if (alertasErro) { box.innerHTML = '<p class="muted">Sem permissão para ler os alertas. Confira as regras do banco.</p>'; return; }
+    const lista = selecionarAlertas(alertasCache, id, !!(acessoAtual && acessoAtual.isAdmin));
+    if (!lista.length) { box.innerHTML = '<p class="muted">Nenhum alerta registrado para esta câmara.</p>'; return; }
+    box.innerHTML = lista.map(a => `
+      <div class="alert-item ${a.resolvido ? 'resolvido' : ''}">
+        <div><b>${esc(a.tipo)}</b>
+          <div class="alert-meta">${a.ts ? new Date(a.ts).toLocaleString('pt-BR') : 'Sem data registrada'}</div>
+          <span class="badge ${a.resolvido ? 'ok' : ''}">${a.resolvido ? 'Resolvido' : 'Ativo'}</span>
+        </div>
+        ${a.temp != null ? `<div class="alert-temp">${a.temp.toFixed(1)} °C</div>` : ''}
+      </div>`).join('');
+  });
+}
+
+const cacheHist = {};
+const ouvintesConsumo = {};
+const ouvintesHist = {};
+const ouvintesDia = {};
+function entradas(snapVal){
+  // aceita: numero puro (antigo, sem timestamp), {temp,ts|timestamp|time}, chave=timestamp
+  return Object.entries(snapVal||{}).map(([k,v])=>{
+    let temp, ts=null, defrost=false, evapTemp=null, evapOk=null;
+    if(typeof v==='number'){ temp=v; const kn=Number(k); if(kn>1e12) ts=kn; }
+    else if(v&&typeof v==='object'){ temp=v.temp??v.temperature??v.value; ts=v.ts??v.timestamp??v.time??null; defrost=!!(v.defrost??v.degelo??v.defrosting??v.inDefrost); evapTemp=v.evapTemp??null; evapOk=v.evapOk===undefined?null:!!v.evapOk; }
+    return {temp:Number(temp), ts: ts?Number(ts):null, defrost, evapTemp:(evapTemp===null||evapTemp===''||!isFinite(Number(evapTemp)))?null:Number(evapTemp), evapOk};
+  }).filter(e=>isFinite(e.temp)).sort((a,b)=>(a.ts||0)-(b.ts||0));
+}
+function filtrar(ents,dias){
+  const comData=ents.filter(e=>e.ts);
+  if(!comData.length) return {lista:ents, semData:true};
+  const corte=Date.now()-dias*864e5;
+  return {lista:comData.filter(e=>e.ts>=corte), semData:false};
+}
+function consultaPeriodo(id,dias){
+  // Busca TODAS as leituras do período, filtrando pela data no servidor.
+  // A chave de cada leitura É o timestamp (epoch ms), então a busca vai pela
+  // CHAVE (orderByKey), que o servidor resolve direto no índice: ele devolve
+  // só o período pedido. Buscar pelo campo 'ts' (orderByChild) sem índice no
+  // banco obrigava o celular a baixar o histórico INTEIRO e filtrar local —
+  // era isso que deixava o painel pesado.
+  return query(ref(db,'temp_history/'+id), orderByKey(), startAt(String(Date.now()-dias*864e5)));
+}
+function desenharHistorico(id,dias=1,dev={}) {
+  if(ouvintesHist[id])ouvintesHist[id]();
+  ouvintesHist[id]=onValue(consultaPeriodo(id,dias), snap => {
+    const cv = document.getElementById('hist-' + id);
+    if (!cv) return;
+    const ents = entradas(snap.val());
+    cacheHist[id]=ents;
+    const {lista,semData}=filtrar(ents,dias);
+    const vals=lista.map(e=>e.temp);
+    const st=document.getElementById('stats-'+id);
+    if(st){
+      if(vals.length){
+        const min=Math.min(...vals),max=Math.max(...vals),med=vals.reduce((a,b)=>a+b,0)/vals.length;
+        st.innerHTML=`<span>Leituras: <b>${vals.length}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${med.toFixed(1)}°C</b></span>`+
+        (semData?'<span>Histórico antigo sem data — mostrando tudo que há.</span>':'');
+      } else st.textContent='Sem leituras neste período.';
+    }
+    const ctx = cv.getContext('2d');
+    const W=cv.width, H=cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineJoin='round'; ctx.lineCap='round';
+    if (vals.length < 2) {
+      ctx.fillStyle='rgba(207,233,255,.75)'; ctx.font='20px Arial'; ctx.textAlign='center';
+      ctx.fillText('Sem histórico no período', W/2, H/2); ctx.textAlign='left'; return;
+    }
+
+    // --- Série limpa: poucos pontos (mediana por bloco) + suavização forte.
+    // Estatísticas continuam reais; a ESCALA é robusta (percentis) para
+    // extremos isolados (ex.: -27,6 / 24,5 °C) não achatarem a curva.
+    const ordenados=[...vals].sort((a,b)=>a-b);
+    const percentil=q=>ordenados[Math.min(ordenados.length-1,Math.max(0,Math.floor(q*(ordenados.length-1))))];
+    const min=Math.min(...vals), max=Math.max(...vals);
+    const iMin=vals.indexOf(min), iMax=vals.indexOf(max);
+    let lo=percentil(0.02), hi=percentil(0.98);
+    if(hi-lo<2){ const c=(hi+lo)/2; lo=c-1; hi=c+1; }
+    const folga=(hi-lo)*.12; lo-=folga; hi+=folga;
+    // Segunda curva (evaporador): inclui os percentis 2/98 do evaporador na escala.
+    const valsEvap=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>e.evapTemp);
+    const temEvap=valsEvap.length>=2;
+    if(temEvap){const sEv=[...valsEvap].sort((a,b)=>a-b);const pEv=q=>sEv[Math.max(0,Math.min(sEv.length-1,Math.floor(q*sEv.length)))];lo=Math.min(lo,pEv(0.02));hi=Math.max(hi,pEv(0.98));}
+    const MAX_PONTOS=90;
+    let serie=lista.map((e,i)=>({temp:e.temp, ts:e.ts, i}));
+    if (serie.length>MAX_PONTOS){
+      const bloco=serie.length/MAX_PONTOS, reduzida=[];
+      for(let b=0;b<MAX_PONTOS;b++){
+        const ini=Math.floor(b*bloco), fim=Math.max(ini+1,Math.floor((b+1)*bloco));
+        const trecho=serie.slice(ini,fim);
+        const temps=trecho.map(e=>e.temp).sort((a,b2)=>a-b2);
+        reduzida.push({
+          temp:temps[Math.floor(temps.length/2)],
+          ts:trecho[Math.floor(trecho.length/2)].ts,
+          i:trecho[Math.floor(trecho.length/2)].i
+        });
+      }
+      serie=reduzida;
+    }
+    // Suavização forte: 3 passadas de média móvel ampla.
+    let suave=serie;
+    for(let passada=0;passada<3;passada++){
+      const janela=13, meia=6;
+      suave=suave.map((e,i)=>{
+        const trecho=suave.slice(Math.max(0,i-meia), Math.min(suave.length,i+meia+1));
+        return {...e, temp:trecho.reduce((a,x)=>a+x.temp,0)/trecho.length};
+      });
+    }
+    const padL=70, padR=26, padT=34, padB=42;
+    const comData=!semData && lista[0].ts && lista[lista.length-1].ts>lista[0].ts;
+    const t0=comData?lista[0].ts:0, t1=comData?lista[lista.length-1].ts:lista.length-1;
+    const X=e=>padL+(((comData&&e.ts)?e.ts:e.i)-t0)/((t1-t0)||1)*(W-padL-padR);
+    const Y=v=>H-padB-(Math.max(lo,Math.min(hi,v))-lo)/((hi-lo)||1)*(H-padT-padB);
+    const pts=suave.map(e=>({x:X(e), y:Y(e.temp)}));
+
+    // Grade leve: só 3 linhas horizontais na escala robusta.
+    ctx.font='17px Arial'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    [hi-folga,(hi+lo)/2,lo+folga].forEach(v=>{
+      const y=Y(v);
+      ctx.strokeStyle='rgba(207,233,255,.10)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();ctx.fillStyle='rgba(207,233,255,.62)';
+      ctx.fillText(v.toFixed(1)+'°', padL-10, y);
+    });
+    if(dev.minTemp!=null&&dev.maxTemp!=null){
+      [dev.minTemp,dev.maxTemp].forEach(function(v){
+        var
+          y=Y(v);
+        ctx.strokeStyle='rgba(255,176,32,.85)';
+        ctx.setLineDash([6,6]);
+        ctx.beginPath();
+        ctx.moveTo(padL,y);
+        ctx.lineTo(W-padR,y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='#ffb020';
+        ctx.fillText('Limite:'+v.toFixed(1)+'C',padL+6,y-6);
+      });
+    }
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+
+    // Só linha (sem área preenchida), curva suave pelos pontos médios.
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i=1;i<pts.length-1;i++){
+      const mx=(pts[i].x+pts[i+1].x)/2, my=(pts[i].y+pts[i+1].y)/2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+    ctx.strokeStyle='#41B6E6'; ctx.lineWidth=2.8; ctx.stroke();
+    // Curva do evaporador (laranja), apos a curva ambiente; legenda em cor clara p/ tema escuro.
+    if(temEvap){
+      const ptsEv=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>[X(e),Y(e.evapTemp)]);
+      const ptsEvS=[];
+      for(let i=0;i<ptsEv.length;i++){
+        if(i===0||i===ptsEv.length-1)ptsEvS.push(ptsEv[i]);
+        else ptsEvS.push([(ptsEv[i-1][0]+ptsEv[i][0])/2,(ptsEv[i-1][1]+ptsEv[i][1])/2],[(ptsEv[i][0]+ptsEv[i+1][0])/2,(ptsEv[i][1]+ptsEv[i+1][1])/2]);
+      }
+      if(ptsEvS.length>1){
+        ctx.beginPath();ctx.moveTo(ptsEvS[0][0],ptsEvS[0][1]);
+        for(let i=1;i+1<ptsEvS.length;i+=2)ctx.quadraticCurveTo(ptsEvS[i][0],ptsEvS[i][1],ptsEvS[i+1][0],ptsEvS[i+1][1]);
+        ctx.strokeStyle='#e8590c';ctx.lineWidth=2.5;ctx.stroke();
+        const ultEv=ptsEv[ptsEv.length-1];
+        ctx.beginPath();ctx.arc(ultEv[0],ultEv[1],4,0,Math.PI*2);ctx.fillStyle='#e8590c';ctx.fill();
+      }
+      ctx.font='bold 16px Arial';ctx.textAlign='left';
+      ctx.fillStyle='#41B6E6';ctx.fillRect(W-250,30,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Ambiente',W-226,36);
+      ctx.fillStyle='#e8590c';ctx.fillRect(W-130,30,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Evaporador',W-106,36);
+      ctx.textAlign='center';
+    }
+
+    // Mínimo e máximo reais (rótulo), ponto preso à escala robusta.
+    const marcar=(idx,valor,rotulo,acima)=>{
+      const e={ts:lista[idx].ts, i:idx}, x=X(e), y=Y(valor);
+      ctx.beginPath(); ctx.arc(x,y,5.5,0,7);
+      ctx.fillStyle='#020c1f'; ctx.fill();
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=2.4; ctx.stroke();
+      ctx.font='bold 18px Arial'; ctx.fillStyle='#ffffff';
+      const texto=rotulo+' '+valor.toFixed(1)+'°C';
+      const largura=ctx.measureText(texto).width;
+      const tx=Math.max(padL, Math.min(x-largura/2, W-padR-largura));
+      ctx.fillText(texto, tx, acima?Math.max(20,y-14):Math.min(H-padB+24,y+26));
+    };
+    marcar(iMax,max,'Máx',true);
+    if(iMin!==iMax) marcar(iMin,min,'Mín',false);
+    ctx.strokeStyle='#41B6E6';ctx.lineWidth=2.8;ctx.beginPath();pts.forEach((p,i)=>{i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.stroke();
+
+    // Poucos rótulos de tempo: só início e fim do período.
+    if(comData){
+      ctx.font='17px Arial'; ctx.fillStyle='rgba(207,233,255,.62)';
+      const
+        fmt=ts=>dias===1?new/**/Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):new/**/Date(ts).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+      ctx.fillText(fmt(t0), padL, H-12);
+      const fim=fmt(t1);
+      ctx.fillText(fim, W-padR-ctx.measureText(fim).width, H-12);
+    }
+  });
+}
+
+function detectarDegelo(lista){
+  const marcas=[];
+  for(let i=0;i<lista.length;i++){
+    const e=lista[i];
+    let degelo=e.defrost;
+    if(!degelo && i>0 && e.ts && lista[i-1].ts){
+      const dtMin=(e.ts-lista[i-1].ts)/60000, subida=e.temp-lista[i-1].temp;
+      // subida rápida típica de degelo: >=1,5°C em até 60 min
+      if(dtMin>0 && dtMin<=60 && subida>=1.5) degelo=true;
+    }
+    if(degelo && (!marcas.length || !e.ts || e.ts-marcas[marcas.length-1].ts>30*60000)) marcas.push(e);
+  }
+  return marcas;
+}
+function desenharDia(id,dev={}){
+  if(ouvintesDia[id])ouvintesDia[id]();
+  ouvintesDia[id]=onValue(consultaPeriodo(id,7),snap=>{
+    const cv=document.getElementById('dia-'+id); if(!cv) return;
+    const ents=entradas(snap.val()).filter(e=>e.ts);
+    const st=document.getElementById('dia-stats-'+id), per=document.getElementById('periodos-'+id), ins=document.getElementById('insight-'+id);
+    const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+    if(ents.length<2){ctx.fillStyle='#fff';ctx.fillText('Sem leituras com data para o gráfico do dia',10,20);
+      if(st)st.textContent='Quando o monitor voltar a enviar com horário, o gráfico do dia aparece aqui.';
+      if(per)per.innerHTML=''; if(ins)ins.textContent=''; return;}
+    // só o dia atual (00h às 24h): linha simples temperatura x hora
+    const hoje=new Date(); hoje.setHours(0,0,0,0);
+    let listaDia=ents.filter(e=>e.ts>=hoje.getTime()&&e.ts<hoje.getTime()+864e5);let fim3=ents[ents.length-1].ts;let inicio=fim3-3*36e5, lista=ents.filter(e=>e.ts>=inicio&&e.ts<=fim3);
+    let rotulo='últimas 3 horas';
+    if(!lista.length){ctx.fillStyle='#cfe9ff';ctx.font='14px Arial';ctx.fillText('Sem leituras nas últimas 3 horas',10,20);if(st)st.innerHTML='';if(per)per.innerHTML='';if(ins)ins.textContent='';return;} if(lista.length<2){ /* sem fallback para outro dia: */
+      /* lista=ents.filter(e=>e.ts>=inicio&&e.ts<inicio+864e5);
+      */ rotulo='últimas 3 horas'; }
+    const vals=lista.map(e=>e.temp), valsEvDia=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).map(e=>e.evapTemp), temEvapDia=valsEvDia.length>=2, min=Math.min(...vals,...(temEvapDia?valsEvDia:[])), max=Math.max(...vals,...(temEvapDia?valsEvDia:[]));
+    const eMin=lista[vals.indexOf(min)], eMax=lista[vals.indexOf(max)];
+    const degelos=detectarDegelo(listaDia);
+    const padL=64,padR=20,padT=24,padB=38,W=cv.width,H=cv.height;
+    const rg=(max-min)||1, lo=min-rg*.12, hi=max+rg*.12;
+    const X=ts=>padL+(ts-inicio)/(3*36e5)*(W-padL-padR);
+    const Y=v=>H-padB-(v-lo)/(hi-lo)*(H-padT-padB);
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.fillStyle='#cfe9ff';ctx.font='12px Arial';
+    [0,1,2,3].forEach(h=>{const x=X(inicio+h*36e5);ctx.beginPath();ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();const d=new Date(inicio+h*36e5);ctx.font='16px Arial';ctx.fillText(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),Math.min(x-20,W-58),H-10);});
+    /* gráfico simples: sem faixa de alerta
+    if(dev.minTemp!=null&&dev.maxTemp!=null){ctx.fillStyle='rgba(65,182,230,.10)';
+      */
+    ctx.strokeStyle='#41B6E6';ctx.lineWidth=2.5;ctx.beginPath();
+    lista.forEach((e,i)=>{const x=X(e.ts),y=Y(e.temp);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    // Curva do evaporador no grafico principal (laranja); legenda em cor clara p/ tema escuro.
+    if(temEvapDia){ctx.strokeStyle='#e8590c';ctx.lineWidth=2.5;ctx.beginPath();let evStarted=false;lista.forEach(e=>{if(typeof e.evapTemp!=='number'||!isFinite(e.evapTemp))return;const x=X(e.ts),y=Y(e.evapTemp);if(!evStarted){ctx.moveTo(x,y);evStarted=true;}else ctx.lineTo(x,y);});ctx.stroke();const ultEvDia=lista.filter(e=>typeof e.evapTemp==='number'&&isFinite(e.evapTemp)).pop();if(ultEvDia){ctx.fillStyle='#e8590c';ctx.beginPath();ctx.arc(X(ultEvDia.ts),Y(ultEvDia.evapTemp),5,0,7);ctx.fill();}ctx.font='bold 14px Arial';ctx.textAlign='left';ctx.fillStyle='#41B6E6';ctx.fillRect(W-250,10,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Ambiente',W-226,16);ctx.fillStyle='#e8590c';ctx.fillRect(W-130,10,18,4);ctx.fillStyle='#cfe9ff';ctx.fillText('Evaporador',W-106,16);ctx.textAlign='center';}const ult3=lista[lista.length-1];ctx.fillStyle='#41B6E6';ctx.beginPath();ctx.arc(X(ult3.ts),Y(ult3.temp),5,0,7);ctx.fill();
+    /* sem pontos de degelo nem rótulos Máx/Mín no gráfico simples
+    ctx.fillStyle='#ffb020';
+    degelos.forEach(e=>{ctx.beginPath();ctx.arc(X(e.ts),Y(e.temp),5,0,7);ctx.fill();});
+    // max/min
+    ctx.fillStyle='#fff';ctx.font='bold 13px Arial';
+    ctx.fillText('Máx '+max.toFixed(1)+'°C '+new Date(eMax.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMax.ts),W-150),Math.max(14,Y(max)-8));
+    ctx.fillText('Mín '+min.toFixed(1)+'°C '+new Date(eMin.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),Math.min(X(eMin.ts),W-150),Math.min(H-padB-4,Y(min)+16));
+    */ const media=vals.reduce((a,b)=>a+b,0)/vals.length;
+    // cartões Máxima/Mínima/Média 24h (janela terminando na última leitura)
+    const fim24=ents[ents.length-1].ts, ult24=ents.filter(e=>e.ts>fim24-864e5);
+    if(ult24.length){
+      const v24=ult24.map(e=>e.temp), mx24=Math.max(...v24), mn24=Math.min(...v24);
+      const eMx24=ult24[v24.indexOf(mx24)], eMn24=ult24[v24.indexOf(mn24)];
+      const setTxt=(eid,t)=>{const n=document.getElementById(eid); if(n)n.textContent=t;};
+      setTxt('max24-'+id, mx24.toFixed(2)+' °C');
+      setTxt('min24-'+id, mn24.toFixed(2)+' °C');
+      setTxt('med24-'+id, (v24.reduce((a,b)=>a+b,0)/v24.length).toFixed(2)+' °C');
+      setTxt('max24-quando-'+id, 'Registro: '+new Date(eMx24.ts).toLocaleString('pt-BR'));
+      setTxt('min24-quando-'+id, 'Registro: '+new Date(eMn24.ts).toLocaleString('pt-BR'));
+    }
+    if(st)st.innerHTML=`<span><b>${rotulo}</b></span><span>Mín: <b>${min.toFixed(1)}°C</b></span><span>Máx: <b>${max.toFixed(1)}°C</b></span><span>Média: <b>${media.toFixed(1)}°C</b></span><span>Degelos prováveis: <b>${degelos.length}</b>${degelos.length?' ('+degelos.map(e=>new Date(e.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})).join(', ')+')':''}</span>`;
+    // análise por parte do dia
+    lista=listaDia;const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]];
+    let melhor=null;
+    if(per)per.innerHTML=partes.map(([nome,h1,h2])=>{
+      const l=lista.filter(e=>{const h=new Date(e.ts).getHours();return h>=h1&&h<h2;});
+      if(!l.length)return `<div class="periodo"><b>${nome}</b><br><span class="muted">sem leituras</span></div>`;
+      const v=l.map(e=>e.temp),med=v.reduce((a,b)=>a+b,0)/v.length,mx=Math.max(...v);
+      let maiorSubida=0,horaSubida=null,subidaTotal=0;
+      for(let i=1;i<l.length;i++){const d=l[i].temp-l[i-1].temp;if(d>0)subidaTotal+=d;
+        if(d>maiorSubida){maiorSubida=d;horaSubida=l[i].ts;}}
+      const item={nome,med,mx,maiorSubida,horaSubida,subidaTotal,n:l.length};
+      if(!melhor||subidaTotal>melhor.subidaTotal)melhor=item;
+      return `<div class="periodo"><b>${nome}</b> ${h1}h–${h2}h<br>Média ${med.toFixed(1)}°C<br>Máx ${mx.toFixed(1)}°C<br>Maior subida +${maiorSubida.toFixed(1)}°C${horaSubida?' às '+new Date(horaSubida).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}<br><span class="muted">${l.length} leituras · movimento +${subidaTotal.toFixed(1)}°C</span></div>`;
+    }).join('');
+    if(ins&&melhor)ins.textContent='Maior movimento/volume na câmara: '+melhor.nome.toLowerCase()+
+      ' (subidas somadas +'+melhor.subidaTotal.toFixed(1)+'°C, máxima '+melhor.mx.toFixed(1)+'°C). '+
+      (degelos.length?'Degelo provável detectado por subida rápida — confirme com o horário programado do equipamento.':'Nenhum degelo provável detectado neste dia.');
+  });
+}
+// ============================================================
+// CADASTRO, CONSUMO ESTIMADO E IA DE MELHORIAS (por regras)
+// Estimativa transparente: potência (informada ou derivada da
+// placa) x ciclo ligado inferido das descidas/subidas de
+// temperatura. Não é medição elétrica — medidor de energia
+// no quadro é a forma de confirmar.
+// ============================================================
+function dadosCadastro(d){
+  const n=campo=>{const v=Number(cadVal(d,campo));return isFinite(v)&&cadVal(d,campo)!==''?v:null;};
+  return {
+    motorModelo:cadVal(d,'motorModelo'), hp:n('hp'), tensao:cadVal(d,'tensao'),
+    correnteA:n('correnteA'), potenciaKw:n('potenciaKw'), gas:cadVal(d,'gas'),
+    evaporador:cadVal(d,'evaporador'), isolamento:cadVal(d,'isolamento'),
+    larguraM:n('larguraM'), comprimentoM:n('comprimentoM'), alturaM:n('alturaM'),
+    setpointC:n('setpointC'), degelosDia:n('degelosDia'),
+    tarifaKwh:n('tarifaKwh') ?? 1.23, cicloManualPct:n('cicloManualPct'), degeloPotenciaKw:n('degeloPotenciaKw') ?? 1.2, degeloMinutos:n('degeloMinutos') ?? 30
+  };
+}
+function degeloDia(cad){const kw=cad.degeloPotenciaKw??1.2,vezes=cad.degelosDia??4,min=cad.degeloMinutos??30;return{kw,vezes,min,kwh:Math.max(0,kw)*Math.max(0,vezes)*Math.max(0,min)/60};} function potenciaMotor(cad){
+  if(cad.potenciaKw>0) return {kw:cad.potenciaKw, fonte:'potência elétrica informada no cadastro'};
+  const volts=parseFloat(String(cad.tensao||'').replace(',','.'));
+  if(cad.correnteA>0 && volts>0){
+    const trifasico=/trif/i.test(cad.tensao||'') || volts>=380;
+    // FP 0,85 assumido; corrente de placa é nominal, uso real varia com carga/pressões
+    return {kw:(trifasico?Math.sqrt(3):1)*volts*cad.correnteA*0.85/1000,
+      fonte:'estimada da placa: '+volts+' V × '+cad.correnteA+' A'+(trifasico?' trifásico':'')+', fator de potência 0,85 assumido'};
+  }
+  if(cad.hp>0) return {kw:cad.hp*0.746*1.15,
+    fonte:'estimada de '+cad.hp+' HP (1 HP = 0,746 kW, +15% de perdas do motor)'};
+  return {kw:null, fonte:'sem potência cadastrada — preencha potência (kW), corrente + tensão, ou HP no cadastro para estimar o gasto'};
+}
+function analisarCiclo(ents,cad,dev){
+  const comData=ents.filter(e=>e.ts).sort((a,b)=>a.ts-b.ts);
+  const setpoint=cad.setpointC ?? ((dev.minTemp!=null&&dev.maxTemp!=null)?(Number(dev.minTemp)+Number(dev.maxTemp))/2:null);
+  const partes=[['Madrugada',0,6],['Manhã',6,12],['Tarde',12,18],['Noite',18,24]]
+    .map(([nome,h1,h2])=>({nome,h1,h2,obsMin:0,onMin:0,subida:0,temps:[],max:null}));
+  let obsMin=0,onMin=0,lista=[];
+  if(comData.length>=2){
+    const fim=comData[comData.length-1].ts, corte=fim-7*864e5;
+    lista=comData.filter(e=>e.ts>=corte);
+    for(let i=1;i<lista.length;i++){
+      const a=lista[i-1], b=lista[i], dtMin=(b.ts-a.ts)/60000;
+      if(!(dtMin>0&&dtMin<=60)) continue;
+      const taxa=(b.temp-a.temp)/(dtMin/60); // °C/h
+      let fracaoLigado;
+      if(b.defrost || taxa>1.5) fracaoLigado=0;            // degelo: compressor parado
+      else if(taxa<-0.1) fracaoLigado=1;                    // descendo: resfriando
+      else if(taxa>0.1) fracaoLigado=0;                     // subindo: parado/porta/carga
+      else fracaoLigado=(setpoint!=null && b.temp>setpoint+0.5)?0.7:0.3; // estável
+      obsMin+=dtMin; onMin+=dtMin*fracaoLigado;
+      const h=new Date(a.ts).getHours();
+      const p=partes.find(x=>h>=x.h1&&h<x.h2);
+      if(p){p.obsMin+=dtMin;p.onMin+=dtMin*fracaoLigado;
+        if(b.temp>a.temp)p.subida+=b.temp-a.temp;}
+    }
+    lista.forEach(e=>{const h=new Date(e.ts).getHours();
+      const p=partes.find(x=>h>=x.h1&&h<x.h2);
+      if(p){p.temps.push(e.temp);p.max=p.max==null?e.temp:Math.max(p.max,e.temp);}});
+  }
+  const inferido=obsMin>=60?onMin/obsMin:null;
+  const manual=cad.cicloManualPct!=null?Math.min(100,Math.max(0,cad.cicloManualPct))/100:null;
+  const duty=manual ?? inferido ?? 0.6;
+  const spanDias=lista.length>=2?Math.max(1,Math.min(7,(lista[lista.length-1].ts-lista[0].ts)/864e5)):1;
+  const degelosDetectados=lista.length?detectarDegelo(lista).length/spanDias:null;
+  const vals=lista.map(e=>e.temp);
+  return {
+    duty, inferido, manual, obsHoras:obsMin/60, lista, partes, setpoint,
+    confianca: manual!=null?'ciclo informado manualmente'
+      : inferido==null?'sem histórico com horário — assumido 60% ligado'
+      : obsMin>=24*60?'boa (mais de 24 h de leituras nos últimos 7 dias)'
+      : 'baixa (poucas horas de leitura) — melhora com o monitor rodando',
+    degelosDetectados,
+    media:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,
+    min:vals.length?Math.min(...vals):null, max:vals.length?Math.max(...vals):null,
+    acimaFaixa:dev.maxTemp!=null&&vals.length?vals.filter(v=>v>Number(dev.maxTemp)).length/vals.length:null
+  };
+}
+function gerarRecomendacoes(d,cad,an,custoMes){
+  const recs=[];
+  const eco=(p1,p2)=>custoMes?('Economia estimada: '+fmtBRL(custoMes*p1)+' a '+fmtBRL(custoMes*p2)+'/mês')
+    :'Economia a quantificar depois de cadastrar a potência do motor.';
+  const add=(prioridade,titulo,evidencia,acao,p1,p2)=>recs.push({prioridade,titulo,evidencia,acao,economia:eco(p1,p2)});
+  const porNome=nome=>an.partes.find(p=>p.nome===nome);
+  const tarde=porNome('Tarde'), madrugada=porNome('Madrugada');
+  const taxaSubida=p=>p&&p.obsMin>=60?p.subida/(p.obsMin/60):null;
+  if(tarde&&taxaSubida(tarde)!=null){
+    const outras=an.partes.filter(p=>p.nome!=='Tarde').map(taxaSubida).filter(v=>v!=null);
+    if(outras.length&&taxaSubida(tarde)>Math.max(...outras)*1.3&&taxaSubida(tarde)>0.15)
+      add(2,'Reduzir abertura de porta e carga quente à tarde',
+        'A temperatura sobe mais rápido à tarde ('+taxaSubida(tarde).toFixed(2)+' °C/h de subidas somadas) que nos outros períodos — sinal de porta aberta, entrada de mercadoria quente ou movimento maior.',
+        'Organizar reposição para concentrar aberturas, conferir vedação/borracha, avaliar cortina de PVC e pré-resfriar mercadoria antes de guardar.',0.05,0.10);
+  }
+  const degelosRef=cad.degelosDia;
+  if(an.degelosDetectados!=null&&an.degelosDetectados>=1&&
+     ((degelosRef!=null&&an.degelosDetectados>degelosRef+1)||an.degelosDetectados>4))
+    add(2,'Revisar programação e duração do degelo',
+      'Detectamos cerca de '+an.degelosDetectados.toFixed(1)+' degelos/dia por subida rápida'+(degelosRef!=null?' contra '+degelosRef+' programados':'')+'. Degelo a mais esquenta a câmara e o motor trabalha dobrado para recuperar.',
+      'Conferir relógio de degelo, tempo máximo e sensor de fim de degelo; ajustar para o mínimo que mantém o evaporador limpo.',0.03,0.08);
+  else if(degelosRef!=null&&degelosRef>=6)
+    add(3,'Avaliar reduzir degelos programados',
+      'Cadastro indica '+degelosRef+' degelos/dia. Em muitas câmaras, menos degelos bem ajustados mantêm o evaporador limpo gastando menos.',
+      'Testar reduzir 1 degelo/dia acompanhando gelo no evaporador e temperatura, com acompanhamento técnico.',0.02,0.05);
+  if(an.setpoint!=null&&an.media!=null&&an.media<an.setpoint-2)
+    add(1,'Câmara trabalhando mais fria que o setpoint',
+      'Média de '+an.media.toFixed(1)+'°C contra setpoint de '+an.setpoint+'°C. Frio além do necessário é energia jogada fora e força o compressor.',
+      'Calibrar sensor/termostato e conferir diferencial (histerese) do controlador.',0.04,0.10);
+  else if(cad.setpointC!=null&&cad.setpointC<=-23)
+    add(3,'Testar setpoint 1 °C mais alto, se o produto permitir',
+      'Setpoint em '+cad.setpointC+'°C. Cada 1 °C a menos costuma custar cerca de 2–4% a mais de energia.',
+      'Se a especificação do produto e a vigilância sanitária permitirem, testar +1 °C monitorando pelo painel. Nunca comprometer a segurança do alimento.',0.02,0.04);
+  if(an.inferido!=null&&an.duty>=0.75&&an.setpoint!=null&&an.media!=null&&(an.media>an.setpoint+1||(an.acimaFaixa||0)>0.15))
+    add(1,'Condensador sujo ou ventilação prejudicada (suspeita)',
+      'Motor ligado cerca de '+Math.round(an.duty*100)+'% do tempo e mesmo assim a média fica em '+an.media.toFixed(1)+'°C (setpoint '+an.setpoint+'°C). Esforço alto sem entregar frio é sinal clássico de condensador sujo, ventilador fraco ou carga de gás fora do ponto.',
+      'Limpeza do condensador, conferir ventiladores e espaço de ventilação; técnico confere pressões e carga de gás.',0.05,0.15);
+  const taxaMadrugada=taxaSubida(madrugada);
+  if((taxaMadrugada!=null&&taxaMadrugada>0.3)||(an.min!=null&&an.max!=null&&an.max-an.min>9))
+    add(2,'Vedação, infiltração ou isolamento',
+      (taxaMadrugada!=null&&taxaMadrugada>0.3
+        ?'Mesmo de madrugada, com a loja fechada, a temperatura sobe '+taxaMadrugada.toFixed(2)+' °C/h em subidas somadas.'
+        :'Amplitude térmica alta no período: de '+an.min.toFixed(1)+'°C a '+an.max.toFixed(1)+'°C.'),
+      'Conferir borracha e alinhamento da porta, soleira, passagens de tubulação e pontos de gelo/condensação no isolamento.',0.05,0.12);
+  const espessura=parseFloat(String(cad.isolamento||'').match(/(\d+(?:[.,]\d+)?)\s*mm/i)?.[1]?.replace(',','.'));
+  if(isFinite(espessura)&&espessura<80&&cad.setpointC!=null&&cad.setpointC<-15)
+    add(3,'Isolamento fino para congelados',
+      'Cadastro indica isolamento de '+espessura+' mm para setpoint de '+cad.setpointC+'°C — parede fina perde frio o dia todo.',
+      'Avaliar reforço de isolamento nas paredes/teto mais expostos ao sol; comparar custo da obra com a economia mensal estimada.',0.05,0.12);
+  if(an.inferido!=null&&an.obsHoras>=12&&an.duty>=0.88)
+    add(2,'Motor no limite — conferir dimensionamento e carga',
+      'Ciclo ligado estimado em '+Math.round(an.duty*100)+'%. Sem folga, qualquer dia quente vira alerta e o desgaste acelera.',
+      'Revisão completa (limpeza, gás, válvula de expansão) e, se persistir, cálculo de carga térmica para redimensionar.',0.03,0.10);
+  else if(an.inferido!=null&&an.obsHoras>=12&&an.duty<=0.30)
+    add(4,'Ciclo curto — possível motor superdimensionado',
+      'Ciclo ligado estimado em apenas '+Math.round(an.duty*100)+'%. Partidas frequentes gastam e desgastam.',
+      'Conferir diferencial do controlador e, numa troca futura, dimensionar pela carga real registrada aqui.',0.02,0.06);
+  if(!cad.motorModelo||!cad.gas||!cad.evaporador)
+    add(4,'Completar o cadastro técnico',
+      'Faltam dados ('+[!cad.motorModelo&&'modelo do motor',!cad.gas&&'gás',!cad.evaporador&&'evaporador'].filter(Boolean).join(', ')+'). Com a placa completa, a estimativa e o diagnóstico ficam precisos.',
+      'Fotografar a placa do compressor e preencher o cadastro acima.',0,0);
+  if(!recs.length)
+    add(4,'Manter a preventiva em dia',
+      'Nenhum sinal forte de desperdício nos dados atuais: ciclo, degelos e movimento dentro do esperado.',
+      'Limpeza periódica do condensador, conferência de vedação e revisão programada mantêm esse desempenho.',0.01,0.03);
+  return recs.sort((a,b)=>a.prioridade-b.prioridade).slice(0,5);
+}
+function desenharCusto(id,an,kw,tarifa){
+  const cv=document.getElementById('custo-'+id); if(!cv)return;
+  const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#cfe9ff'; ctx.font='13px Arial';
+  if(!kw){ctx.fillText('Cadastre HP, corrente ou potência para ver o custo por parte do dia',10,24);return;}
+  const custos=an.partes.map(p=>{
+    const dutyP=p.obsMin>=30?p.onMin/p.obsMin:an.duty;
+    return {nome:p.nome,valor:kw*6*dutyP*tarifa,duty:dutyP,medido:p.obsMin>=30};
+  });
+  const max=Math.max(...custos.map(c=>c.valor),0.01);
+  const W=cv.width,H=cv.height,base=H-34,topo=26,larg=(W-60)/4;
+  custos.forEach((c,i)=>{
+    const h=(base-topo)*c.valor/max, x=34+i*larg, y=base-h;
+    ctx.fillStyle=c.medido?'#41B6E6':'rgba(65,182,230,.45)';
+    ctx.fillRect(x,y,larg-18,h);
+    ctx.fillStyle='#fff'; ctx.font='bold 13px Arial';
+    ctx.fillText(fmtBRL(c.valor),x,Math.max(14,y-6));
+    ctx.font='12px Arial'; ctx.fillStyle='#cfe9ff';
+    ctx.fillText(c.nome,x,H-18);
+    ctx.fillText(Math.round(c.duty*100)+'% ligado',x,H-4);
+  });
+}
+function preencherResumoEnergia(id,custoDia,custoMes,recs){const rh=document.getElementById('resumo-hoje-'+id);if(rh)rh.textContent=fmtBRL(custoDia);const rs=document.getElementById('resumo-semana-'+id);if(rs)rs.textContent=fmtBRL(custoDia!=null?custoDia*7:null);const rm=document.getElementById('resumo-mes-'+id);if(rm)rm.textContent=fmtBRL(custoMes);const rf=document.getElementById('resumo-frase-'+id);if(rf){if(custoDia==null){rf.textContent='Cadastre a potência do motor para ver o gasto.';}else{const top=(recs&&recs.length)?recs[0]:null;rf.textContent=(top&&typeof top.titulo==='string'&&top.titulo)?('Atenção: '+top.titulo.charAt(0).toLowerCase()+top.titulo.slice(1)+' — isso aumenta o gasto.'):'Tudo normal';}}const bd=document.getElementById('btn-detalhes-'+id);if(bd)bd.onclick=function(){const dt=document.getElementById('detalhes-'+id);if(!dt)return;dt.hidden=!dt.hidden;bd.textContent=dt.hidden?'Ver detalhes':'Ocultar detalhes';};}
+function renderConsumoIA(id,d,ents){
+  const box=document.getElementById('consumo-'+id), ia=document.getElementById('ia-'+id);
+  if(!box||!ia)return;
+  // Correção 2026-12-30: câmara offline/sem leitura recente NÃO mostra custo.
+  // A estimativa é potência × ciclo × tarifa projetada (×7/×30); sem leitura
+  // nova, ela continuava exibindo gasto como se a câmara estivesse
+  // trabalhando agora — foi o que aconteceu com a placa de bancada.
+  // Critério de offline: o mesmo da aba Principal (statusLeitura, 15 min).
+  const stLeitura=statusLeitura(d);
+  if(stLeitura[0]==='offline'){
+    preencherResumoEnergia(id,null,null,[]);
+    const rf=document.getElementById('resumo-frase-'+id);
+    if(rf)rf.textContent=stLeitura[1]+'. Estimativa de gasto pausada enquanto não houver leitura nova.';
+    box.innerHTML='<p class="muted">'+esc(stLeitura[1])+'.</p>'+
+      '<p class="nota">A estimativa de energia usa o histórico de temperatura desta câmara. Sem leitura recente, ela fica pausada: mostrar um custo agora seria apresentar como gasto real um número que os dados não sustentam. Assim que o sensor voltar a enviar, a estimativa retorna sozinha.</p>';
+    ia.innerHTML='';
+    const cv=document.getElementById('custo-'+id);
+    if(cv){const cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);}
+    return;
+  }
+  const cad=dadosCadastro(d), pot=potenciaMotor(cad), an=analisarCiclo(ents,cad,d);
+  const tarifa=cad.tarifaKwh>0?cad.tarifaKwh:1.23;
+  const horasDia=an.duty*24;
+  const deg=degeloDia(cad); const kwhMotorDia=pot.kw?pot.kw*horasDia:null; const kwhDia=kwhMotorDia!=null?kwhMotorDia+deg.kwh:null;
+  const custoDia=kwhDia!=null?kwhDia*tarifa:null;
+  const custoMes=custoDia!=null?custoDia*30:null;preencherResumoEnergia(id,custoDia,custoMes,[]);
+  const volume=(cad.larguraM&&cad.comprimentoM&&cad.alturaM)
+    ?cad.larguraM*cad.comprimentoM*cad.alturaM:null;
+  if(!pot.kw){
+    box.innerHTML='<p class="muted">Para calcular, preencha no cadastro acima a <b>potência (kW)</b>, ou <b>corrente + tensão</b>, ou os <b>HP</b> da placa do motor.</p>'+
+      '<p class="nota">Ciclo ligado estimado pelo histórico: <b>'+Math.round(an.duty*100)+'%</b> ('+an.confianca+').</p>';
+  } else {
+    box.innerHTML='<div class="kpis">'+
+      '<div class="kpi"><span>Potência considerada</span><b>'+pot.kw.toFixed(2)+' kW</b></div>'+
+      '<div class="kpi"><span>Ciclo ligado estimado</span><b>'+Math.round(an.duty*100)+'%</b></div>'+
+      '<div class="kpi"><span>Horas ligado/dia</span><b>'+horasDia.toFixed(1)+' h</b></div>'+
+      '<div class="kpi"><span>Consumo por dia</span><b>'+kwhDia.toFixed(1)+' kWh</b></div>'+'<div class="kpi"><span>Consumo por semana</span><b>'+(kwhDia*7).toFixed(1)+' kWh</b></div>'+'<div class="kpi"><span>Consumo por mês (30 dias)</span><b>'+(kwhDia*30).toFixed(1)+' kWh</b></div>'+'<div class="kpi"><span>Degelo incluído</span><b>'+deg.kwh.toFixed(1)+' kWh/dia</b></div>'+
+      '<div class="kpi"><span>Custo por dia</span><b>'+fmtBRL(custoDia)+'</b></div>'+
+      '<div class="kpi"><span>Custo por semana</span><b>'+fmtBRL(custoDia*7)+'</b></div>'+
+      '<div class="kpi"><span>Custo por mês (30 dias)</span><b>'+fmtBRL(custoMes)+'</b></div>'+
+      (volume?'<div class="kpi"><span>Volume da câmara</span><b>'+volume.toFixed(1)+' m³</b></div>':'')+
+      '</div><p class="nota"><b>Estimativa, não medição:</b> '+esc(pot.fonte)+'. Ciclo ligado inferido das descidas/subidas de temperatura dos últimos 7 dias com leitura ('+an.confianca+'; '+an.obsHoras.toFixed(1)+' h observadas). Tarifa usada: '+fmtBRL(tarifa)+'/kWh. Inclui motor ('+kwhMotorDia.toFixed(1)+' kWh/dia) + resistência de degelo '+deg.kw.toFixed(2)+' kW, '+deg.vezes+'×'+deg.min+' min/dia ('+deg.kwh.toFixed(1)+' kWh/dia). Não inclui ventiladores, salvo se já estiverem na potência informada. Para confirmar, medidor de energia no quadro.</p>';
+  }
+  desenharCusto(id,an,pot.kw,tarifa);
+  const recs=gerarRecomendacoes(d,cad,an,custoMes);preencherResumoEnergia(id,custoDia,custoMes,recs);
+  ia.innerHTML='<h3>IA de melhorias RefrifastGo</h3>'+
+    '<p class="nota">Análise automática a partir dos dados desta câmara (temperatura, degelos, movimento, ciclo e cadastro). Economias são estimativas por item — não some todas integralmente, pois uma melhoria afeta a outra. Não substitui visita técnica.</p>'+
+    recs.map(r=>'<div class="rec"><b>'+esc(r.titulo)+'</b><br>'+esc(r.evidencia)+
+      '<br><span class="muted">O que fazer: '+esc(r.acao)+'</span>'+
+      '<br><span class="eco">'+esc(r.economia)+'</span></div>').join('')+
+    '<button id="ia-wa-'+id+'">Pedir análise da RefrifastGo no WhatsApp</button>';
+  const btn=document.getElementById('ia-wa-'+id);
+  if(btn)btn.onclick=()=>{
+    const linhas=['Olá, Giovanni! Quero uma análise de economia da câmara '+(d.name||id)+' pelo painel RefrifastGo.'];
+    if(custoMes)linhas.push('Custo estimado atual: '+fmtBRL(custoMes)+'/mês ('+kwhDia.toFixed(1)+' kWh/dia, ciclo '+Math.round(an.duty*100)+'% ligado).');
+    linhas.push('Principais pontos da IA: '+recs.slice(0,3).map(r=>r.titulo).join('; ')+'.');
+    window.open('https://wa.me/5562994859256?text='+encodeURIComponent(linhas.join('\n')),'_blank');
+  };
+}
+function carregarConsumo(id){
+  // Busca única (sem escuta permanente): os 30 dias de histórico são pesados
+  // demais para ficarem abertos o tempo todo; atualiza no máximo a cada 15 min.
+  get(consultaPeriodo(id,30)).then(snap=>{
+    if(!ouvintesConsumo[id])return;
+    const ents=entradas(snap.val());
+    ouvintesConsumo[id].ents=ents; ouvintesConsumo[id].ts=Date.now();
+    renderConsumoIA(id,ouvintesConsumo[id].dev,ents);
+  }).catch(()=>{const ia=document.getElementById('ia-'+id);
+    if(ia)ia.innerHTML='<h3>IA de melhorias RefrifastGo</h3><p class="muted">Sem permissão para ler o histórico desta câmara.</p>';});
+}
+function atualizarConsumoIA(id,d){
+  if(ouvintesConsumo[id]){
+    ouvintesConsumo[id].dev=d;
+    if(ouvintesConsumo[id].ents)renderConsumoIA(id,d,ouvintesConsumo[id].ents);
+    if(ouvintesConsumo[id].ents&&Date.now()-(ouvintesConsumo[id].ts||0)>900e3)carregarConsumo(id);
+    return;
+  }
+  ouvintesConsumo[id]={dev:d,ents:null,ts:0};
+  carregarConsumo(id);
+}
+
+async function gerarPDF(id,dev,dias){
+  // Sempre busca o período INTEIRO direto do banco (sem teto de leituras).
+  const snap=await get(consultaPeriodo(id,dias));
+  let ents=entradas(snap.val());
+  if(!ents.length){ const antigo=await get(query(ref(db,'temp_history/'+id),limitToLast(5000))); ents=entradas(antigo.val()); }
+  const {lista,semData}=filtrar(ents,dias);
+  const vals=lista.map(e=>e.temp);
+  const
+    rotulo=dias===1?'24h':dias===7?'Semanal':'Mensal';
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF();
+  doc.setFillColor(0,26,77); doc.rect(0,0,210,34,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(18); doc.text('RefrifastGo Monitoramento',14,15);
+  doc.setFontSize(11); doc.setTextColor(65,182,230); doc.text('Sua urgência, é nossa prioridade.',14,23);
+  doc.setTextColor(0,0,0); doc.setFontSize(13);
+  let y=46;
+  doc.text('Câmara: '+(dev.name||id),14,y); y+=8;
+  doc.text('Histórico '+rotulo+' — gerado em '+new Date().toLocaleString('pt-BR'),14,y); y+=8;
+  doc.text('Alertas: abaixo de '+(dev.minTemp??'—')+'°C · acima de '+(dev.maxTemp??'—')+'°C',14,y); y+=10;
+  if(vals.length){
+    const min=Math.min(...vals),max=Math.max(...vals),med=vals.reduce((a,b)=>a+b,0)/vals.length;
+    doc.text(`Leituras: ${vals.length}   Mínima: ${min.toFixed(1)}°C   Máxima: ${max.toFixed(1)}°C   Média: ${med.toFixed(1)}°C`,14,y); y+=10;
+  }
+  if(semData){ doc.text('Obs.: histórico antigo sem registro de data.',14,y); y+=8; }
+  doc.setFontSize(10);
+  if(semData){
+    const amostra=lista.slice(-60);
+    for(const e of amostra){
+      if(y>282){doc.addPage();y=16;}
+      doc.text((e.ts?new Date(e.ts).toLocaleString('pt-BR'):'sem data')+'   '+e.temp.toFixed(1)+' °C',14,y); y+=6;
+    }
+  } else if(!lista.length){
+    doc.text('Sem leituras neste período.',14,y); y+=6;
+  } else {
+    // Relatório COMPLETO: todas as leituras do período, resumidas em blocos
+    // (1 hora no 24h/semanal; 6 horas no mensal) com mín/máx/média de cada bloco.
+    const blocoH=dias<=7?1:6;
+    doc.text('Relatório completo: todas as '+lista.length+' leituras do período, resumidas em blocos de '+(blocoH===1?'1 hora':'6 horas')+'.',14,y); y+=8;
+    const grupos=new Map();
+    for(const e of lista){
+      const d=new Date(e.ts); d.setMinutes(0,0,0); d.setHours(Math.floor(d.getHours()/blocoH)*blocoH);
+      const ini=d.getTime();
+      let g=grupos.get(ini); if(!g){ g={ini,temps:[]}; grupos.set(ini,g); }
+      g.temps.push(e.temp);
+    }
+    const fmtDH=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    for(const g of [...grupos.values()].sort((a,b)=>a.ini-b.ini)){
+      if(y>282){doc.addPage();y=16;}
+      const mn=Math.min(...g.temps), mx=Math.max(...g.temps), md=g.temps.reduce((a,b)=>a+b,0)/g.temps.length;
+      doc.text(fmtDH(g.ini)+' às '+fmtDH(g.ini+blocoH*3600e3)+'  ·  '+g.temps.length+' leituras  ·  mín '+mn.toFixed(1)+'°C  máx '+mx.toFixed(1)+'°C  média '+md.toFixed(1)+'°C',14,y); y+=6;
+    }
+  }
+  doc.save('historico-'+(dev.name||id)+'-'+rotulo.toLowerCase()+'.pdf');
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=2', {updateViaCache:'none'}).catch(() => {});
+// ============================================================
+// CHAMADOS DO CLIENTE — nó chamados/{deviceId}/{chamadoId}
+// - Cliente dono e admin abrem chamado no cartão da câmara
+//   (motivo + texto opcional + até 3 fotos comprimidas).
+// - Fotos sobem para o Storage em chamados/{deviceId}/{chamadoId}/fotoN.jpg.
+// - A função novoChamado (servidor) dispara o push para os admins.
+// - Admin vê todos os chamados (seção em Configurações) e marca atendido;
+//   cliente vê os das próprias câmaras, com o status.
+// ============================================================
+const CHAMADO_MAX_FOTOS = 3;
+let chamadosPorDevice = {};        // {deviceId: {chamadoId: chamado}}
+let unsubsChamados = [];
+let chamadosAssinados = new Set(); // deviceIds já assinados (cliente)
+let chamadosAdminAssinado = false;
+// Estado do formulário de chamado por câmara. Fica FORA do cartão porque
+// ouvirDevices reconstrói os cartões a cada telemetria (~1×/min): sem este
+// cache, motivo/texto/fotos digitados se perderiam a cada reconstrução.
+// { [deviceId]: {aberto:bool, motivo:string, texto:string, fotos:[{blob,url}]} }
+let formChamadoEstado = {};
+
+function estadoFormChamado(deviceId) {
+  if (!formChamadoEstado[deviceId])
+    formChamadoEstado[deviceId] = {aberto: false, motivo: '', texto: '', fotos: []};
+  return formChamadoEstado[deviceId];
+}
+
+// Esvazia o estado de UMA câmara revogando as URLs das prévias.
+// NÃO apaga a chave: o cartão atual pode continuar montado e usando o mesmo
+// objeto; ele só volta a ficar vazio e fechado.
+function limparEstadoFormChamado(deviceId) {
+  const e = formChamadoEstado[deviceId];
+  if (!e) return;
+  e.fotos.forEach(f => { if (f && f.url) URL.revokeObjectURL(f.url); });
+  e.fotos = [];
+  e.motivo = '';
+  e.texto = '';
+  e.aberto = false;
+}
+
+function assinarChamados() {
+  if (!acessoAtual) return;
+  if (acessoAtual.isAdmin) {
+    if (chamadosAdminAssinado) return;
+    chamadosAdminAssinado = true;
+    unsubsChamados.push(onValue(ref(db, 'chamados'), snap => {
+      chamadosPorDevice = snap.val() || {};
+      renderChamados();
+    }, () => { chamadosPorDevice = {}; renderChamados(); }));
+    return;
+  }
+  // Cliente: assina só as câmaras visíveis dele (as regras só deixam essas).
+  for (const [id] of devicesVisiveisCache) {
+    if (chamadosAssinados.has(id)) continue;
+    chamadosAssinados.add(id);
+    unsubsChamados.push(onValue(ref(db, 'chamados/' + id), snap => {
+      chamadosPorDevice[id] = snap.val() || {};
+      renderChamados();
+    }, () => { chamadosPorDevice[id] = {}; renderChamados(); }));
+  }
+}
+
+function encerrarChamados() {
+  unsubsChamados.forEach(u => { try { u(); } catch (e) {} });
+  unsubsChamados = [];
+  chamadosAssinados = new Set();
+  chamadosAdminAssinado = false;
+  chamadosPorDevice = {};
+  // Saiu da conta: descarta qualquer rascunho de chamado, sem vazar URLs.
+  Object.keys(formChamadoEstado).forEach(id => {
+    formChamadoEstado[id].fotos.forEach(f => { if (f && f.url) URL.revokeObjectURL(f.url); });
+  });
+  formChamadoEstado = {};
+}
+
+function listaChamados(deviceId) {
+  const mapa = chamadosPorDevice[deviceId] || {};
+  return Object.entries(mapa)
+    .map(([cid, c]) => ({cid, ...(c && typeof c === 'object' ? c : {})}))
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+
+function chamadoItemHTML(c) {
+  const quando = c.ts ? new Date(c.ts).toLocaleString('pt-BR') : '';
+  const atendido = c.status === 'atendido';
+  const fotos = Array.isArray(c.fotos) ? c.fotos.filter(f => f && f.url) : [];
+  return `<div class="chamado-item">
+    <div class="row"><strong>${esc(c.motivo || 'Chamado')}</strong>
+    <span class="badge ${atendido ? 'atendido' : 'aberto'}">${atendido ? 'Atendido' : 'Aberto'}</span></div>
+    ${c.texto ? `<p>${esc(c.texto)}</p>` : ''}
+    <p class="muted">${esc(c.camaraNome || c.deviceId || '')}${quando ? ' · ' + esc(quando) : ''}${c.autorEmail ? ' · ' + esc(c.autorEmail) : ''}</p>
+    ${fotos.length ? `<div class="chamado-fotos">${fotos.map(f => `<button type="button" class="thumb" data-ampliar="${esc(f.url)}"><img src="${esc(f.url)}" alt="Foto do chamado" loading="lazy"></button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function ligarAmpliar(raiz) {
+  raiz.querySelectorAll('[data-ampliar]').forEach(b =>
+    b.onclick = () => ampliarFoto(b.getAttribute('data-ampliar')));
+}
+
+function ampliarFoto(url) {
+  if (!url) return;
+  const ov = document.getElementById('fotoOverlay');
+  if (!ov) return;
+  ov.querySelector('img').src = url;
+  ov.hidden = false;
+}
+
+function renderChamados() {
+  document.querySelectorAll('[data-chamados-device]').forEach(box => {
+    const deviceId = box.getAttribute('data-chamados-device');
+    const itens = listaChamados(deviceId);
+    box.innerHTML = itens.length
+      ? itens.map(chamadoItemHTML).join('')
+      : '<p class="muted">Nenhum chamado por aqui.</p>';
+    ligarAmpliar(box);
+  });
+  renderChamadosAdmin();
+}
+
+function renderChamadosAdmin() {
+  const card = document.getElementById('chamadosAdminCard');
+  const box = document.getElementById('chamadosAdminLista');
+  if (!card || !box) return;
+  const ehAdmin = !!(acessoAtual && acessoAtual.isAdmin);
+  // Cliente nunca vê a seção (o atributo hidden continua com o sistema de abas).
+  card.style.display = ehAdmin ? '' : 'none';
+  if (!ehAdmin) return;
+  const todos = [];
+  for (const [deviceId, mapa] of Object.entries(chamadosPorDevice || {}))
+    for (const [cid, c] of Object.entries(mapa || {}))
+      todos.push({cid, deviceId, ...(c && typeof c === 'object' ? c : {})});
+  todos.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const abertos = todos.filter(c => c.status !== 'atendido').length;
+  const titulo = document.getElementById('chamadosAdminTitulo');
+  if (titulo) titulo.textContent = 'Chamados dos clientes' +
+    (abertos ? ` (${abertos} aberto${abertos > 1 ? 's' : ''})` : '');
+  if (!todos.length) { box.innerHTML = '<p class="muted">Nenhum chamado recebido.</p>'; return; }
+  box.innerHTML = todos.map(c => chamadoItemHTML(c) +
+    (c.status !== 'atendido'
+      ? `<button type="button" class="btn-atendido" data-atender="${esc(c.deviceId)}|${esc(c.cid)}">Marcar atendido</button>`
+      : '')).join('');
+  ligarAmpliar(box);
+  box.querySelectorAll('[data-atender]').forEach(b => b.onclick = async () => {
+    const [deviceId, cid] = b.getAttribute('data-atender').split('|');
+    b.disabled = true;
+    try {
+      await update(ref(db, `chamados/${deviceId}/${cid}`),
+        {status: 'atendido', atendidoEm: serverTimestamp(), atendidoPor: acessoAtual.email || acessoAtual.uid});
+    } catch (e) { b.disabled = false; }
+  });
+}
+
+// Comprime a foto no navegador: maior lado 1280 px, JPEG qualidade 0,8.
+async function comprimirFotoChamado(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const maior = Math.max(bmp.width, bmp.height);
+    const escala = Math.min(1, 1280 / maior);
+    const w = Math.max(1, Math.round(bmp.width * escala));
+    const h = Math.max(1, Math.round(bmp.height * escala));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.8));
+    if (blob) return blob;
+  } catch (e) { /* cai para o arquivo original abaixo */ }
+  if (file.size <= 5 * 1024 * 1024) return file;
+  throw new Error('Não foi possível preparar a foto. Tente uma foto menor.');
+}
+
+async function enviarChamado(deviceId, d, dados) {
+  const novoRef = push(ref(db, 'chamados/' + deviceId));
+  const chamadoId = novoRef.key;
+  const fotos = [];
+  for (let i = 0; i < dados.fotos.length; i++) {
+    const caminho = `chamados/${deviceId}/${chamadoId}/foto${i + 1}.jpg`;
+    const snapFoto = await uploadBytes(refStorage(storage, caminho),
+      dados.fotos[i], {contentType: 'image/jpeg'});
+    const url = await getDownloadURL(snapFoto.ref);
+    fotos.push({path: caminho, url});
+  }
+  await set(novoRef, {
+    motivo: dados.motivo,
+    texto: dados.texto || null,
+    fotos,
+    ts: serverTimestamp(),
+    status: 'aberto',
+    deviceId,
+    camaraNome: d.name || deviceId,
+    autorUid: acessoAtual.uid,
+    autorEmail: acessoAtual.email || null,
+    ownerUid: d.ownerUid || (acessoAtual.isAdmin ? null : acessoAtual.uid)
+  });
+  return chamadoId;
+}
+
+// Liga botão/formulário de chamado de UM cartão (chamar na montagem do cartão).
+// O estado (aberto/motivo/texto/fotos) vive no cache formChamadoEstado (Bloco
+// G1), NÃO em variáveis locais: ouvirDevices reconstrói os cartões a cada
+// telemetria, e esta função é chamada de novo a cada reconstrução — ela
+// restaura o formulário do jeito que o usuário deixou.
+function ligarFormularioChamado(el, id, d) {
+  const btnAbrir = el.querySelector(`[data-abrir-chamado="${CSS.escape(id)}"]`);
+  const form = el.querySelector(`[data-form-chamado="${CSS.escape(id)}"]`);
+  if (!btnAbrir || !form) return;
+  const msg = form.querySelector('[data-msg-chamado]');
+  const inputFotos = form.querySelector('[data-fotos-chamado]');
+  const prevBox = form.querySelector('[data-fotos-prev]');
+  const textoEl = form.querySelector('[data-texto-chamado]');
+  const estado = estadoFormChamado(id); // {aberto, motivo, texto, fotos:[{blob,url}]}
+
+  function desenharPrevias() {
+    prevBox.innerHTML = estado.fotos.map((f, i) =>
+      `<span class="foto-prev"><img src="${f.url}" alt="Foto ${i + 1} do chamado"><button type="button" data-remover-foto="${i}" aria-label="Remover foto ${i + 1}">×</button></span>`).join('');
+    prevBox.querySelectorAll('[data-remover-foto]').forEach(b =>
+      b.onclick = () => {
+        const [rem] = estado.fotos.splice(+b.getAttribute('data-remover-foto'), 1);
+        if (rem && rem.url) URL.revokeObjectURL(rem.url);
+        desenharPrevias();
+      });
+  }
+
+  function marcarMotivo() {
+    form.querySelectorAll('[data-motivo]').forEach(x =>
+      x.classList.toggle('on', x.getAttribute('data-motivo') === estado.motivo));
+  }
+
+  // Restaura o que estava no cache (cartão reconstruído no meio da digitação).
+  // Sem cache preenchido, isto é um não-evento: formulário continua fechado
+  // e vazio, igual ao comportamento original.
+  form.hidden = !estado.aberto;
+  textoEl.value = estado.texto || '';
+  marcarMotivo();
+  desenharPrevias();
+
+  btnAbrir.onclick = () => {
+    form.hidden = !form.hidden;
+    estado.aberto = !form.hidden;
+    if (!form.hidden) form.scrollIntoView({behavior: 'smooth', block: 'center'});
+  };
+  form.querySelector('[data-cancelar-chamado]').onclick = () => {
+    limparEstadoFormChamado(id); // revoga as URLs das prévias e zera o cache
+    form.hidden = true;
+    textoEl.value = '';
+    marcarMotivo();
+    desenharPrevias();
+    msg.textContent = '';
+  };
+  form.querySelectorAll('[data-motivo]').forEach(b => b.onclick = () => {
+    estado.motivo = b.getAttribute('data-motivo');
+    marcarMotivo();
+    msg.textContent = '';
+  });
+  // Guarda o texto a cada tecla: se o cartão reconstruir no meio, nada se perde.
+  textoEl.addEventListener('input', () => { estado.texto = textoEl.value; });
+  inputFotos.onchange = async () => {
+    const arquivos = [...(inputFotos.files || [])];
+    inputFotos.value = '';
+    if (!arquivos.length) return;
+    msg.textContent = 'Preparando as fotos…';
+    for (const arq of arquivos) {
+      if (estado.fotos.length >= CHAMADO_MAX_FOTOS) {
+        msg.textContent = `Limite de ${CHAMADO_MAX_FOTOS} fotos por chamado.`;
+        break;
+      }
+      try {
+        const blob = await comprimirFotoChamado(arq);
+        estado.fotos.push({blob, url: URL.createObjectURL(blob)});
+      } catch (e) { msg.textContent = e.message || 'Uma foto não pôde ser usada.'; }
+    }
+    if (estado.fotos.length) msg.textContent = '';
+    desenharPrevias();
+  };
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    if (!estado.motivo) { msg.textContent = 'Escolha o motivo do chamado.'; return; }
+    const btnEnviar = form.querySelector('.btn-enviar-chamado');
+    btnEnviar.disabled = true;
+    msg.textContent = 'Enviando o chamado…';
+    try {
+      await enviarChamado(id, d, {
+        motivo: estado.motivo,
+        texto: textoEl.value.trim(),
+        fotos: estado.fotos.map(f => f.blob)
+      });
+      limparEstadoFormChamado(id); // sucesso: revoga as URLs e limpa o cache
+      form.hidden = true;
+      textoEl.value = '';
+      marcarMotivo();
+      desenharPrevias();
+      msg.textContent = '';
+      alert('Chamado enviado! A RefrifastGo já foi avisada.');
+    } catch (e) {
+      // Falha no envio: NÃO limpa o cache — o usuário tenta de novo sem redigitar.
+      console.error('Erro ao enviar chamado:', e);
+      msg.textContent = 'Não foi possível enviar o chamado. Confira a conexão e tente de novo.';
+    }
+    btnEnviar.disabled = false;
+  };
+}
+
+// Fecha a foto ampliada (camada criada no Bloco D2).
+(function ligarOverlayFoto() {
+  const ov = document.getElementById('fotoOverlay');
+  if (!ov) return;
+  const fechar = () => { ov.hidden = true; ov.querySelector('img').src = ''; };
+  document.getElementById('fotoOverlayFechar').onclick = fechar;
+  ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
+})();
+</script>
+<script>
+// Alerta no app: quando algum dispositivo está com status "alerta" (fora da faixa,
+// pill .pill.alerta renderizado pela lista), mostra banner vermelho piscando no topo,
+// toca beep via WebAudio a cada 30s e envia Notification (se permitida).
+// O som só toca após o usuário clicar em "Ativar alertas" (política de autoplay do navegador).
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#bannerAlerta{position:sticky;top:0;z-index:9999;background:#c0392b;color:#fff;font-weight:800;text-align:center;padding:14px 16px;margin:0 0 16px;border-radius:0 0 12px 12px;box-shadow:0 4px 16px rgba(192,57,43,.45);animation:piscarAlerta 1s steps(2,start) infinite}@keyframes piscarAlerta{50%{background:#ff3b30;opacity:.55}}#bannerAlerta[hidden]{display:none}';
+  document.head.appendChild(st);
+
+  var banner=document.createElement('div');
+  banner.id='bannerAlerta';
+  banner.setAttribute('role','alert');
+  banner.hidden=true;
+  banner.textContent='⚠️ ALERTA: temperatura fora da faixa!';
+  var wrap=document.querySelector('.wrap');
+  if(wrap) wrap.prepend(banner); else document.body.prepend(banner);
+
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='ghost'; btn.id='btnAlertas';
+  btn.textContent='Ativar alertas';btn.style.display='none';
+  var sair=document.getElementById('btnSair');
+  if(sair&&sair.parentNode) sair.parentNode.insertBefore(btn,sair);
+  else if(wrap) wrap.appendChild(btn);var btnReconhecer=document.createElement('button');btnReconhecer.type='button';btnReconhecer.className='ghost';btnReconhecer.id='btnReconhecerAlarme';btnReconhecer.textContent='Reconhecer alarme';btnReconhecer.hidden=true;if(sair&&sair.parentNode)sair.parentNode.insertBefore(btnReconhecer,sair);else if(wrap)wrap.appendChild(btnReconhecer);var reconhecidoAte=0,qtdReconhecida=0;btnReconhecer.addEventListener('click',function(){reconhecidoAte=Date.now()+30*60*1000;qtdReconhecida=qtdAlerta();pararSirene();btnReconhecer.textContent='Alarme reconhecido ✓ (repete em 30 min)';});
+
+  var ctx=null, ativado=false, emAlerta=false, timer=null;
+
+  function beep(){
+    if(!ativado) return;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=880;
+      g.gain.setValueAtTime(.25,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.6);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime+.65);
+    }catch(e){}
+  }
+
+  function notificar(qtd){
+    if('Notification' in window && Notification.permission==='granted'){
+      try{
+        new Notification('⚠️ Refrifast: fora da faixa',{
+          body:qtd>1 ? qtd+' câmaras fora da faixa de temperatura.' : 'Uma câmara está fora da faixa de temperatura.',
+          tag:'refrifast-alerta'
+        });
+      }catch(e){}
+    }
+  }
+
+  function disparar(qtd){ beep(); notificar(qtd); }
+  var foraDesde={}; function qtdAlerta(){try{var agora=Date.now(),vistos={},cont={},qtd=0;document.querySelectorAll('.pill').forEach(function(p,i){var card=p.closest('.card'),nome=card?card.querySelector('strong'):null,base=(nome?nome.textContent.trim():'')||('camara-'+i);cont[base]=(cont[base]||0)+1;var chave=base+'#'+cont[base];vistos[chave]=1;if(p.classList.contains('alerta')){if(!foraDesde[chave])foraDesde[chave]=agora;if(agora-foraDesde[chave]>=40*60*1000)qtd++;}else if(p.classList.contains('offline')){qtd++;}else{delete foraDesde[chave];}});Object.keys(foraDesde).forEach(function(k){if(!vistos[k])delete foraDesde[k];});return qtd;}catch(e){return 0;}} /* sem pontos de degelo nem rótulos Máx/Mín no gráfico simples: sirene/banner/notificacao so apos 40min continuos fora da faixa; antes, so a cor vermelha. Timer por camara, reseta ao voltar a faixa.
+
+  function verificar(){
+    var qtd=qtdAlerta(), agora=qtd>0;var reconhecido=agora&&Date.now()<reconhecidoAte&&qtd<=qtdReconhecida;btnReconhecer.hidden=!agora;if(!reconhecido&&btnReconhecer.textContent!=='Reconhecer alarme')btnReconhecer.textContent='Reconhecer alarme';
+    if(banner.hidden===(agora&&!reconhecido))banner.hidden=!(agora&&!reconhecido);
+    if(agora){
+      var txt='⚠️ ALERTA: '+(qtd>1 ? qtd+' câmaras fora da faixa de temperatura!' : 'temperatura fora da faixa!');
+      if(reconhecido)txt+=' (reconhecido — sirene pausada por 30 min)';if(banner.textContent!==txt) banner.textContent=txt;
+    }
+    if(agora&&!emAlerta&&!reconhecido){
+      emAlerta=true;
+      disparar(qtd);
+      clearInterval(timer);
+      timer=setInterval(function(){ disparar(qtdAlerta()||qtd); },30000);
+    }else if(!agora&&emAlerta){
+      emAlerta=false;
+      clearInterval(timer); timer=null;
+    }
+  }
+
+  btn.addEventListener('click',function(){
+    ativado=true;
+    beep(); // desbloqueia o AudioContext neste gesto e confirma o som
+    function concluir(perm){
+      btn.textContent=perm==='granted' ? 'Alertas ativados ✓'
+        : perm==='denied' ? 'Alertas sonoros ativados (notificações negadas)'
+        : 'Alertas sonoros ativados';
+      if(emAlerta) disparar(qtdAlerta());
+    }
+    if('Notification' in window){
+      try{
+        var p=Notification.requestPermission();
+        if(p&&p.then) p.then(concluir).catch(function(){ concluir(Notification.permission); });
+        else concluir(Notification.permission);
+      }catch(e){ concluir(Notification.permission); }
+    }else concluir('unsupported');
+  });
+
+  var btnPush=document.getElementById('btnPushCelular');if(btnPush)btnPush.addEventListener('click',function(){ativado=true;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){}if(emAlerta)iniciarSirene();});verificar();
+  setInterval(verificar,2000);
+  new MutationObserver(verificar).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  /* Sirene bem barulhenta: dois tons (700/1200 Hz) alternando sem parar
+     enquanto houver câmara fora da faixa, com vibração em loop.
+     O banner piscando é o de verificar() (animation:piscar). */
+  var sireneOsc=null, sireneGain=null, sireneTimer=null, vibraTimer=null;
+  function iniciarSirene(){
+    if(!ativado||sireneOsc) return;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+      sireneOsc=ctx.createOscillator();
+      sireneGain=ctx.createGain();
+      sireneOsc.type='square';
+      sireneOsc.frequency.value=700;
+      sireneGain.gain.value=0.5;
+      sireneOsc.connect(sireneGain);
+      sireneGain.connect(ctx.destination);
+      sireneOsc.start();
+      var tomAlto=false;
+      sireneTimer=setInterval(function(){
+        tomAlto=!tomAlto;
+        if(sireneOsc) sireneOsc.frequency.setValueAtTime(tomAlto?1200:700,ctx.currentTime);
+      },400);
+    }catch(e){ sireneOsc=null; }
+    if(navigator.vibrate&&!vibraTimer){
+      var vibrar=function(){ try{ navigator.vibrate([400,200,400,200]); }catch(e){} };
+      vibrar();
+      vibraTimer=setInterval(vibrar,1200);
+    }
+  }
+  function pararSirene(){
+    if(sireneTimer){ clearInterval(sireneTimer); sireneTimer=null; }
+    if(sireneOsc){ try{ sireneOsc.stop(); }catch(e){} try{ sireneOsc.disconnect(); }catch(e){} sireneOsc=null; }
+    if(sireneGain){ try{ sireneGain.disconnect(); }catch(e){} sireneGain=null; }
+    if(vibraTimer){ clearInterval(vibraTimer); vibraTimer=null; }
+    if(navigator.vibrate){ try{ navigator.vibrate(0); }catch(e){} }
+  }
+  /* disparar() passa a ligar a sirene contínua (sem o beep por cima);
+     a notificação continua repetindo a cada 30 s pelo timer de verificar(). */
+  disparar=function(qtd){ if(Date.now()<reconhecidoAte&&qtd<=qtdReconhecida)return; iniciarSirene(); notificar(qtd); };
+  /* Liga enquanto fora da faixa e desliga ao voltar para a faixa. */
+  setInterval(function(){
+    if(ativado&&emAlerta&&!(Date.now()<reconhecidoAte&&qtdAlerta()<=qtdReconhecida)) iniciarSirene(); else pararSirene();
+  },500);
+  /* Botão Ativar alertas desbloqueia o áudio (gesto do usuário):
+     cria/retoma o AudioContext e, se já estiver fora da faixa, a sirene começa na hora. */
+  btn.addEventListener('click',function(){
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state==='suspended') ctx.resume();
+    }catch(e){}
+    if(emAlerta) iniciarSirene();
+  });
+})();
+</script>
+<script type="module" src="./auth-seguranca.js?v=2"></script>
+<div id="fotoOverlay" hidden>
+  <button type="button" id="fotoOverlayFechar">Fechar</button>
+  <img alt="Foto ampliada do chamado">
+</div>
+</body>
+
+</html>
+<script>
+/* Grafico: arrastar com dedo/mouse mostra bolinha com hora e temperatura. */
+(function(){
+  var P=CanvasRenderingContext2D.prototype;
+  if(P.__arrastarGrafico) return;
+  P.__arrastarGrafico=true;
+  var oBegin=P.beginPath,oMove=P.moveTo,oLine=P.lineTo,oStroke=P.stroke,oText=P.fillText,oClear=P.clearRect;
+  P.beginPath=function(){ this.__caminho=[]; return oBegin.apply(this,arguments); };
+  P.moveTo=function(x,y){ (this.__caminho=this.__caminho||[]).push([x,y]); return oMove.apply(this,arguments); };
+  P.lineTo=function(x,y){ (this.__caminho=this.__caminho||[]).push([x,y]); return oLine.apply(this,arguments); };
+  P.clearRect=function(){ if(this.canvas){ this.canvas.__pontos=null; this.canvas.__textos=[]; } return oClear.apply(this,arguments); };
+  P.fillText=function(t,x,y){ if(this.canvas){ (this.canvas.__textos=this.canvas.__textos||[]).push([String(t),x,y]); } return oText.apply(this,arguments); };
+  P.stroke=function(){
+    var p=this.__caminho||[];
+    if(this.canvas&&p.length>8){
+      var xs=p.map(function(q){ return q[0]; });
+      if(Math.max.apply(null,xs)-Math.min.apply(null,xs)>this.canvas.width*0.35) this.canvas.__pontos=p.slice();
+    }
+    return oStroke.apply(this,arguments);
+  };
+  function interpolar(pares,v){
+    if(!pares.length) return null;
+    pares.sort(function(a,b){ return a[0]-b[0]; });
+    if(pares.length===1) return pares[0][1];
+    for(var i=1;i<pares.length;i++){
+      if(v<=pares[i][0]||i===pares.length-1){
+        var a=pares[i-1],b=pares[i];
+        if(b[0]===a[0]) return a[1];
+        return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+      }
+    }
+    return pares[0][1];
+  }
+  function fmtHora(min){
+    min=((Math.round(min)%1440)+1440)%1440;
+    var h=Math.floor(min/60),m=min%60;
+    return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  }
+  function mostrar(cv,bolinha,balao,ev){
+    var pts=cv.__pontos;
+    if(!pts||!pts.length) return;
+    var r=cv.getBoundingClientRect();
+    if(!r.width) return;
+    var maxX=Math.max.apply(null,pts.map(function(p){ return p[0]; }));
+    var f=maxX>r.width*1.15 ? r.width/cv.width : 1;
+    var x=(ev.clientX-r.left)/f;
+    var perto=pts[0];
+    pts.forEach(function(p){ if(Math.abs(p[0]-x)<Math.abs(perto[0]-x)) perto=p; });
+    var textos=(cv.__textos||[]).slice(-24),horas=[],temps=[],vistos={};
+    textos.forEach(function(t){
+      var chave=t[0]+'|'+Math.round(t[1])+'|'+Math.round(t[2]);
+      if(vistos[chave]) return;
+      vistos[chave]=true;
+      var mh=t[0].match(/^(\d{1,2}):(\d{2})$/);
+      if(mh) horas.push([t[1],parseInt(mh[1],10)*60+parseInt(mh[2],10)]);
+      var mt=t[0].match(/^(-?\d+(?:[.,]\d+)?)\u00b0/);
+      if(mt&&t[1]<maxX*0.3) temps.push([t[2],parseFloat(mt[1].replace(',','.'))]);
+    });
+    horas.sort(function(a,b){ return a[0]-b[0]; });
+    for(var i=1;i<horas.length;i++){ if(horas[i][1]<horas[i-1][1]-720) horas[i][1]+=1440; }
+    var hora=interpolar(horas,perto[0]);
+    var temp=interpolar(temps,perto[1]);
+    var px=cv.offsetLeft+perto[0]*f,py=cv.offsetTop+perto[1]*f;
+    bolinha.style.display='block';
+    bolinha.style.left=(px-7)+'px';
+    bolinha.style.top=(py-7)+'px';
+    balao.textContent=(hora!==null?fmtHora(hora)+' \u00b7 ':'')+(temp!==null?temp.toFixed(1).replace('.',',')+'\u00b0C':'');
+    balao.style.display=balao.textContent?'block':'none';
+    var largura=balao.offsetWidth||90;
+    balao.style.left=Math.max(2,Math.min(px-largura/2,cv.offsetLeft+r.width-largura-2))+'px';
+    balao.style.top=Math.max(2,py-38)+'px';
+  }
+  function ligar(cv){
+    if(cv.__arrastarLigado||!cv.parentNode) return;
+    cv.__arrastarLigado=true;
+    cv.style.touchAction='none';
+    cv.style.cursor='grab';
+    var pai=cv.parentNode;
+    if(getComputedStyle(pai).position==='static') pai.style.position='relative';
+    var bolinha=document.createElement('div');
+    bolinha.style.cssText='display:none;position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0b7fab;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none;z-index:30;box-sizing:border-box';
+    var balao=document.createElement('div');
+    balao.style.cssText='display:none;position:absolute;background:#0b2a3a;color:#fff;font:600 13px system-ui,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none;z-index:31;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+    pai.appendChild(bolinha);
+    pai.appendChild(balao);
+    var arrastando=false;
+    cv.addEventListener('pointerdown',function(ev){ arrastando=true; try{ cv.setPointerCapture(ev.pointerId); }catch(e){} mostrar(cv,bolinha,balao,ev); ev.preventDefault(); });
+    cv.addEventListener('pointermove',function(ev){ if(arrastando||ev.pointerType==='mouse') mostrar(cv,bolinha,balao,ev); });
+    cv.addEventListener('pointerup',function(){ arrastando=false; });
+    cv.addEventListener('pointercancel',function(){ arrastando=false; });
+    cv.addEventListener('pointerleave',function(ev){ if(ev.pointerType==='mouse'&&!arrastando){ bolinha.style.display='none'; balao.style.display='none'; } });
+    cv.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); },true);
+  }
+  setInterval(function(){ document.querySelectorAll('canvas').forEach(ligar); },600);
+})();
+</script>
+<script>
+/* Correcao do arrastar: posicao exata da bolinha e temperatura pelo min/max do grafico. */
+(function(){
+  function interpolar(pares,v){
+    if(!pares.length) return null;
+    pares.sort(function(a,b){ return a[0]-b[0]; });
+    if(pares.length===1) return pares[0][1];
+    for(var i=1;i<pares.length;i++){
+      if(v<=pares[i][0]||i===pares.length-1){
+        var a=pares[i-1],b=pares[i];
+        return b[0]===a[0] ? a[1] : a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+      }
+    }
+    return pares[0][1];
+  }
+  function fmtHora(min){
+    min=((Math.round(min)%1440)+1440)%1440;
+    var h=Math.floor(min/60),m=min%60;
+    return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  }
+  function tempDoCartao(cv,pts,y){
+    var el=cv;
+    for(var i=0;i<5&&el;i++){
+      el=el.parentNode;
+      if(!el||!el.textContent) continue;
+      var m=el.textContent.match(/M\u00edn:\s*(-?[\d.,]+)\s*\u00b0C[\s\S]{0,40}?M\u00e1x:\s*(-?[\d.,]+)\s*\u00b0C/);
+      if(m){
+        var tMin=parseFloat(m[1].replace(',','.')),tMax=parseFloat(m[2].replace(',','.'));
+        var ys=pts.map(function(p){ return p[1]; });
+        var yTopo=Math.min.apply(null,ys),yBase=Math.max.apply(null,ys);
+        if(yBase>yTopo) return tMax+(tMin-tMax)*(y-yTopo)/(yBase-yTopo);
+      }
+    }
+    return null;
+  }
+  function mostrar(cv,bolinha,balao,ev){
+    var pts=cv.__pontos;
+    if(!pts||!pts.length) return;
+    var r=cv.getBoundingClientRect(),pr=cv.parentNode.getBoundingClientRect();
+    if(!r.width) return;
+    var maxX=Math.max.apply(null,pts.map(function(p){ return p[0]; }));
+    var f=maxX>r.width*1.15 ? r.width/cv.width : 1;
+    var x=(ev.clientX-r.left)/f;
+    var perto=pts[0];
+    pts.forEach(function(p){ if(Math.abs(p[0]-x)<Math.abs(perto[0]-x)) perto=p; });
+    var horas=[],temps=[],vistos={};
+    (cv.__textos||[]).slice(-24).forEach(function(t){
+      var chave=t[0]+'|'+Math.round(t[1])+'|'+Math.round(t[2]);
+      if(vistos[chave]) return;
+      vistos[chave]=true;
+      var mh=t[0].match(/^(\d{1,2}):(\d{2})$/);
+      if(mh) horas.push([t[1],parseInt(mh[1],10)*60+parseInt(mh[2],10)]);
+      var mt=t[0].match(/^(-?\d+(?:[.,]\d+)?)\u00b0/);
+      if(mt&&t[1]<maxX*0.3) temps.push([t[2],parseFloat(mt[1].replace(',','.'))]);
+    });
+    horas.sort(function(a,b){ return a[0]-b[0]; });
+    for(var i=1;i<horas.length;i++){ if(horas[i][1]<horas[i-1][1]-720) horas[i][1]+=1440; }
+    var hora=interpolar(horas,perto[0]);
+    var temp=temps.length>1 ? interpolar(temps,perto[1]) : tempDoCartao(cv,pts,perto[1]);
+    var px=(r.left-pr.left)+perto[0]*f,py=(r.top-pr.top)+perto[1]*f;
+    bolinha.style.display='block';
+    bolinha.style.left=(px-7)+'px';
+    bolinha.style.top=(py-7)+'px';
+    balao.textContent=(hora!==null?fmtHora(hora):'')+(hora!==null&&temp!==null?' \u00b7 ':'')+(temp!==null?temp.toFixed(1).replace('.',',')+'\u00b0C':'');
+    balao.style.display=balao.textContent?'block':'none';
+    var largura=balao.offsetWidth||90;
+    balao.style.left=Math.max(2,Math.min(px-largura/2,(r.left-pr.left)+r.width-largura-2))+'px';
+    balao.style.top=Math.max(2,py-38)+'px';
+  }
+  function ligar(cv){
+    if(cv.__arrastarV2||!cv.parentNode) return;
+    cv.__arrastarV2=true;
+    var pai=cv.parentNode;
+    Array.prototype.slice.call(pai.children).forEach(function(el){
+      if(el!==cv&&el.style&&(el.style.zIndex==='30'||el.style.zIndex==='31')) el.remove();
+    });
+    var bolinha=document.createElement('div');
+    bolinha.style.cssText='display:none;position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0b7fab;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none;z-index:40;box-sizing:border-box';
+    var balao=document.createElement('div');
+    balao.style.cssText='display:none;position:absolute;background:#0b2a3a;color:#fff;font:600 13px system-ui,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none;z-index:41;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+    pai.appendChild(bolinha);
+    pai.appendChild(balao);
+    var arrastando=false;
+    cv.addEventListener('pointerdown',function(ev){ arrastando=true; mostrar(cv,bolinha,balao,ev); });
+    cv.addEventListener('pointermove',function(ev){ if(arrastando||ev.pointerType==='mouse') mostrar(cv,bolinha,balao,ev); });
+    cv.addEventListener('pointerup',function(){ arrastando=false; });
+    cv.addEventListener('pointercancel',function(){ arrastando=false; });
+    cv.addEventListener('pointerleave',function(ev){ if(ev.pointerType==='mouse'&&!arrastando){ bolinha.style.display='none'; balao.style.display='none'; } });
+  }
+  setInterval(function(){ document.querySelectorAll('canvas').forEach(ligar); },700);
+})();
+</script>
+<script>
+/* Ajuste final do arrastar: escala X e Y separadas do canvas. */
+(function(){
+  function interpolar(pares,v){
+    if(!pares.length) return null;
+    pares.sort(function(a,b){ return a[0]-b[0]; });
+    if(pares.length===1) return pares[0][1];
+    for(var i=1;i<pares.length;i++){
+      if(v<=pares[i][0]||i===pares.length-1){
+        var a=pares[i-1],b=pares[i];
+        return b[0]===a[0] ? a[1] : a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+      }
+    }
+    return pares[0][1];
+  }
+  function fmtHora(min){
+    min=((Math.round(min)%1440)+1440)%1440;
+    var h=Math.floor(min/60),m=min%60;
+    return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  }
+  function tempDoCartao(cv,pts,y){
+    var el=cv;
+    for(var i=0;i<5&&el;i++){
+      el=el.parentNode;
+      if(!el||!el.textContent) continue;
+      var m=el.textContent.match(/M\u00edn:\s*(-?[\d.,]+)\s*\u00b0C[\s\S]{0,40}?M\u00e1x:\s*(-?[\d.,]+)\s*\u00b0C/);
+      if(m){
+        var tMin=parseFloat(m[1].replace(',','.')),tMax=parseFloat(m[2].replace(',','.'));
+        var ys=pts.map(function(p){ return p[1]; });
+        var yTopo=Math.min.apply(null,ys),yBase=Math.max.apply(null,ys);
+        if(yBase>yTopo) return tMax+(tMin-tMax)*(y-yTopo)/(yBase-yTopo);
+      }
+    }
+    return null;
+  }
+  function mostrar(cv,bolinha,balao,ev){
+    var pts=cv.__pontos;
+    if(!pts||!pts.length) return;
+    var r=cv.getBoundingClientRect(),pr=cv.parentNode.getBoundingClientRect();
+    if(!r.width||!cv.width||!cv.height) return;
+    var fx=r.width/cv.width,fy=r.height/cv.height;
+    var maxX=Math.max.apply(null,pts.map(function(p){ return p[0]; }));
+    if(maxX<=r.width*1.15) fx=1;
+    var x=(ev.clientX-r.left)/fx;
+    var perto=pts[0];
+    pts.forEach(function(p){ if(Math.abs(p[0]-x)<Math.abs(perto[0]-x)) perto=p; });
+    var horas=[],temps=[],vistos={};
+    (cv.__textos||[]).slice(-24).forEach(function(t){
+      var chave=t[0]+'|'+Math.round(t[1])+'|'+Math.round(t[2]);
+      if(vistos[chave]) return;
+      vistos[chave]=true;
+      var mh=t[0].match(/^(\d{1,2}):(\d{2})$/);
+      if(mh) horas.push([t[1],parseInt(mh[1],10)*60+parseInt(mh[2],10)]);
+      var mt=t[0].match(/^(-?\d+(?:[.,]\d+)?)\u00b0/);
+      if(mt&&t[1]<maxX*0.3) temps.push([t[2],parseFloat(mt[1].replace(',','.'))]);
+    });
+    horas.sort(function(a,b){ return a[0]-b[0]; });
+    for(var i=1;i<horas.length;i++){ if(horas[i][1]<horas[i-1][1]-720) horas[i][1]+=1440; }
+    var hora=interpolar(horas,perto[0]);
+    var temp=temps.length>1 ? interpolar(temps,perto[1]) : tempDoCartao(cv,pts,perto[1]);
+    var px=(r.left-pr.left)+perto[0]*fx,py=(r.top-pr.top)+perto[1]*fy;
+    bolinha.style.display='block';
+    bolinha.style.left=(px-7)+'px';
+    bolinha.style.top=(py-7)+'px';
+    balao.textContent=(hora!==null?fmtHora(hora):'')+(hora!==null&&temp!==null?' \u00b7 ':'')+(temp!==null?temp.toFixed(1).replace('.',',')+'\u00b0C':'');
+    balao.style.display=balao.textContent?'block':'none';
+    var largura=balao.offsetWidth||90;
+    balao.style.left=Math.max(2,Math.min(px-largura/2,(r.left-pr.left)+r.width-largura-2))+'px';
+    balao.style.top=Math.max(2,py-38)+'px';
+  }
+  function ligar(cv){
+    if(cv.__arrastarV3||!cv.parentNode) return;
+    cv.__arrastarV3=true;
+    var pai=cv.parentNode;
+    Array.prototype.slice.call(pai.children).forEach(function(el){
+      if(el!==cv&&el.style&&['30','31','40','41'].indexOf(el.style.zIndex)>=0) el.remove();
+    });
+    var bolinha=document.createElement('div');
+    bolinha.style.cssText='display:none;position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0b7fab;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none;z-index:50;box-sizing:border-box';
+    var balao=document.createElement('div');
+    balao.style.cssText='display:none;position:absolute;background:#0b2a3a;color:#fff;font:600 13px system-ui,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none;z-index:51;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+    pai.appendChild(bolinha);
+    pai.appendChild(balao);
+    var arrastando=false;
+    cv.addEventListener('pointerdown',function(ev){ arrastando=true; mostrar(cv,bolinha,balao,ev); });
+    cv.addEventListener('pointermove',function(ev){ if(arrastando||ev.pointerType==='mouse') mostrar(cv,bolinha,balao,ev); });
+    cv.addEventListener('pointerup',function(){ arrastando=false; });
+    cv.addEventListener('pointercancel',function(){ arrastando=false; });
+    cv.addEventListener('pointerleave',function(ev){ if(ev.pointerType==='mouse'&&!arrastando){ bolinha.style.display='none'; balao.style.display='none'; } });
+  }
+  setInterval(function(){ document.querySelectorAll('canvas').forEach(ligar); },800);
+})();
+</script>
+<script>
+/* Ajuste da bolinha: Y dos pontos ja esta em pixels de tela. */
+(function(){
+  function interpolar(pares,v){
+    if(!pares.length) return null;
+    pares.sort(function(a,b){ return a[0]-b[0]; });
+    if(pares.length===1) return pares[0][1];
+    for(var i=1;i<pares.length;i++){
+      if(v<=pares[i][0]||i===pares.length-1){
+        var a=pares[i-1],b=pares[i];
+        return b[0]===a[0] ? a[1] : a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+      }
+    }
+    return pares[0][1];
+  }
+  function fmtHora(min){
+    min=((Math.round(min)%1440)+1440)%1440;
+    var h=Math.floor(min/60),m=min%60;
+    return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  }
+  function tempDoCartao(cv,pts,y){
+    var el=cv;
+    for(var i=0;i<5&&el;i++){
+      el=el.parentNode;
+      if(!el||!el.textContent) continue;
+      var m=el.textContent.match(/M\u00edn:\s*(-?[\d.,]+)\s*\u00b0C[\s\S]{0,40}?M\u00e1x:\s*(-?[\d.,]+)\s*\u00b0C/);
+      if(m){
+        var tMin=parseFloat(m[1].replace(',','.')),tMax=parseFloat(m[2].replace(',','.'));
+        var ys=pts.map(function(p){ return p[1]; });
+        var yTopo=Math.min.apply(null,ys),yBase=Math.max.apply(null,ys);
+        if(yBase>yTopo) return tMax+(tMin-tMax)*(y-yTopo)/(yBase-yTopo);
+      }
+    }
+    return null;
+  }
+  function mostrar(cv,bolinha,balao,ev){
+    var pts=cv.__pontos;
+    if(!pts||!pts.length) return;
+    var r=cv.getBoundingClientRect(),pr=cv.parentNode.getBoundingClientRect();
+    if(!r.width||!cv.width||!cv.height) return;
+    var maxX=Math.max.apply(null,pts.map(function(p){ return p[0]; }));
+    var maxY=Math.max.apply(null,pts.map(function(p){ return p[1]; }));
+    var fx=maxX>r.width*1.15 ? r.width/cv.width : 1;
+    var fy=maxY>r.height*1.15 ? r.height/cv.height : 1;
+    var x=(ev.clientX-r.left)/fx;
+    var perto=pts[0];
+    pts.forEach(function(p){ if(Math.abs(p[0]-x)<Math.abs(perto[0]-x)) perto=p; });
+    var horas=[],temps=[],vistos={};
+    (cv.__textos||[]).slice(-24).forEach(function(t){
+      var chave=t[0]+'|'+Math.round(t[1])+'|'+Math.round(t[2]);
+      if(vistos[chave]) return;
+      vistos[chave]=true;
+      var mh=t[0].match(/^(\d{1,2}):(\d{2})$/);
+      if(mh) horas.push([t[1],parseInt(mh[1],10)*60+parseInt(mh[2],10)]);
+      var mt=t[0].match(/^(-?\d+(?:[.,]\d+)?)\u00b0/);
+      if(mt&&t[1]<maxX*0.3) temps.push([t[2],parseFloat(mt[1].replace(',','.'))]);
+    });
+    horas.sort(function(a,b){ return a[0]-b[0]; });
+    for(var i=1;i<horas.length;i++){ if(horas[i][1]<horas[i-1][1]-720) horas[i][1]+=1440; }
+    var hora=interpolar(horas,perto[0]);
+    var temp=temps.length>1 ? interpolar(temps,perto[1]) : tempDoCartao(cv,pts,perto[1]);
+    var px=(r.left-pr.left)+perto[0]*fx,py=(r.top-pr.top)+perto[1]*fy;
+    bolinha.style.display='block';
+    bolinha.style.left=(px-7)+'px';
+    bolinha.style.top=(py-7)+'px';
+    balao.textContent=(hora!==null?fmtHora(hora):'')+(hora!==null&&temp!==null?' \u00b7 ':'')+(temp!==null?temp.toFixed(1).replace('.',',')+'\u00b0C':'');
+    balao.style.display=balao.textContent?'block':'none';
+    var largura=balao.offsetWidth||90;
+    balao.style.left=Math.max(2,Math.min(px-largura/2,(r.left-pr.left)+r.width-largura-2))+'px';
+    balao.style.top=Math.max(2,py-38)+'px';
+  }
+  function ligar(cv){
+    if(cv.__arrastarV4||!cv.parentNode) return;
+    cv.__arrastarV4=true;
+    var pai=cv.parentNode;
+    Array.prototype.slice.call(pai.children).forEach(function(el){
+      if(el!==cv&&el.style&&['30','31','40','41','50','51'].indexOf(el.style.zIndex)>=0) el.remove();
+    });
+    var bolinha=document.createElement('div');
+    bolinha.style.cssText='display:none;position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0b7fab;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none;z-index:60;box-sizing:border-box';
+    var balao=document.createElement('div');
+    balao.style.cssText='display:none;position:absolute;background:#0b2a3a;color:#fff;font:600 13px system-ui,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none;z-index:61;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+    pai.appendChild(bolinha);
+    pai.appendChild(balao);
+    var arrastando=false;
+    cv.addEventListener('pointerdown',function(ev){ arrastando=true; mostrar(cv,bolinha,balao,ev); });
+    cv.addEventListener('pointermove',function(ev){ if(arrastando||ev.pointerType==='mouse') mostrar(cv,bolinha,balao,ev); });
+    cv.addEventListener('pointerup',function(){ arrastando=false; });
+    cv.addEventListener('pointercancel',function(){ arrastando=false; });
+    cv.addEventListener('pointerleave',function(ev){ if(ev.pointerType==='mouse'&&!arrastando){ bolinha.style.display='none'; balao.style.display='none'; } });
+  }
+  setInterval(function(){ document.querySelectorAll('canvas').forEach(ligar); },900);
+})();
+</script>
+<script>
+/* Versao final do arrastar: uma so bolinha, sobre a linha, com hora e temperatura. */
+(function(){
+  function interpolar(pares,v){
+    if(!pares.length) return null;
+    pares.sort(function(a,b){ return a[0]-b[0]; });
+    if(pares.length===1) return pares[0][1];
+    for(var i=1;i<pares.length;i++){
+      if(v<=pares[i][0]||i===pares.length-1){
+        var a=pares[i-1],b=pares[i];
+        return b[0]===a[0] ? a[1] : a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+      }
+    }
+    return pares[0][1];
+  }
+  function fmtHora(min){
+    min=((Math.round(min)%1440)+1440)%1440;
+    var h=Math.floor(min/60),m=min%60;
+    return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  }
+  function tempDoCartao(cv,pts,y){
+    var el=cv;
+    for(var i=0;i<5&&el;i++){
+      el=el.parentNode;
+      if(!el||!el.textContent) continue;
+      var m=el.textContent.match(/M\u00edn:\s*(-?[\d.,]+)\s*\u00b0C[\s\S]{0,40}?M\u00e1x:\s*(-?[\d.,]+)\s*\u00b0C/);
+      if(m){
+        var tMin=parseFloat(m[1].replace(',','.')),tMax=parseFloat(m[2].replace(',','.'));
+        var ys=pts.map(function(p){ return p[1]; });
+        var yTopo=Math.min.apply(null,ys),yBase=Math.max.apply(null,ys);
+        if(yBase>yTopo) return tMax+(tMin-tMax)*(y-yTopo)/(yBase-yTopo);
+      }
+    }
+    return null;
+  }
+  function mostrar(cv,ev){
+    var pts=cv.__pontos,bolinha=cv.__bolinhaFinal,balao=cv.__balaoFinal;
+    if(!pts||!pts.length||!bolinha||!balao) return;
+    var r=cv.getBoundingClientRect(),pr=cv.parentNode.getBoundingClientRect();
+    if(!r.width||!cv.width||!cv.height) return;
+    var fx=r.width/cv.width,fy=r.height/cv.height;
+    var maxX=Math.max.apply(null,pts.map(function(p){ return p[0]; }));
+    if(maxX<=r.width*1.15) fx=1;
+    var x=(ev.clientX-r.left)/fx;
+    var perto=pts[0];
+    pts.forEach(function(p){ if(Math.abs(p[0]-x)<Math.abs(perto[0]-x)) perto=p; });
+    var horas=[],temps=[],vistos={};
+    (cv.__textos||[]).slice(-24).forEach(function(t){
+      var chave=t[0]+'|'+Math.round(t[1])+'|'+Math.round(t[2]);
+      if(vistos[chave]) return;
+      vistos[chave]=true;
+      var mh=t[0].match(/^(\d{1,2}):(\d{2})$/);
+      if(mh) horas.push([t[1],parseInt(mh[1],10)*60+parseInt(mh[2],10)]);
+      var mt=t[0].match(/^(-?\d+(?:[.,]\d+)?)\u00b0/);
+      if(mt&&t[1]<maxX*0.3) temps.push([t[2],parseFloat(mt[1].replace(',','.'))]);
+    });
+    horas.sort(function(a,b){ return a[0]-b[0]; });
+    for(var i=1;i<horas.length;i++){ if(horas[i][1]<horas[i-1][1]-720) horas[i][1]+=1440; }
+    var hora=interpolar(horas,perto[0]);
+    var temp=temps.length>1 ? interpolar(temps,perto[1]) : tempDoCartao(cv,pts,perto[1]);
+    var px=(r.left-pr.left)+perto[0]*fx,py=(r.top-pr.top)+perto[1]*fy;
+    bolinha.style.display='block';
+    bolinha.style.left=(px-7)+'px';
+    bolinha.style.top=(py-7)+'px';
+    balao.textContent=(hora!==null?fmtHora(hora):'')+(hora!==null&&temp!==null?' \u00b7 ':'')+(temp!==null?temp.toFixed(1).replace('.',',')+'\u00b0C':'');
+    balao.style.display=balao.textContent?'block':'none';
+    var largura=balao.offsetWidth||90;
+    balao.style.left=Math.max(2,Math.min(px-largura/2,(r.left-pr.left)+r.width-largura-2))+'px';
+    balao.style.top=Math.max(2,py-38)+'px';
+  }
+  function ligar(cv){
+    if(!cv.parentNode) return;
+    var pai=cv.parentNode;
+    Array.prototype.slice.call(pai.children).forEach(function(el){
+      if(el!==cv&&el.style&&['30','31','40','41','50','51','60','61'].indexOf(el.style.zIndex)>=0) el.remove();
+    });
+    if(cv.__arrastarFinal) return;
+    cv.__arrastarFinal=true;
+    var bolinha=document.createElement('div');
+    bolinha.style.cssText='display:none;position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0b7fab;box-shadow:0 1px 5px rgba(0,0,0,.35);pointer-events:none;z-index:70;box-sizing:border-box';
+    var balao=document.createElement('div');
+    balao.style.cssText='display:none;position:absolute;background:#0b2a3a;color:#fff;font:600 13px system-ui,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none;z-index:71;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+    pai.appendChild(bolinha);
+    pai.appendChild(balao);
+    cv.__bolinhaFinal=bolinha;
+    cv.__balaoFinal=balao;
+    var arrastando=false;
+    cv.addEventListener('pointerdown',function(ev){ arrastando=true; mostrar(cv,ev); });
+    cv.addEventListener('pointermove',function(ev){ if(arrastando||ev.pointerType==='mouse') mostrar(cv,ev); });
+    cv.addEventListener('pointerup',function(){ arrastando=false; });
+    cv.addEventListener('pointercancel',function(){ arrastando=false; });
+    cv.addEventListener('pointerleave',function(ev){ if(ev.pointerType==='mouse'&&!arrastando){ bolinha.style.display='none'; balao.style.display='none'; } });
+  }
+  setInterval(function(){ document.querySelectorAll('canvas').forEach(ligar); },300);
+})();
+</script>
