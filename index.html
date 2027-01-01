@@ -137,7 +137,7 @@
       -webkit-background-clip: text;
       color: transparent;
     }
-    .hero-sub {
+    /* ===== CARROSSEL DO HERO ===== */ .hero-carousel{position:relative;max-width:540px;margin-bottom:18px;border:1px solid rgba(56,189,248,.35);border-radius:16px;overflow:hidden;background:#020c1f;box-shadow:0 12px 32px rgba(0,0,0,.45);} .hero-slide{display:none;} .hero-slide.active{display:block;} .hero-slide img{width:100%;height:300px;object-fit:cover;display:block;} .hero-slide figcaption{padding:10px 14px;font-size:.85rem;color:#e5e7eb;background:rgba(2,12,31,.95);} .hero-slide figcaption strong{color:#41B6E6;} .hero-prev,.hero-next{position:absolute;top:42%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid rgba(65,182,230,.6);background:rgba(2,12,31,.85);color:#41B6E6;font-size:1.1rem;cursor:pointer;} .hero-prev{left:10px;} .hero-next{right:10px;} .hero-dots{position:absolute;left:0;right:0;bottom:54px;display:flex;justify-content:center;gap:6px;} .hero-dot{width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,.5);cursor:pointer;padding:0;} .hero-dot.active{background:#41B6E6;} @media(max-width:600px){.hero-slide img{height:210px;}} .hero-sub {
       font-size: 0.96rem;
       color: var(--text-muted);
       max-width: 540px;
@@ -727,11 +727,7 @@
         <h1 class="hero-title">
           Manutenção de <span>câmara fria</span> e refrigeração comercial
         </h1>
-        <p class="hero-sub">
-          Câmara fria, rack ou balcão com problema? A RefrifastGo resolve: manutenção
-          preventiva programada, corretiva de urgência, instalação e contratos recorrentes
-          para supermercados e comércios — em todo Goiás e Brasília.
-        </p>
+        <div class="hero-carousel" id="heroCarousel" aria-label="Fotos do monitoramento RefrifastGo"><figure class="hero-slide active"><img src="galeria/placa-alerta-whatsapp.jpg" alt="Alerta de temperatura no WhatsApp em tempo real" loading="lazy"><figcaption><strong>Alerta no WhatsApp</strong> — Alerta de temperatura no WhatsApp em tempo real</figcaption></figure><figure class="hero-slide"><img src="galeria/placa-bateria-backup.jpg" alt="Placa de monitoramento com bateria de backup" loading="lazy"><figcaption><strong>Bateria de backup</strong> — Placa de monitoramento com bateria de backup</figcaption></figure><figure class="hero-slide"><img src="galeria/placa-dois-sensores.jpg" alt="Placa de monitoramento com dois sensores" loading="lazy"><figcaption><strong>Dois sensores</strong> — Placa de monitoramento com dois sensores</figcaption></figure><figure class="hero-slide"><img src="galeria/placa-app-tempo-real.jpg" alt="Monitoramento em tempo real pelo aplicativo" loading="lazy"><figcaption><strong>App em tempo real</strong> — Monitoramento em tempo real pelo aplicativo</figcaption></figure><figure class="hero-slide"><img src="galeria/placa-central-multisensores.jpg" alt="Central de monitoramento multisensores" loading="lazy"><figcaption><strong>Central multisensores</strong> — Central de monitoramento multisensores</figcaption></figure><button class="hero-prev" type="button" aria-label="Foto anterior">&#8249;</button><button class="hero-next" type="button" aria-label="Próxima foto">&#8250;</button><div class="hero-dots"><button class="hero-dot active" type="button" data-slide="0" aria-label="Foto 1"></button><button class="hero-dot" type="button" data-slide="1" aria-label="Foto 2"></button><button class="hero-dot" type="button" data-slide="2" aria-label="Foto 3"></button><button class="hero-dot" type="button" data-slide="3" aria-label="Foto 4"></button><button class="hero-dot" type="button" data-slide="4" aria-label="Foto 5"></button></div></div>
         <div class="hero-chips">
           <span class="hero-chip">🛡️ Manutenção preventiva</span>
           <span class="hero-chip">🚨 Corretiva de urgência</span>
@@ -1097,7 +1093,7 @@
 </footer>
 
 <script>
-  document.getElementById("anoAtual").textContent = new Date().getFullYear();
+  document.getElementById("anoAtual").textContent=new Date().getFullYear(); (function(){var c=document.getElementById("heroCarousel");if(!c)return;var s=c.querySelectorAll(".hero-slide"),d=c.querySelectorAll(".hero-dot"),i=0,t;function show(n){i=(n+s.length)%s.length;s.forEach(function(x,k){x.classList.toggle("active",k===i)});d.forEach(function(x,k){x.classList.toggle("active",k===i)});}function auto(){t=setInterval(function(){show(i+1)},4000);}c.querySelector(".hero-next").addEventListener("click",function(){clearInterval(t);show(i+1);auto();});c.querySelector(".hero-prev").addEventListener("click",function(){clearInterval(t);show(i-1);auto();});d.forEach(function(x,k){x.addEventListener("click",function(){clearInterval(t);show(k);auto();});});c.addEventListener("mouseenter",function(){clearInterval(t)});c.addEventListener("mouseleave",auto);auto();})();
 
 
   // WhatsApp
