@@ -564,7 +564,7 @@
       padding: 0 12px;
     }
 
-    .galeria-caption {
+    /* ===== CARROSSEL DA GALERIA ===== */ .galeria-grid{display:flex!important;overflow:hidden;margin-top:24px;} .galeria-item{flex:0 0 100%;display:none;} .galeria-item.active{display:flex;} .galeria-item.active .galeria-img-wrap{aspect-ratio:16/9;max-height:460px;} .galeria-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;} .galeria-prev,.galeria-next{width:40px;height:40px;border-radius:50%;border:1px solid rgba(65,182,230,.6);background:rgba(2,12,31,.9);color:#41B6E6;font-size:1.2rem;cursor:pointer;} .galeria-dots{display:flex;gap:6px;} .galeria-dot{width:9px;height:9px;border-radius:50%;border:none;background:rgba(255,255,255,.4);cursor:pointer;padding:0;} .galeria-dot.active{background:#41B6E6;} @media(max-width:600px){.galeria-item.active .galeria-img-wrap{aspect-ratio:4/3;max-height:none;}} .galeria-caption {
       font-size: 0.8rem;
       color: var(--text-muted);
       text-align: center;
@@ -986,7 +986,7 @@
     </div>
   </section>
 
-  <!-- ===== CONTATO ===== -->
+  <div class="galeria-nav" aria-label="Navegação da galeria"><button class="galeria-prev" type="button" aria-label="Foto anterior">&#8249;</button><div class="galeria-dots"><button class="galeria-dot active" type="button" data-slide="0" aria-label="Foto 1"></button><button class="galeria-dot" type="button" data-slide="1" aria-label="Foto 2"></button><button class="galeria-dot" type="button" data-slide="2" aria-label="Foto 3"></button><button class="galeria-dot" type="button" data-slide="3" aria-label="Foto 4"></button><button class="galeria-dot" type="button" data-slide="4" aria-label="Foto 5"></button><button class="galeria-dot" type="button" data-slide="5" aria-label="Foto 6"></button><button class="galeria-dot" type="button" data-slide="6" aria-label="Foto 7"></button><button class="galeria-dot" type="button" data-slide="7" aria-label="Foto 8"></button><button class="galeria-dot" type="button" data-slide="8" aria-label="Foto 9"></button></div><button class="galeria-next" type="button" aria-label="Próxima foto">&#8250;</button></div><!-- ===== CONTATO ===== -->
   <section id="contato">
     <div class="sec">
       <div class="sec-tag">Contato</div>
@@ -1091,7 +1091,7 @@
 </footer>
 
 <script>
-  document.getElementById("anoAtual").textContent=new Date().getFullYear(); (function(){var c=document.getElementById("heroCarousel");if(!c)return;var s=c.querySelectorAll(".hero-slide"),d=c.querySelectorAll(".hero-dot"),i=0,t;function show(n){i=(n+s.length)%s.length;s.forEach(function(x,k){x.classList.toggle("active",k===i)});d.forEach(function(x,k){x.classList.toggle("active",k===i)});}function auto(){t=setInterval(function(){show(i+1)},4000);}c.querySelector(".hero-next").addEventListener("click",function(){clearInterval(t);show(i+1);auto();});c.querySelector(".hero-prev").addEventListener("click",function(){clearInterval(t);show(i-1);auto();});d.forEach(function(x,k){x.addEventListener("click",function(){clearInterval(t);show(k);auto();});});c.addEventListener("mouseenter",function(){clearInterval(t)});c.addEventListener("mouseleave",auto);auto();})();
+  document.getElementById("anoAtual").textContent=new Date().getFullYear(); (function(){var c=document.getElementById("heroCarousel");if(!c)return;var s=c.querySelectorAll(".hero-slide"),d=c.querySelectorAll(".hero-dot"),i=0,t;function show(n){i=(n+s.length)%s.length;s.forEach(function(x,k){x.classList.toggle("active",k===i)});d.forEach(function(x,k){x.classList.toggle("active",k===i)});}function auto(){t=setInterval(function(){show(i+1)},4000);}c.querySelector(".hero-next").addEventListener("click",function(){clearInterval(t);show(i+1);auto();});c.querySelector(".hero-prev").addEventListener("click",function(){clearInterval(t);show(i-1);auto();});d.forEach(function(x,k){x.addEventListener("click",function(){clearInterval(t);show(k);auto();});});c.addEventListener("mouseenter",function(){clearInterval(t)});c.addEventListener("mouseleave",auto);auto();})(); (function(){var g=document.querySelector(".galeria-grid");if(!g)return;var s=g.querySelectorAll(".galeria-item"),i=0,t;function show(n){i=(n+s.length)%s.length;s.forEach(function(x,k){x.classList.toggle("active",k===i)});document.querySelectorAll(".galeria-dot").forEach(function(x,k){x.classList.toggle("active",k===i)});}function auto(){t=setInterval(function(){show(i+1)},4500);}var p=document.querySelector(".galeria-prev"),n=document.querySelector(".galeria-next");if(p)p.addEventListener("click",function(){clearInterval(t);show(i-1);auto();});if(n)n.addEventListener("click",function(){clearInterval(t);show(i+1);auto();});document.querySelectorAll(".galeria-dot").forEach(function(x,k){x.addEventListener("click",function(){clearInterval(t);show(k);auto();});});g.addEventListener("mouseenter",function(){clearInterval(t)});g.addEventListener("mouseleave",auto);show(0);auto();})();
 
 
   // WhatsApp
