@@ -29,6 +29,7 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 .alert-list{display:grid;gap:8px;margin:10px 0}.alert-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#020c1f;color:#ffffff;border:1px solid rgba(255,176,32,.45);border-left:4px solid #ffb020;border-radius:10px;padding:10px 12px}.alert-item.resolvido{border-color:rgba(65,182,230,.35);border-left-color:#41B6E6}.alert-item b{display:block}.alert-meta{font-size:13px;opacity:.8;margin-top:2px}.alert-temp{font-size:18px;font-weight:800;color:#ffb020;white-space:nowrap}.alert-item.resolvido .alert-temp{color:#ffffff}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:5px;background:rgba(255,107,107,.18);color:#ff9b9b;border:1px solid rgba(255,107,107,.55)}.badge.ok{background:rgba(65,182,230,.14);color:#ffffff;border-color:rgba(65,182,230,.55)}
 .wrap{padding-bottom:110px}.tab-panel{animation:fade .18s ease}@keyframes fade{from{opacity:.35}to{opacity:1}}
 .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1080px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#020c1f;border-top:1px solid rgba(65,182,230,.55);box-shadow:0 -8px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+  .bottom-nav{grid-template-columns:repeat(5,1fr)}
 .bottom-nav button{width:100%;padding:8px 2px;background:transparent;color:#cfe9ff;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15}
 .bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bottom-nav button.on{background:#41B6E6;color:#020c1f;border-color:#41B6E6}
@@ -155,6 +156,7 @@ canvas.custo{height:170px}.ia{background:#041026;border:1px solid rgba(65,182,23
 <button type="button" data-aba="principal" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg>Principal</button>
 <button type="button" data-aba="historico"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>Histórico</button>
 <button type="button" data-aba="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg>Configurações</button>
+  <button  type="button"  data-aba="planos"  hidden><svg  viewBox="0  0  24  24"><path  d="M8  6h13M8  12h13M8  18h13M3  6h.01M3  12h.01M3  18h.01"/></svg>Planos</button>
 <button type="button" data-aba="energia"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h5l-1 9 8-11h-5z"/></svg>Energia e IA</button>
 </nav>
 </section>
@@ -272,9 +274,10 @@ function mostrarAvisoSuspenso(acesso){
 }
 async function mostrarAdminPlano(acesso){
   let el=document.getElementById('adminPlano');
-  if(!el){el=document.createElement('section');el.id='adminPlano';el.style.cssText='margin:16px 0;padding:16px;border:1px solid #ddd;border-radius:12px';document.getElementById('painel').appendChild(el);}
+  if(!el){el=document.createElement('section');el.id='adminPlano';el.style.cssText='margin:16px 0;padding:16px;border:1px solid #ddd;border-radius:12px';document.getElementById('painel').appendChild(el);el.className='tab-panel';el.dataset.panel='planos';el.hidden=true;}
+  document.querySelectorAll('[data-aba="planos"]').forEach(b=>b.hidden=!(acesso&&acesso.isAdmin));
   if(!acesso||!acesso.isAdmin){el.hidden=true;el.innerHTML='';return;}
-  el.hidden=false;el.innerHTML='<h3>Planos dos clientes</h3><p class="muted">Liberar define planoStatus=ativo e vencimento +30 dias. Suspender define planoStatus=suspenso.</p><div id="adminPlanoLista">Carregando…</div>';
+  el.hidden=(abaAtual!=='planos');el.innerHTML='<h3>Planos dos clientes</h3><p class="muted">Liberar define planoStatus=ativo e vencimento +30 dias. Suspender define planoStatus=suspenso.</p><div id="adminPlanoLista">Carregando…</div>';
   try{
     const snap=await get(ref(db,'users'));const users=snap.val()||{};const lista=document.getElementById('adminPlanoLista');lista.innerHTML='';
     Object.entries(users).forEach(([uid,u])=>{u=u||{};const susp=u.planoStatus==='suspenso'||(u.planoVencimento&&Date.now()>u.planoVencimento+7*24*60*60*1000);const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #eee';const venc=u.planoVencimento?new Date(u.planoVencimento).toLocaleDateString('pt-BR'):'sem vencimento';row.innerHTML='<span style="flex:1;min-width:220px"><strong></strong><br><small></small></span>';row.querySelector('strong').textContent=(u.nome||u.empresa||u.email||uid);row.querySelector('small').textContent=(u.email||uid)+' · '+(susp?'suspenso':(u.planoStatus||'ativo'))+' · vencimento: '+venc;const bL=document.createElement('button');bL.textContent='Liberar +30 dias';bL.onclick=async()=>{bL.disabled=true;await update(ref(db,'users/'+uid),{planoStatus:'ativo',planoVencimento:Date.now()+30*24*60*60*1000});mostrarAdminPlano(acesso);};const bS=document.createElement('button');bS.textContent='Suspender';bS.onclick=async()=>{bS.disabled=true;await update(ref(db,'users/'+uid),{planoStatus:'suspenso'});mostrarAdminPlano(acesso);};row.appendChild(bL);row.appendChild(bS);lista.appendChild(row);});
@@ -1869,7 +1872,7 @@ function ligarFormularioChamado(el, id, d) {
   });
 })();
 </script>
-<script type="module" src="./auth-seguranca.js?v=2"></script>
+<script type="module" src="./auth-seguranca.js?v=3"></script>
 <div id="fotoOverlay" hidden>
   <button type="button" id="fotoOverlayFechar">Fechar</button>
   <img alt="Foto ampliada do chamado">
