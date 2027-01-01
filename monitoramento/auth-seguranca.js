@@ -82,7 +82,8 @@ function montarCartaoPainel(user, perfil) {
   const painel = $("painel"); if (!painel || $("cartaoBiometria")) return;
   const s = salvo(); const ativa = s && s.uid === user.uid;
   const card = document.createElement("section"); card.id = "cartaoBiometria"; card.className = "card";
-  card.innerHTML = "<h2>Acesso neste celular</h2>" +
+  
+  card.classList.add("tab-panel");card.dataset.panel="config";card.hidden=true;card.innerHTML = "<h2>Acesso neste celular</h2>" +
     (ativa
       ? '<p class="muted">Biometria/passkey ativa neste aparelho para ' + (s.email || "") + '. No proximo acesso, use o botao de biometria na tela de login.</p>'
       : '<p class="muted">Salve o acesso com a biometria/passkey deste celular para entrar sem digitar a senha. A senha continua valendo como alternativa.</p>') +
